@@ -1,533 +1,792 @@
 ---
 import { url } from '../scripts/url';
 import Base from '../layouts/Base.astro';
-import Crest from '../components/Crest.astro';
 import Clause from '../components/Clause.astro';
+import PressPass from '../components/PressPass.astro';
+import Stamp from '../components/Stamp.astro';
+import { BUILD } from '../lib/build';
 import p from '../../content/profile.json';
 
-const lensLabel = {
-  all: { en: 'Everything', fr: 'Tout' },
-  recruiter: { en: 'Recruiter', fr: 'Recruteur' },
-  founder: { en: 'Founder', fr: 'Fondateur' },
-  policy: { en: 'Policy', fr: 'Politiques' },
-};
+const lensLabel: Record<string, string> = { all: 'Everything', recruiter: 'Recruiter', founder: 'Founder', policy: 'Policy' };
 const lastSec = Math.max(...p.experience.map((x) => x.section), ...p.ventures.map((x) => x.section));
 const skillsSec = lastSec + 1, langSec = lastSec + 2, forceSec = lastSec + 3;
 const allSkills = p.skills;
 const skillLenses = [...new Set(allSkills.flatMap((s) => s.lenses))];
+
+// Current reading stage, at build time (the client refines it live)
+const now = Date.now();
+const stageNow = [...p.degree.stages].reverse().find((s) => +new Date(s.date) <= now) || p.degree.stages[0];
+
+// Rail entries
+const rail = [
+  { id: 's1', num: 1, label: 'Short title' },
+  { id: 's2', num: 2, label: 'Definitions' },
+  { id: 's3', num: 3, label: 'Purpose' },
+  { id: 's4', num: 4, label: 'Studies' },
+  ...p.experience.map((x) => ({ id: x.id, num: x.section, label: x.org.split(' ')[0] })),
+  ...p.ventures.map((x) => ({ id: x.id, num: x.section, label: x.org.split(' ')[0] })),
+  { id: 'skills', num: skillsSec, label: 'Skills' },
+  { id: 'languages', num: langSec, label: 'Languages' },
+  { id: 'in-force', num: forceSec, label: 'Coming into force' },
+];
+
+// Career history as a commit graph: ventures on their own branch.
+const ventureIds = new Set(p.ventures.map((v) => v.id));
+const hash7 = (s: string) => {
+  let h = 0x811c9dc5;
+  for (const ch of s) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0;
+  return (h >>> 0).toString(16).padStart(8, '0').slice(0, 7);
+};
+const commits = p.amendments.slice().reverse().map((a) => ({
+  ...a,
+  lane: ventureIds.has(a.ref) ? 1 : 0,
+  hash: hash7(a.cite + a.en),
+  year: (a.cite.match(/\d{4}/) || [''])[0],
+}));
+const laneRange = (lane: number) => {
+  const idx = commits.map((c, i) => (c.lane === lane ? i : -1)).filter((i) => i >= 0);
+  return [Math.min(...idx), Math.max(...idx)];
+};
+const [l0a, l0b] = laneRange(0);
+const [l1a, l1b] = laneRange(1);
+
+const nameParts = p.name.split(' ');
 ---
 <Base
-  title="An Act respecting Vishnu Sharma"
-  description="Bill C-519: the qualifications of Vishnu Sharma, University of Waterloo Arts & Business (Political Science, Legal Studies), set out as a bilingual Act of Parliament."
+  title="An Act respecting Vishnu Sharma · Bill C-519"
+  description="Vishnu Sharma: University of Waterloo Arts & Business (Political Science, Legal Studies), sales and marketing. Written as a bilingual Act of Parliament, with a pixel-art office to explore."
 >
+  <!-- ───────── status bar ───────── -->
+  <div class="statusbar" role="status" aria-live="off">
+    <span class="sb-item sb-sit"><i aria-hidden="true"></i><b id="sitting">IN SESSION</b></span>
+    <span class="sb-item">OTTAWA <time id="clock">--:--:--</time></span>
+    <span class="sb-item sb-hide-s">{p.status.now.en.toUpperCase()}</span>
+    <span class="sb-spacer"></span>
+    <a class="sb-item sb-hide-s" href={`${BUILD.repo}/commit/${BUILD.sha}`} rel="noopener">BUILD {BUILD.sha}</a>
+    <button class="sb-item sb-k" type="button" data-palette><kbd>⌘</kbd><kbd>K</kbd></button>
+  </div>
+  <div class="progress" aria-hidden="true"></div>
+
+  <!-- ───────── header ───────── -->
   <header class="topbar">
-    <a class="brand" href={url("/")}>Vishnu Sharma</a>
+    <a class="brand" href={url('/')} aria-label="Vishnu Sharma, home">
+      <span class="mono-mark" aria-hidden="true">VS</span>
+      <span class="brand-t"><b>Bill C-519</b><small>An Act respecting Vishnu Sharma</small></span>
+    </a>
     <nav class="controls" aria-label="Reading options">
       <div class="seg" role="group" aria-label="Read as">
-        <span class="seg-label">Read as</span>
+        <span class="thumb" aria-hidden="true"></span>
         {Object.entries(lensLabel).map(([k, v]) => (
-          <button type="button" data-lens={k} aria-pressed={k === 'all' ? 'true' : 'false'}>{v.en}</button>
+          <button type="button" data-lens={k} aria-pressed={k === 'all' ? 'true' : 'false'}>{v}</button>
         ))}
       </div>
       <div class="seg" role="group" aria-label="Language">
+        <span class="thumb" aria-hidden="true"></span>
         <button type="button" data-lang="en" aria-pressed="false">EN</button>
-        <button type="button" data-lang="both" aria-pressed="true" class="both-btn">EN | FR</button>
+        <button type="button" data-lang="both" aria-pressed="true" class="both-btn">EN|FR</button>
         <button type="button" data-lang="fr" aria-pressed="false">FR</button>
       </div>
-      <a class="office-btn" href={url("/office/")}>Enter the Office <span aria-hidden="true">→</span></a>
+      <button class="icon-btn" id="theme" type="button" aria-label="Toggle dark mode" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path class="lamp-shade" d="M6 10 9 4h6l3 6z" /><path d="M12 10v8M8 20h8" /><circle class="lamp-glow" cx="12" cy="13" r="5" /></svg>
+      </button>
+      <button class="icon-btn pal-btn" type="button" data-palette aria-label="Open command palette">
+        <span>Search</span><kbd>⌘K</kbd>
+      </button>
+      <a class="office-btn" href={url('/office/')}><span>Enter the Office</span><span aria-hidden="true">→</span></a>
     </nav>
   </header>
 
-  <main class="bill" data-lens="all">
-    <!-- ───────────── Cover ───────────── -->
-    <section class="cover">
-      <p class="session"><span lang="en">{p.bill.session.en}</span><span class="sep">·</span><span lang="fr">{p.bill.session.fr}</span></p>
-      <p class="session"><span lang="en">{p.bill.year}</span></p>
-      <div class="crest-wrap"><Crest size={120} /></div>
-      <p class="house"><span lang="en">HOUSE OF COMMONS OF CANADA</span><span lang="fr">CHAMBRE DES COMMUNES DU CANADA</span></p>
-      <p class="billno"><span lang="en">BILL {p.bill.number}</span><span lang="fr">PROJET DE LOI {p.bill.number}</span></p>
-      <h1>
-        <span class="t-en" lang="en">An Act respecting Vishnu Sharma</span>
-        <span class="t-fr" lang="fr">Loi concernant Vishnu Sharma</span>
-      </h1>
+  <main class="bill" data-lens="all" data-email={p.email} data-linkedin={p.linkedin} data-repo={BUILD.repo}>
+    <!-- ───────── hero ───────── -->
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow mono">
+          <span lang="en">House of Commons of Canada</span>
+          <span class="sep" aria-hidden="true">/</span>
+          <span lang="fr">Chambre des communes du Canada</span>
+        </p>
+        <p class="billno mono"><span class="tag">BILL {p.bill.number}</span> <span class="session">{p.bill.session.en} · {p.bill.year}</span></p>
+        <h1 class="title">
+          <span class="t-pre" lang="en">An Act respecting</span>
+          <span class="t-pre t-pre-fr" lang="fr">Loi concernant</span>
+          {nameParts.map((w, wi) => (
+            <span class="t-name" aria-hidden="true">
+              {[...w].map((ch, i) => <span class="ch" style={`--i:${wi * 6 + i}`}>{ch}</span>)}
+            </span>
+          ))}
+          <span class="sr-only">{p.name}</span>
+        </h1>
 
-      <div class="sponsor">
-        <img src={url(p.photo)} alt="Portrait of Vishnu Sharma" width="96" height="96" />
-        <div>
-          <p class="sponsor-k"><span lang="en">Sponsor</span><span class="sep"> / </span><span lang="fr">Parrainage</span></p>
-          <p class="sponsor-n">{p.name}</p>
-          <p class="sponsor-d">{p.location}</p>
-          <p class="status"><span class="dot" aria-hidden="true"></span><span lang="en" class="st-en">{p.status.en}</span><span lang="fr" class="st-fr">{p.status.fr}</span></p>
+        <dl class="docket mono">
+          <div><dt>Stage</dt><dd><span class="pulse" aria-hidden="true"></span>{stageNow.en}</dd></div>
+          <div><dt>Currently</dt><dd>{p.status.now.en}</dd></div>
+          <div><dt>Next reading</dt><dd>{p.status.en}</dd></div>
+          <div><dt>Languages</dt><dd>EN · FR · ਪੰਜਾਬੀ · हिन्दी</dd></div>
+        </dl>
+
+        <div class="cta">
+          <a class="btn primary" href={`mailto:${p.email}`}><span>Email Vishnu</span><span aria-hidden="true">↗</span></a>
+          <button class="btn" type="button" data-copy-email><span class="mono">{p.email}</span><span class="copy-i" aria-hidden="true">⧉</span></button>
+          <a class="btn" href={p.linkedin} rel="noopener">LinkedIn</a>
         </div>
       </div>
 
-      <ol class="readings" aria-label="Progress of the degree through Parliament">
-        {p.degree.stages.map((s) => (
-          <li data-date={s.date}><span class="r-dot" aria-hidden="true"></span><span class="r-en" lang="en">{s.en}</span><span class="r-fr" lang="fr">{s.fr}</span></li>
-        ))}
-        <span class="readings-bar" aria-hidden="true"><span class="readings-fill" data-start={p.degree.start} data-end={p.degree.end}></span></span>
-      </ol>
-      <p class="readings-cap"><span lang="en">Degree progress: {p.degree.school}, 2024 to 2029</span></p>
-
-      <div class="cta">
-        <a class="btn primary" href={`mailto:${p.email}`}>Email</a>
-        <a class="btn" href={p.linkedin} rel="noopener">LinkedIn</a>
-        <a class="btn ghost" href={url("/office/")}>Enter the Office →</a>
+      <div class="hero-pass">
+        <PressPass name={p.name} photo={p.photo} location={p.location} billNo={p.bill.number} />
+        <div class="hero-stamp"><Stamp ring={p.availability.ring} center={p.availability.center} sub={p.availability.sub} /></div>
       </div>
     </section>
 
-    <!-- ───────────── Summary ───────────── -->
-    <section class="summary" aria-labelledby="summary-h">
-      <div class="summary-head">
-        <h2 id="summary-h"><span lang="en">SUMMARY</span><span class="sep">/</span><span lang="fr">SOMMAIRE</span></h2>
+    <!-- ───────── readings ───────── -->
+    <section class="readings-wrap reveal" aria-label="Degree progress through Parliament">
+      <div class="readings-head mono">
+        <span>Progress of the Bill · {p.degree.school}</span>
+        <span>2024 → 2029</span>
       </div>
+      <ol class="readings">
+        {p.degree.stages.map((s) => (
+          <li data-date={s.date}><span class="r-dot" aria-hidden="true"></span><span class="r-en" lang="en">{s.en}</span><span class="r-fr" lang="fr">{s.fr}</span></li>
+        ))}
+        <span class="readings-bar" aria-hidden="true"><span class="readings-fill"></span><span class="readings-you mono">YOU ARE HERE</span></span>
+      </ol>
+    </section>
+
+    <!-- ───────── summary ───────── -->
+    <section class="summary reveal" aria-labelledby="summary-h">
+      <h2 id="summary-h" class="sec-label mono"><span lang="en">Summary</span><span class="sep" aria-hidden="true">/</span><span lang="fr">Sommaire</span></h2>
       <dl class="stats">
-        {p.highlights.map((h) => (
-          <div class="stat">
-            <dt>{h.value}</dt>
-            <dd><span class="s-en" lang="en">{h.en}</span><span class="s-fr" lang="fr">{h.fr}</span></dd>
-          </div>
+        {p.highlights.map((h, i) => (
+          <a class="stat" href={`#${h.ref}`} style={`--d:${i * 90}ms`}>
+            <dt data-count={h.value}>{h.value}</dt>
+            <dd><span lang="en">{h.en}</span><span lang="fr">{h.fr}</span></dd>
+            <span class="stat-ref mono" aria-hidden="true">§ {h.ref}</span>
+          </a>
         ))}
       </dl>
     </section>
 
-    <!-- ───────────── Preamble ───────────── -->
-    <div class="body">
-      <Clause kind="heading"><span slot="en">Preamble</span><span slot="fr">Préambule</span></Clause>
-      {p.preamble.map((w) => (
-        <Clause kind="preamble"><p slot="en">{w.en}</p><p slot="fr">{w.fr}</p></Clause>
-      ))}
-      <Clause kind="preamble">
-        <p slot="en" class="enacts">Now, therefore, His Majesty, by and with the advice and consent of the Senate and House of Commons of Canada, enacts as follows:</p>
-        <p slot="fr" class="enacts">Sa Majesté, sur l’avis et avec le consentement du Sénat et de la Chambre des communes du Canada, édicte :</p>
-      </Clause>
-
-      <!-- Short title -->
-      <Clause kind="heading"><span slot="en">Short Title</span><span slot="fr">Titre abrégé</span></Clause>
-      <Clause id="s1" num="1" noteEn="Short title" noteFr="Titre abrégé" lenses={['recruiter', 'founder', 'policy']}>
-        <p slot="en">This Act may be cited as the <em>Vishnu Sharma Act</em>.</p>
-        <p slot="fr"><em>Loi sur Vishnu Sharma</em>.</p>
-      </Clause>
-
-      <!-- Interpretation -->
-      <Clause kind="heading"><span slot="en">Interpretation</span><span slot="fr">Définitions</span></Clause>
-      <Clause id="s2" num="2" noteEn="Definitions" noteFr="Définitions">
-        <div slot="en">
-          <p>The following definitions apply in this Act.</p>
-          <dl class="defs">
-            {p.definitions.map((d) => (<div><dt>{d.term.en}</dt><dd>{d.en}</dd></div>))}
-          </dl>
-        </div>
-        <div slot="fr">
-          <p>Les définitions qui suivent s’appliquent à la présente loi.</p>
-          <dl class="defs">
-            {p.definitions.map((d) => (<div><dt>{d.term.fr}</dt><dd>{d.fr}</dd></div>))}
-          </dl>
-        </div>
-      </Clause>
-
-      <!-- Purpose -->
-      <Clause kind="heading"><span slot="en">Purpose</span><span slot="fr">Objet</span></Clause>
-      <Clause id="s3" num="3" noteEn="Purpose" noteFr="Objet" lenses={['recruiter', 'founder', 'policy']}>
-        <div slot="en">
-          <p>The purpose of this Act is to</p>
-          <ol class="paras">
-            <li>set out the qualifications of Vishnu Sharma in a form that can be read in under two minutes;</li>
-            <li>demonstrate an interest in law and public policy by actually writing some; and</li>
-            <li>provide a means, in section {forceSec}, by which the Employer may bring this Act into force.</li>
+    <!-- ───────── body ───────── -->
+    <div class="body-wrap">
+      <nav class="rail" aria-label="Sections">
+        <div class="rail-in">
+          <p class="rail-h mono">Contents</p>
+          <span class="rail-track" aria-hidden="true"><span class="rail-fill"></span></span>
+          <ol>
+            {rail.map((r) => <li><a href={`#${r.id}`}><span class="mono">§{r.num}</span>{r.label}</a></li>)}
+            <li><a href="#schedule"><span class="mono">Sch.</span>Amendments</a></li>
           </ol>
+          <p class="rail-keys mono"><kbd>j</kbd><kbd>k</kbd> next / prev</p>
         </div>
-        <div slot="fr">
-          <p>La présente loi a pour objet :</p>
-          <ol class="paras">
-            <li>d’énoncer les compétences de Vishnu Sharma sous une forme lisible en moins de deux minutes;</li>
-            <li>de démontrer un intérêt pour le droit et les politiques publiques en en rédigeant;</li>
-            <li>de prévoir, à l’article {forceSec}, le moyen par lequel l’employeur peut faire entrer en vigueur la présente loi.</li>
-          </ol>
-        </div>
-      </Clause>
+      </nav>
 
-      <!-- Part I: Education -->
-      <Clause kind="heading"><span slot="en">Part I · Education</span><span slot="fr">Partie I · Études</span></Clause>
-      <Clause id="s4" num="4" noteEn="Studies" noteFr="Études" lenses={['recruiter', 'policy']}>
-        <div slot="en">
-          {p.education.map((e, i) => (
-            <p><span class="sub">({i + 1})</span> {e.school}: {e.credential.en}{e.dates && `, ${e.dates}`}.</p>
-          ))}
-        </div>
-        <div slot="fr">
-          {p.education.map((e, i) => (
-            <p><span class="sub">({i + 1})</span> {e.school} : {e.credential.fr}{e.dates && `, ${e.dates.replace('to', 'à')}`}.</p>
-          ))}
-        </div>
-      </Clause>
+      <div class="body">
+        <Clause kind="heading"><span slot="en">Preamble</span><span slot="fr">Préambule</span></Clause>
+        {p.preamble.map((w) => (
+          <Clause kind="preamble"><p slot="en">{w.en}</p><p slot="fr">{w.fr}</p></Clause>
+        ))}
+        <Clause kind="preamble">
+          <p slot="en" class="enacts">Now, therefore, His Majesty, by and with the advice and consent of the Senate and House of Commons of Canada, enacts as follows:</p>
+          <p slot="fr" class="enacts">Sa Majesté, sur l’avis et avec le consentement du Sénat et de la Chambre des communes du Canada, édicte :</p>
+        </Clause>
 
-      <!-- Part II: Professional Service -->
-      <Clause kind="heading"><span slot="en">Part II · Professional Service</span><span slot="fr">Partie II · Expérience professionnelle</span></Clause>
-      {p.experience.map((x) => (
-        <Clause id={x.id} num={x.section} noteEn={x.org} noteFr={x.org} lenses={x.lenses}>
+        <Clause kind="heading"><span slot="en">Short Title</span><span slot="fr">Titre abrégé</span></Clause>
+        <Clause id="s1" num="1" noteEn="Short title" noteFr="Titre abrégé" lenses={['recruiter', 'founder', 'policy']}>
+          <p slot="en">This Act may be cited as the <em>Vishnu Sharma Act</em>.</p>
+          <p slot="fr"><em>Loi sur Vishnu Sharma</em>.</p>
+        </Clause>
+
+        <Clause kind="heading"><span slot="en">Interpretation</span><span slot="fr">Définitions</span></Clause>
+        <Clause id="s2" num="2" noteEn="Definitions" noteFr="Définitions">
           <div slot="en">
-            <p><strong>{x.role.en}</strong>, {x.org}, {x.place}. {x.dates.en}. In this capacity, Vishnu</p>
-            <ol class="paras">{x.points.map((pt) => <li>{pt.en}</li>)}</ol>
+            <p>The following definitions apply in this Act.</p>
+            <dl class="defs">{p.definitions.map((d) => (<div><dt>{d.term.en}</dt><dd>{d.en}</dd></div>))}</dl>
           </div>
           <div slot="fr">
-            <p><strong>{x.role.fr}</strong>, {x.org}, {x.place}. De {x.dates.fr}. À ce titre, Vishnu :</p>
-            <ol class="paras">{x.points.map((pt) => <li>{pt.fr}</li>)}</ol>
+            <p>Les définitions qui suivent s’appliquent à la présente loi.</p>
+            <dl class="defs">{p.definitions.map((d) => (<div><dt>{d.term.fr}</dt><dd>{d.fr}</dd></div>))}</dl>
           </div>
         </Clause>
-      ))}
 
-      <!-- Part III: Ventures -->
-      <Clause kind="heading"><span slot="en">Part III · Ventures and Leadership</span><span slot="fr">Partie III · Entreprises et leadership</span></Clause>
-      {p.ventures.map((x) => (
-        <Clause id={x.id} num={x.section} noteEn={x.org} noteFr={x.org} lenses={x.lenses}>
+        <Clause kind="heading"><span slot="en">Purpose</span><span slot="fr">Objet</span></Clause>
+        <Clause id="s3" num="3" noteEn="Purpose" noteFr="Objet" lenses={['recruiter', 'founder', 'policy']}>
           <div slot="en">
-            {x.logo && <img class="logo" src={url(x.logo)} alt={`${x.org} logo`} width="44" height="45" />}
-            <p><strong>{x.role.en}</strong>, {x.org}, {x.place}. {x.dates.en}. In this capacity, Vishnu</p>
-            <ol class="paras">{x.points.map((pt) => <li>{pt.en}</li>)}</ol>
+            <p>The purpose of this Act is to</p>
+            <ol class="paras">
+              <li>set out the qualifications of Vishnu Sharma in a form that can be read in under two minutes;</li>
+              <li>demonstrate an interest in law and public policy by actually writing some; and</li>
+              <li>provide a means, in section {forceSec}, by which the <span class="term" tabindex="0" data-def={p.definitions[1].en}>Employer</span> may bring this Act into force.</li>
+            </ol>
           </div>
           <div slot="fr">
-            {x.logo && <img class="logo" src={url(x.logo)} alt="" width="44" height="45" />}
-            <p><strong>{x.role.fr}</strong>, {x.org}, {x.place}. De {x.dates.fr}. À ce titre, Vishnu :</p>
-            <ol class="paras">{x.points.map((pt) => <li>{pt.fr}</li>)}</ol>
+            <p>La présente loi a pour objet :</p>
+            <ol class="paras">
+              <li>d’énoncer les compétences de Vishnu Sharma sous une forme lisible en moins de deux minutes;</li>
+              <li>de démontrer un intérêt pour le droit et les politiques publiques en en rédigeant;</li>
+              <li>de prévoir, à l’article {forceSec}, le moyen par lequel l’<span class="term" tabindex="0" data-def={p.definitions[1].fr}>employeur</span> peut faire entrer en vigueur la présente loi.</li>
+            </ol>
           </div>
         </Clause>
-      ))}
 
-      <!-- Part IV: Competencies -->
-      <Clause kind="heading"><span slot="en">Part IV · Competencies</span><span slot="fr">Partie IV · Compétences</span></Clause>
-      <Clause id="skills" num={skillsSec} noteEn="Skills" noteFr="Compétences" lenses={skillLenses}>
-        <div slot="en">
-          <p>Vishnu is hereby deemed competent in the following:</p>
-          <ul class="chips">{allSkills.map((s) => <li data-lenses={s.lenses.join(' ')}>{s.en}</li>)}</ul>
-        </div>
-        <div slot="fr">
-          <p>Vishnu est réputé·e compétent·e dans les domaines suivants :</p>
-          <ul class="chips">{allSkills.map((s) => <li data-lenses={s.lenses.join(' ')}>{s.fr}</li>)}</ul>
-        </div>
-      </Clause>
-      <Clause id="languages" num={langSec} noteEn="Official and other languages" noteFr="Langues officielles et autres" lenses={['recruiter', 'policy']}>
-        <div slot="en">
-          <p>Vishnu may be addressed in either official language, and also in</p>
-          <ul class="langs">{p.languages.map((l) => <li><span class="hello">{l.hello}</span><span>{l.en}, {l.level.en}</span></li>)}</ul>
-        </div>
-        <div slot="fr">
-          <p>On peut s’adresser à Vishnu dans l’une ou l’autre des langues officielles, ainsi qu’en</p>
-          <ul class="langs">{p.languages.map((l) => <li><span class="hello">{l.hello}</span><span>{l.fr}, {l.level.fr}</span></li>)}</ul>
-        </div>
-      </Clause>
+        <Clause kind="heading"><span slot="en">Part I · Education</span><span slot="fr">Partie I · Études</span></Clause>
+        <Clause id="s4" num="4" noteEn="Studies" noteFr="Études" lenses={['recruiter', 'policy']}>
+          <div slot="en">{p.education.map((e, i) => (<p><span class="sub">({i + 1})</span> <strong>{e.school}</strong>: {e.credential.en}{e.dates && `, ${e.dates}`}.</p>))}</div>
+          <div slot="fr">{p.education.map((e, i) => (<p><span class="sub">({i + 1})</span> <strong>{e.school}</strong> : {e.credential.fr}{e.dates && `, ${e.dates.replace('to', 'à')}`}.</p>))}</div>
+        </Clause>
 
-      <!-- Part V: Coming into Force -->
-      <Clause kind="heading"><span slot="en">Part V · Coming into Force</span><span slot="fr">Partie V · Entrée en vigueur</span></Clause>
-      <Clause id="in-force" num={forceSec} noteEn="Order in council… or an email" noteFr="Décret… ou courriel" lenses={['recruiter', 'founder', 'policy']}>
-        <div slot="en">
-          <p>This Act comes into force on the day on which the Employer writes to <a href={`mailto:${p.email}`}>{p.email}</a> or sends a message on <a href={p.linkedin} rel="noopener">LinkedIn</a>.</p>
-          <p class="aside">Status: {p.status.en}. Currently: {p.status.now.en}.</p>
-        </div>
-        <div slot="fr">
-          <p>La présente loi entre en vigueur le jour où l’employeur écrit à <a href={`mailto:${p.email}`}>{p.email}</a> ou envoie un message sur <a href={p.linkedin} rel="noopener">LinkedIn</a>.</p>
-          <p class="aside">Statut : {p.status.fr}. Actuellement : {p.status.now.fr}.</p>
-        </div>
-      </Clause>
+        <Clause kind="heading"><span slot="en">Part II · Professional Service</span><span slot="fr">Partie II · Expérience professionnelle</span></Clause>
+        {p.experience.map((x, i) => (
+          <Clause id={x.id} num={x.section} noteEn={x.org} noteFr={x.org} lenses={x.lenses}>
+            <div slot="en">
+              <p class="role-line"><strong>{x.role.en}</strong>{i === 0 && <span class="now-chip mono">NOW</span>}<br /><span class="org">{x.org} · {x.place}</span> <span class="when mono">{x.dates.en}</span></p>
+              <p class="lead">In this capacity, Vishnu</p>
+              <ol class="paras">{x.points.map((pt) => <li>{pt.en}</li>)}</ol>
+            </div>
+            <div slot="fr">
+              <p class="role-line"><strong>{x.role.fr}</strong>{i === 0 && <span class="now-chip mono">EN COURS</span>}<br /><span class="org">{x.org} · {x.place}</span> <span class="when mono">{x.dates.fr}</span></p>
+              <p class="lead">À ce titre, Vishnu :</p>
+              <ol class="paras">{x.points.map((pt) => <li>{pt.fr}</li>)}</ol>
+            </div>
+          </Clause>
+        ))}
+
+        <Clause kind="heading"><span slot="en">Part III · Ventures and Leadership</span><span slot="fr">Partie III · Entreprises et leadership</span></Clause>
+        {p.ventures.map((x) => (
+          <Clause id={x.id} num={x.section} noteEn={x.org} noteFr={x.org} lenses={x.lenses}>
+            <div slot="en">
+              {x.logo && <img class="logo" src={url(x.logo)} alt={`${x.org} logo`} width="52" height="53" />}
+              <p class="role-line"><strong>{x.role.en}</strong><br /><span class="org">{x.org} · {x.place}</span> <span class="when mono">{x.dates.en}</span></p>
+              <p class="lead">In this capacity, Vishnu</p>
+              <ol class="paras">{x.points.map((pt) => <li>{pt.en}</li>)}</ol>
+            </div>
+            <div slot="fr">
+              {x.logo && <img class="logo" src={url(x.logo)} alt="" width="52" height="53" />}
+              <p class="role-line"><strong>{x.role.fr}</strong><br /><span class="org">{x.org} · {x.place}</span> <span class="when mono">{x.dates.fr}</span></p>
+              <p class="lead">À ce titre, Vishnu :</p>
+              <ol class="paras">{x.points.map((pt) => <li>{pt.fr}</li>)}</ol>
+            </div>
+          </Clause>
+        ))}
+
+        <Clause kind="heading"><span slot="en">Part IV · Competencies</span><span slot="fr">Partie IV · Compétences</span></Clause>
+        <Clause id="skills" num={skillsSec} noteEn="Skills" noteFr="Compétences" lenses={skillLenses}>
+          <div slot="en">
+            <p>Vishnu is hereby deemed competent in the following:</p>
+            <ul class="chips">{allSkills.map((s) => <li data-lenses={s.lenses.join(' ')}>{s.en}</li>)}</ul>
+          </div>
+          <div slot="fr">
+            <p>Vishnu est réputé·e compétent·e dans les domaines suivants :</p>
+            <ul class="chips">{allSkills.map((s) => <li data-lenses={s.lenses.join(' ')}>{s.fr}</li>)}</ul>
+          </div>
+        </Clause>
+        <Clause id="languages" num={langSec} noteEn="Languages" noteFr="Langues" lenses={['recruiter', 'policy']}>
+          <div slot="en">
+            <p>Vishnu may be addressed in either official language, and also in</p>
+            <ul class="langs">{p.languages.map((l) => <li><span class="hello">{l.hello}</span><span>{l.en}<small>{l.level.en}</small></span></li>)}</ul>
+          </div>
+          <div slot="fr">
+            <p>On peut s’adresser à Vishnu dans l’une ou l’autre des langues officielles, ainsi qu’en</p>
+            <ul class="langs">{p.languages.map((l) => <li><span class="hello">{l.hello}</span><span>{l.fr}<small>{l.level.fr}</small></span></li>)}</ul>
+          </div>
+        </Clause>
+
+        <Clause kind="heading"><span slot="en">Part V · Coming into Force</span><span slot="fr">Partie V · Entrée en vigueur</span></Clause>
+        <Clause id="in-force" num={forceSec} noteEn="Coming into force" noteFr="Entrée en vigueur" lenses={['recruiter', 'founder', 'policy']}>
+          <div slot="en">
+            <p>This Act comes into force on the day on which the <span class="term" tabindex="0" data-def={p.definitions[1].en}>Employer</span> writes to <a href={`mailto:${p.email}`}>{p.email}</a> or sends a message on <a href={p.linkedin} rel="noopener">LinkedIn</a>.</p>
+          </div>
+          <div slot="fr">
+            <p>La présente loi entre en vigueur le jour où l’<span class="term" tabindex="0" data-def={p.definitions[1].fr}>employeur</span> écrit à <a href={`mailto:${p.email}`}>{p.email}</a> ou envoie un message sur <a href={p.linkedin} rel="noopener">LinkedIn</a>.</p>
+          </div>
+        </Clause>
+      </div>
     </div>
 
-    <!-- ───────────── Schedule ───────────── -->
-    <section class="schedule" aria-labelledby="sched-h">
-      <h2 id="sched-h"><span lang="en">SCHEDULE</span><span class="sep">/</span><span lang="fr">ANNEXE</span></h2>
-      <p class="sched-sub"><span lang="en">Amendments (career history)</span><span class="sep">/</span><span lang="fr">Modifications (parcours)</span></p>
-      <table>
-        <thead><tr><th scope="col">Citation</th><th scope="col" lang="en">Amendment</th><th scope="col" lang="fr" class="fr-col">Modification</th></tr></thead>
-        <tbody>
-          {p.amendments.slice().reverse().map((a) => (
-            <tr><td class="cite"><a href={`#${a.ref}`}>{a.cite}</a></td><td lang="en">{a.en}</td><td lang="fr" class="fr-col">{a.fr}</td></tr>
-          ))}
-        </tbody>
-      </table>
+    <!-- ───────── schedule: git log ───────── -->
+    <section class="schedule reveal" id="schedule" aria-labelledby="sched-h">
+      <div class="sched-head">
+        <h2 id="sched-h" class="sec-label mono"><span lang="en">Schedule · Amendments</span><span class="sep" aria-hidden="true">/</span><span lang="fr">Annexe · Modifications</span></h2>
+        <p class="term-line mono" aria-hidden="true"><span class="ps">vishnu@commons</span>:<span class="cwd">~/c-519</span>$ git log --graph --oneline --all</p>
+      </div>
+      <ol class="graph">
+        {commits.map((c, i) => (
+          <li class={`commit lane-${c.lane}`}>
+            <span class="g" aria-hidden="true">
+              <span class={`ln ln0 ${i < l0a || i > l0b ? 'off' : ''} ${i === l0a ? 'top' : ''} ${i === l0b ? 'bot' : ''}`}></span>
+              <span class={`ln ln1 ${i < l1a || i > l1b ? 'off' : ''} ${i === l1a ? 'top' : ''} ${i === l1b ? 'bot' : ''}`}></span>
+              <span class="dot"></span>
+            </span>
+            <a class="hash mono" href={`#${c.ref}`}>{c.hash}</a>
+            <span class="refs mono">
+              {i === 0 && <span class="ref head">HEAD → main</span>}
+              {c.ref === 'refill' && <span class="ref br">re-fill (paused)</span>}
+              <span class="ref tag">{c.cite}</span>
+            </span>
+            <span class="msg"><span lang="en">{c.en}</span><span lang="fr">{c.fr}</span></span>
+            <span class="yr mono">{c.year}</span>
+          </li>
+        ))}
+      </ol>
     </section>
 
-    <section class="office-invite">
-      <div>
-        <p class="kicker">Off the record</p>
+    <!-- ───────── office invite ───────── -->
+    <section class="office-invite reveal">
+      <div class="oi-copy">
+        <p class="eyebrow mono">Off the record · 23:47</p>
         <h2>The Office is open late.</h2>
-        <p>Walk around a lamp-lit Prime Minister’s Office: the filing cabinet, the record crate, the bookshelf, and a bill on the desk waiting for your signature.</p>
+        <p>A lamp-lit, hand-drawn pixel office on Parliament Hill. Walk around, read the files, put a record on, pet the cat, and sign a bill at the desk.</p>
+        <a class="btn lamp" href={url('/office/')}><span>Enter the Office</span><span aria-hidden="true">→</span></a>
       </div>
-      <a class="btn primary" href={url("/office/")}>Enter the Office →</a>
+      <svg class="oi-art" viewBox="0 0 64 72" shape-rendering="crispEdges" aria-hidden="true">
+        <rect width="64" height="72" fill="#0c1424" />
+        {[[6,8],[52,5],[44,18],[12,26],[58,30],[24,4],[36,10]].map(([x, y], i) => <rect class="star" style={`--i:${i}`} x={x} y={y} width="1" height="1" fill="#fff" />)}
+        <rect x="27" y="10" width="2" height="6" fill="#ddd" /><rect x="29" y="10" width="5" height="3" fill="#d9402a" />
+        <rect x="28" y="16" width="8" height="8" fill="#4f8a72" /><rect x="26" y="22" width="12" height="6" fill="#4f8a72" />
+        <rect x="25" y="28" width="14" height="40" fill="#d9b36a" /><rect x="26" y="28" width="3" height="40" fill="#f0cf8a" />
+        <rect x="29" y="32" width="6" height="6" fill="#fff3cf" class="clockface" />
+        <rect x="31" y="34" width="1" height="2" fill="#3a2a15" /><rect x="32" y="35" width="2" height="1" fill="#3a2a15" />
+        {[0,1,2,3,4].map((j) => <><rect x="28" y={42 + j * 5} width="2" height="2" fill="#fff1b0" /><rect x="34" y={42 + j * 5} width="2" height="2" fill="#fff1b0" /></>)}
+        <rect x="0" y="58" width="64" height="14" fill="#1b2340" />
+        {[0,1,2,3].map((j) => <rect x={4 + j * 4} y={52 + (j % 2) * 2} width="3" height="8" fill="#1b2340" />)}
+        {[0,1,2,3].map((j) => <rect x={44 + j * 4} y={52 + (j % 2) * 2} width="3" height="8" fill="#1b2340" />)}
+        {[0,1,2,3,4,5,6].map((j) => <rect x={4 + j * 9} y="64" width="1" height="1" fill="#e9c27a" />)}
+      </svg>
     </section>
   </main>
 
-  <footer class="foot">
-    <p><span lang="en">Published under the authority of Vishnu Sharma.</span> <span lang="fr">Publié avec l’autorisation de Vishnu Sharma.</span></p>
-    <p>Kitchener-Waterloo · © {new Date().getFullYear()}</p>
-    <p class="fine">Not an actual Act of Parliament. No Senators were consulted.</p>
+  <footer class="colophon mono">
+    <div class="col-grid">
+      <div>
+        <p class="ch">Colophon</p>
+        <p>Set in Fraunces, Bricolage Grotesque &amp; JetBrains Mono. Pixel type in the Office is hand-drawn. Built with Astro, a hand-written canvas engine and zero UI frameworks.</p>
+      </div>
+      <div>
+        <p class="ch">Editions</p>
+        <p><a href={url('/act.json')}>Machine-readable (JSON)</a><br /><button type="button" class="linkish" onclick="print()">Print / PDF résumé</button><br /><a href={url('/office/')}>Interactive (the Office)</a></p>
+      </div>
+      <div>
+        <p class="ch">Build</p>
+        <p><a href={`${BUILD.repo}/commit/${BUILD.sha}`} rel="noopener">{BUILD.sha}</a> · {BUILD.committed.slice(0, 10)}<br /><a href={BUILD.repo} rel="noopener">source on GitHub</a><br />press <kbd>?</kbd> for shortcuts</p>
+      </div>
+    </div>
+    <p class="fine">Published under the authority of Vishnu Sharma · Publié avec l’autorisation de Vishnu Sharma. Not an actual Act of Parliament. No Senators were consulted.</p>
   </footer>
 
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <dialog id="keys" aria-label="Keyboard shortcuts">
+    <h2 class="mono">Standing Orders <small>(keyboard)</small></h2>
+    <dl>
+      <div><dt><kbd>⌘</kbd><kbd>K</kbd> · <kbd>/</kbd></dt><dd>Command palette</dd></div>
+      <div><dt><kbd>j</kbd> <kbd>k</kbd></dt><dd>Next / previous section</dd></div>
+      <div><dt><kbd>1</kbd>–<kbd>4</kbd></dt><dd>Read as: everything, recruiter, founder, policy</dd></div>
+      <div><dt><kbd>l</kbd></dt><dd>Cycle language EN → EN|FR → FR</dd></div>
+      <div><dt><kbd>t</kbd></dt><dd>Toggle dark mode</dd></div>
+      <div><dt><kbd>o</kbd></dt><dd>Enter the Office</dd></div>
+      <div><dt><kbd>g</kbd></dt><dd>Back to top</dd></div>
+      <div><dt><kbd>?</kbd></dt><dd>This list</dd></div>
+    </dl>
+    <form method="dialog"><button class="btn" type="submit">Close</button></form>
+  </dialog>
+
   <script>
-    const root = document.querySelector<HTMLElement>('.bill')!;
-    const body = document.body;
-
-    // Lens filter
-    const lensBtns = document.querySelectorAll<HTMLButtonElement>('[data-lens]');
-    function setLens(lens: string) {
-      root.dataset.lens = lens;
-      lensBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lens === lens)));
-      document.querySelectorAll<HTMLElement>('.row.clause, .chips li').forEach((el) => {
-        const ls = (el.dataset.lenses || '').split(' ').filter(Boolean);
-        el.classList.toggle('lit', lens !== 'all' && ls.includes(lens));
-        el.classList.toggle('dim', lens !== 'all' && ls.length > 0 && !ls.includes(lens));
-      });
-    }
-    lensBtns.forEach((b) => b.addEventListener('click', () => setLens(b.dataset.lens!)));
-
-    // Language
-    const langBtns = document.querySelectorAll<HTMLButtonElement>('[data-lang]');
-    function setLang(lang: string, save = true) {
-      body.dataset.lang = lang;
-      langBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
-      document.documentElement.lang = lang === 'fr' ? 'fr' : 'en';
-      if (save) try { localStorage.setItem('vs-lang', lang); } catch {}
-    }
-    langBtns.forEach((b) => b.addEventListener('click', () => setLang(b.dataset.lang!)));
-    let saved: string | null = null;
-    try { saved = localStorage.getItem('vs-lang'); } catch {}
-    setLang(saved || (matchMedia('(max-width: 860px)').matches ? 'en' : 'both'), false);
-
-    // Readings progress (degree)
-    const fill = document.querySelector<HTMLElement>('.readings-fill');
-    if (fill) {
-      const s = +new Date(fill.dataset.start!), e = +new Date(fill.dataset.end!);
-      const now = Date.now();
-      const stages = [...document.querySelectorAll<HTMLElement>('.readings li')];
-      const n = stages.length;
-      // position along evenly spaced stages
-      let pos = 0;
-      for (let i = 0; i < n - 1; i++) {
-        const a = +new Date(stages[i].dataset.date!), b = +new Date(stages[i + 1].dataset.date!);
-        if (now >= b) { pos = i + 1; continue; }
-        if (now >= a) { pos = i + (now - a) / (b - a); }
-        break;
-      }
-      if (now >= e) pos = n - 1;
-      if (now < s) pos = 0;
-      fill.style.setProperty('--p', String(pos / (n - 1)));
-      stages.forEach((li, i) => li.classList.toggle('done', i <= Math.floor(pos)));
-    }
+    import '../scripts/act.ts';
   </script>
 </Base>
 
 <style is:global>
-  /* ── Top bar ── */
+  /* ═════════ status bar + progress ═════════ */
+  .statusbar {
+    position: sticky; top: 0; z-index: 60;
+    display: flex; align-items: center; gap: 2px;
+    height: 28px; padding: 0 12px;
+    background: #15140f; color: #cfc8b6;
+    font-family: var(--mono); font-size: 11px; letter-spacing: .06em;
+  }
+  .sb-item { display: inline-flex; align-items: center; gap: 7px; padding: 0 10px; height: 100%; border-right: 1px solid rgba(244, 239, 228, .14); color: inherit; text-decoration: none; white-space: nowrap; }
+  a.sb-item:hover { color: var(--lamp); }
+  .sb-spacer { flex: 1; }
+  .sb-sit i { width: 7px; height: 7px; border-radius: 50%; background: #9a958a; }
+  .sb-sit.open i { background: #4ade80; box-shadow: 0 0 0 0 rgba(74, 222, 128, .7); animation: ping 2s infinite; }
+  .sb-sit b { font-weight: 700; color: #f4efe4; }
+  @keyframes ping { to { box-shadow: 0 0 0 8px transparent; } }
+  .sb-k { background: none; border: 0; border-right: 0; cursor: pointer; }
+  .sb-k kbd { background: transparent; color: inherit; border-color: rgba(244, 239, 228, .25); }
+  :root[data-theme='dark'] .statusbar { background: #050806; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme='light']) .statusbar { background: #050806; } }
+  .progress { position: fixed; left: 0; top: 0; height: 2px; width: 100%; z-index: 70; transform-origin: 0 50%; transform: scaleX(var(--k, 0)); background: linear-gradient(90deg, var(--commons), var(--seal)); }
+  @media (max-width: 700px) { .sb-hide-s { display: none; } }
+
+  /* ═════════ header ═════════ */
   .topbar {
-    position: sticky; top: 0; z-index: 20;
-    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
-    padding: 10px clamp(16px, 4vw, 40px);
-    background: color-mix(in srgb, var(--paper) 92%, transparent);
-    backdrop-filter: blur(8px);
+    position: sticky; top: 28px; z-index: 50;
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    padding: 10px clamp(16px, 3vw, 32px);
+    background: color-mix(in srgb, var(--paper) 86%, transparent);
+    backdrop-filter: blur(14px) saturate(1.4);
     border-bottom: 1px solid var(--rule);
     font-family: var(--sans);
   }
-  .brand { font-weight: 700; letter-spacing: .02em; color: var(--ink); text-decoration: none; }
-  .controls { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
-  .seg { display: inline-flex; align-items: center; border: 1px solid var(--rule); border-radius: 999px; padding: 2px; background: var(--paper-2); }
-  .seg-label { font-size: 12px; color: var(--ink-3); padding: 0 8px 0 10px; text-transform: uppercase; letter-spacing: .08em; }
-  .seg button {
-    border: 0; background: transparent; color: var(--ink-2); padding: 5px 11px; border-radius: 999px; cursor: pointer;
-    font-size: 14px; font-weight: 500;
+  .brand { display: flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; }
+  .mono-mark {
+    display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px;
+    background: var(--commons); color: var(--commons-ink);
+    font-family: var(--serif); font-weight: 900; font-size: 15px; letter-spacing: -.04em;
+    font-variation-settings: 'SOFT' 100, 'WONK' 1;
+    box-shadow: inset 0 -3px 0 rgba(0,0,0,.2);
+    transition: transform .4s var(--spring);
   }
-  .seg button[aria-pressed='true'] { background: var(--commons); color: var(--paper); }
+  .brand:hover .mono-mark { transform: rotate(-8deg) scale(1.06); }
+  .brand-t { display: flex; flex-direction: column; line-height: 1.1; }
+  .brand-t b { font-size: 15px; font-weight: 700; letter-spacing: -.01em; }
+  .brand-t small { font-size: 12px; color: var(--ink-3); }
+  .controls { display: flex; gap: 8px; align-items: center; }
+
+  .seg { position: relative; display: inline-flex; align-items: center; padding: 3px; border-radius: 999px; background: var(--paper-2); border: 1px solid var(--rule); isolation: isolate; }
+  .seg .thumb { position: absolute; left: 0; top: 3px; bottom: 3px; border-radius: 999px; background: var(--ink); z-index: -1; transition: transform .45s var(--spring), width .45s var(--spring); }
+  .seg button { border: 0; background: none; padding: 5px 11px; border-radius: 999px; cursor: pointer; font-size: 13px; font-weight: 600; color: var(--ink-2); transition: color .2s; }
+  .seg button[aria-pressed='true'] { color: var(--paper); }
+  .seg button:hover:not([aria-pressed='true']) { color: var(--ink); }
+
+  .icon-btn { display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 9px; border-radius: 10px; border: 1px solid var(--rule); background: var(--card); cursor: pointer; color: var(--ink-2); font-size: 13px; font-weight: 600; }
+  .icon-btn:hover { border-color: var(--ink-3); color: var(--ink); }
+  .icon-btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .icon-btn .lamp-glow { fill: var(--lamp); stroke: none; opacity: 0; transition: opacity .3s; }
+  #theme[aria-pressed='true'] .lamp-glow { opacity: .55; }
+  #theme[aria-pressed='true'] .lamp-shade { fill: var(--lamp); stroke: var(--lamp); }
+  .pal-btn kbd { font-size: 11px; }
   .office-btn {
-    font-weight: 600; font-size: 14px; text-decoration: none; color: #fff; background: var(--night);
-    padding: 7px 14px; border-radius: 999px; box-shadow: 0 0 0 1px var(--lamp) inset;
+    display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 14px; border-radius: 10px;
+    background: var(--night); color: #f4efe4; text-decoration: none; font-weight: 700; font-size: 14px;
+    box-shadow: inset 0 0 0 1px rgba(255, 196, 107, .5), 0 6px 18px -8px rgba(255, 196, 107, .6);
+    view-transition-name: office-door;
   }
   .office-btn:hover { color: var(--lamp); }
-  @media (max-width: 860px) {
-    .topbar { position: static; padding: 10px 16px; }
-    .seg button { padding: 4px 9px; font-size: 13px; }
-    .brand { display: none; }
+  .office-btn span:last-child { transition: transform .3s var(--spring); }
+  .office-btn:hover span:last-child { transform: translateX(3px); }
+  @media (max-width: 1080px) { .brand-t small { display: none; } .pal-btn span { display: none; } }
+  @media (max-width: 900px) {
+    .topbar { position: static; flex-wrap: wrap; }
+    .brand-t { display: none; }
     .both-btn { display: none; }
-    .seg-label { display: none; }
-    .controls { width: 100%; justify-content: space-between; }
-    .office-btn { display: none; }
+    .office-btn span:first-child { display: none; }
+    .controls { flex: 1; justify-content: flex-end; flex-wrap: wrap; }
   }
+  @media (max-width: 520px) { .seg button { padding: 5px 8px; font-size: 12px; } .pal-btn { display: none; } }
 
-  /* ── Page ── */
-  .bill { max-width: 1180px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 40px) 40px; }
+  /* theme circular reveal */
+  .theme-vt::view-transition-old(root) { animation: none; }
+  .theme-vt::view-transition-new(root) { animation: reveal .6s var(--ease) both; }
+  @keyframes reveal { from { clip-path: circle(0 at var(--vt-x) var(--vt-y)); } to { clip-path: circle(150vmax at var(--vt-x) var(--vt-y)); } }
+
+  /* ═════════ page + language ═════════ */
+  .bill { max-width: 1280px; margin: 0 auto; padding: 0 clamp(16px, 3vw, 40px) 40px; }
   [lang='fr'] { hyphens: auto; }
+  body[data-lang='en'] .bill [lang='fr'], body[data-lang='en'] .colophon [lang='fr'] { display: none; }
+  body[data-lang='fr'] .bill [lang='en'] { display: none; }
+  body:not([data-lang='both']) .bill .sep { display: none; }
+  .mono { font-family: var(--mono); }
+  .eyebrow { margin: 0; font-size: 11.5px; letter-spacing: .16em; text-transform: uppercase; color: var(--ink-3); display: flex; gap: 10px; flex-wrap: wrap; }
+  .sep { color: var(--rule); }
+  .sec-label { margin: 0 0 14px; font-size: 12px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; color: var(--ink-3); display: flex; gap: 10px; align-items: center; }
+  .sec-label::before { content: ''; width: 18px; height: 2px; background: var(--seal); }
 
-  /* language visibility */
-  body[data-lang='en'] [lang='fr']:not(html),
-  body[data-lang='fr'] .t-en,
-  body[data-lang='fr'] .r-en,
-  body[data-lang='fr'] .s-en,
-  body[data-lang='fr'] .st-en { display: none; }
-  body[data-lang='fr'] .col.en,
-  body[data-lang='fr'] .note-en { display: none; }
-  body[data-lang='en'] .sep,
-  body[data-lang='fr'] .sep { display: none; }
-  body[data-lang='fr'] .session [lang='en'],
-  body[data-lang='fr'] .house [lang='en'],
-  body[data-lang='fr'] .billno [lang='en'],
-  body[data-lang='fr'] .sponsor-k [lang='en'],
-  body[data-lang='fr'] .summary h2 [lang='en'],
-  body[data-lang='fr'] .schedule [lang='en'],
-  body[data-lang='fr'] .foot [lang='en'] { display: none; }
-  body[data-lang='fr'] .session [lang='en']:only-child { display: inline; }
-
-  /* ── Cover ── */
-  .cover { text-align: center; padding: 48px 0 32px; border-bottom: 3px double var(--rule); }
-  .session { margin: 0; font-family: var(--sans); font-size: 13px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); }
-  .session .sep, .summary .sep, .schedule .sep { margin: 0 .6em; color: var(--rule); }
-  .crest-wrap { display: flex; justify-content: center; margin: 22px 0 14px; }
-  .house { margin: 0; font-family: var(--sans); font-weight: 700; letter-spacing: .14em; font-size: 14px; display: flex; flex-direction: column; gap: 2px; }
-  .billno { margin: 18px 0 4px; font-family: var(--sans); font-weight: 700; font-size: 22px; letter-spacing: .06em; color: var(--commons); display: flex; justify-content: center; gap: 28px; flex-wrap: wrap; }
-  h1 { margin: 8px auto 0; font-weight: 700; font-size: clamp(30px, 5.2vw, 54px); line-height: 1.12; letter-spacing: -.01em; max-width: 18ch; display: flex; flex-direction: column; gap: 6px; }
-  .t-fr { font-weight: 400; font-style: italic; color: var(--ink-2); font-size: .62em; }
-  body[data-lang='fr'] .t-fr { font-size: 1em; font-style: normal; font-weight: 700; color: var(--ink); }
-
-  .sponsor { display: inline-flex; gap: 16px; align-items: center; text-align: left; margin: 30px auto 0; padding: 14px 20px 14px 14px; border: 1px solid var(--rule); border-radius: 14px; background: var(--paper-2); }
-  .sponsor img { width: 96px; height: 96px; border-radius: 10px; object-fit: cover; filter: saturate(.9) contrast(1.02); }
-  .sponsor p { margin: 0; }
-  .sponsor-k { font-family: var(--sans); font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); }
-  .sponsor-n { font-size: 22px; font-weight: 700; line-height: 1.2; }
-  .sponsor-d { color: var(--ink-2); font-size: 15px; }
-  .status { margin-top: 6px !important; font-family: var(--sans); font-size: 14px; font-weight: 600; color: var(--commons); display: flex; align-items: center; gap: 7px; }
-  .status [lang='fr'] { display: none; }
-  body[data-lang='fr'] .status [lang='fr'] { display: inline; }
-  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--commons); box-shadow: 0 0 0 0 var(--commons); animation: pulse 2.2s infinite; }
-  @keyframes pulse { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--commons) 60%, transparent); } 100% { box-shadow: 0 0 0 10px transparent; } }
-  @media (prefers-reduced-motion: reduce) { .dot { animation: none; } }
-
-  .readings { position: relative; list-style: none; padding: 0; margin: 40px auto 6px; max-width: 760px; display: flex; justify-content: space-between; font-family: var(--sans); font-size: 13px; }
-  .readings li { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; width: 20%; color: var(--ink-3); }
-  .readings li .r-fr { font-size: 11px; color: var(--ink-3); }
-  body[data-lang='en'] .readings li .r-fr { display: none; }
-  .readings li.done { color: var(--ink); font-weight: 600; }
-  .r-dot { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--rule); background: var(--paper); }
-  .readings li.done .r-dot { border-color: var(--commons); background: var(--commons); }
-  .readings-bar { position: absolute; top: 6px; left: 10%; right: 10%; height: 2px; background: var(--rule); }
-  .readings-fill { position: absolute; inset: 0 auto 0 0; width: calc(var(--p, 0) * 100%); background: var(--commons); }
-  .readings-cap { margin: 4px 0 0; font-family: var(--sans); font-size: 12px; color: var(--ink-3); }
-
-  .cta { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 26px; }
-  .btn { font-family: var(--sans); font-weight: 600; font-size: 15px; text-decoration: none; padding: 10px 18px; border-radius: 10px; border: 1px solid var(--rule); color: var(--ink); background: var(--paper); }
-  .btn:hover { border-color: var(--commons); color: var(--commons); }
-  .btn.primary { background: var(--commons); border-color: var(--commons); color: var(--paper); }
-  .btn.primary:hover { filter: brightness(1.1); color: var(--paper); }
-  .btn.ghost { background: var(--night); color: #fff; border-color: var(--night); }
-
-  /* ── Summary ── */
-  .summary { margin: 36px 0; border: 1px solid var(--ink); }
-  .summary-head { border-bottom: 1px solid var(--ink); padding: 8px 16px; }
-  .summary h2 { margin: 0; font-family: var(--sans); font-size: 14px; letter-spacing: .14em; text-align: center; }
-  .stats { display: grid; grid-template-columns: repeat(4, 1fr); margin: 0; }
-  .stat { padding: 18px 16px; border-right: 1px solid var(--rule); }
-  .stat:last-child { border-right: 0; }
-  .stat dt { font-size: 34px; font-weight: 700; color: var(--commons); line-height: 1; }
-  .stat dd { margin: 6px 0 0; font-size: 14px; color: var(--ink-2); line-height: 1.4; }
-  .stat dd [lang='fr'] { display: block; font-style: italic; color: var(--ink-3); margin-top: 4px; }
-  body[data-lang='fr'] .stat dd [lang='fr'] { font-style: normal; color: var(--ink-2); margin: 0; }
-  @media (max-width: 760px) {
-    .stats { grid-template-columns: 1fr 1fr; }
-    .stat:nth-child(2) { border-right: 0; }
-    .stat:nth-child(-n + 2) { border-bottom: 1px solid var(--rule); }
+  /* ═════════ hero ═════════ */
+  .hero { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(300px, .65fr); gap: clamp(24px, 4vw, 64px); align-items: center; padding: clamp(36px, 6vw, 80px) 0 clamp(28px, 4vw, 48px); }
+  .billno { margin: 18px 0 0; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 13px; color: var(--ink-2); }
+  .billno .tag { background: var(--commons); color: var(--commons-ink); padding: 4px 9px; border-radius: 6px; font-weight: 700; letter-spacing: .06em; }
+  .title { margin: 14px 0 0; font-weight: 400; line-height: .86; letter-spacing: -.035em; }
+  .t-pre { display: block; font-size: clamp(1.4rem, 1rem + 1.6vw, 2.4rem); font-style: italic; font-weight: 350; letter-spacing: -.01em; color: var(--ink-2); margin-bottom: .35em; font-variation-settings: 'SOFT' 100, 'WONK' 1; }
+  body[data-lang='both'] .t-pre-fr { display: none; }
+  .t-name { display: block; font-size: var(--t-hero); font-weight: 820; font-variation-settings: 'SOFT' 30, 'WONK' 1, 'opsz' 144; }
+  .t-name + .t-name { padding-left: .55em; color: var(--commons); font-style: italic; font-weight: 700; }
+  .ch { display: inline-block; animation: typeset .8s var(--spring) both; animation-delay: calc(var(--i) * 45ms + 120ms); }
+  @keyframes typeset { from { transform: translateY(.5em) rotate(6deg); opacity: 0; filter: blur(8px); } }
+  @supports (animation-timeline: scroll()) {
+    .title { animation: title-out linear both; animation-timeline: scroll(root); animation-range: 0 70vh; }
+    @keyframes title-out { to { font-variation-settings: 'SOFT' 100, 'WONK' 0; letter-spacing: .02em; opacity: .25; } }
   }
 
-  /* ── Body rows (EN | FR with marginal notes) ── */
-  .body { margin-top: 12px; }
+  .docket { margin: clamp(24px, 3vw, 36px) 0 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-top: 1px solid var(--ink); }
+  .docket div { padding: 10px 14px 12px 0; border-bottom: 1px solid var(--rule); }
+  .docket div:nth-child(odd) { border-right: 1px solid var(--rule); }
+  .docket div:nth-child(even) { padding-left: 14px; }
+  .docket dt { font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-3); }
+  .docket dd { margin: 3px 0 0; font-size: 13.5px; color: var(--ink); display: flex; align-items: center; gap: 8px; }
+  .pulse { width: 8px; height: 8px; border-radius: 50%; background: var(--seal); animation: ping-r 1.8s infinite; flex: none; }
+  @keyframes ping-r { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--seal) 60%, transparent); } 100% { box-shadow: 0 0 0 9px transparent; } }
+
+  .cta { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 24px; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 10px; height: 44px; padding: 0 16px; border-radius: 12px;
+    font-family: var(--sans); font-weight: 650; font-size: 15px; text-decoration: none; cursor: pointer;
+    color: var(--ink); background: var(--card); border: 1px solid var(--rule);
+    transition: transform .25s var(--spring), border-color .2s, box-shadow .25s;
+  }
+  .btn:hover { transform: translateY(-2px); border-color: var(--ink-3); color: var(--ink); box-shadow: 0 10px 20px -12px rgba(0,0,0,.35); }
+  .btn:active { transform: translateY(0) scale(.98); }
+  .btn.primary { background: var(--seal); color: #fff; border-color: transparent; box-shadow: inset 0 -3px 0 rgba(0,0,0,.18); }
+  .btn.primary:hover { color: #fff; filter: saturate(1.15); }
+  .btn .mono { font-size: 13px; }
+  .copy-i { opacity: .6; }
+  .btn.lamp { background: var(--lamp); color: var(--night); border-color: transparent; box-shadow: 0 10px 30px -8px rgba(255, 196, 107, .7); }
+
+  .hero-pass { position: relative; justify-self: center; }
+  .hero-stamp { position: absolute; width: 190px; right: -120px; bottom: -118px; pointer-events: none; z-index: 3; }
+  @media (max-width: 960px) {
+    .hero { grid-template-columns: 1fr; }
+    .hero-pass { margin: 8px 0 70px; }
+    .hero-stamp { width: 132px; right: -10px; bottom: -84px; }
+  }
+  @media (max-width: 560px) { .docket { grid-template-columns: 1fr; } .docket div:nth-child(odd) { border-right: 0; } .docket div:nth-child(even) { padding-left: 0; } }
+
+  /* ═════════ readings ═════════ */
+  .readings-wrap { padding: 22px 0 30px; border-top: 1px solid var(--rule); }
+  .readings-head { display: flex; justify-content: space-between; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); }
+  .readings { position: relative; list-style: none; margin: 26px 0 0; padding: 0; display: flex; justify-content: space-between; font-family: var(--sans); font-size: 14px; }
+  .readings li { position: relative; z-index: 1; width: 20%; display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; color: var(--ink-3); }
+  .readings li .r-fr { font-size: 12px; font-style: italic; font-family: var(--serif); }
+  .readings li.done { color: var(--ink); font-weight: 650; }
+  .r-dot { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--rule); background: var(--paper); margin-bottom: 6px; transition: all .4s var(--spring); }
+  .readings li.done .r-dot { border-color: var(--commons); background: var(--commons); box-shadow: 0 0 0 4px var(--commons-2); }
+  .readings-bar { position: absolute; top: 7px; left: 10%; right: 10%; height: 2px; background: repeating-linear-gradient(90deg, var(--rule) 0 6px, transparent 6px 10px); }
+  .readings-fill { position: absolute; inset: 0 auto 0 0; width: calc(var(--p, 0) * 100%); background: var(--commons); transition: width 1.6s var(--ease) .3s; }
+  .readings-you { position: absolute; top: -26px; left: calc(var(--p, 0) * 100%); transform: translateX(-50%); font-size: 9.5px; letter-spacing: .12em; color: var(--seal); white-space: nowrap; transition: left 1.6s var(--ease) .3s; }
+  .readings-you::after { content: ''; position: absolute; left: 50%; top: 14px; width: 1px; height: 10px; background: var(--seal); }
+  @media (max-width: 640px) { .readings li { font-size: 12px; } .readings li .r-fr { display: none; } }
+
+  /* ═════════ summary ═════════ */
+  .summary { padding: 30px 0 10px; }
+  .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 0; }
+  .stat {
+    position: relative; display: block; padding: 20px 18px 18px; border-radius: 16px; text-decoration: none; color: inherit;
+    background: var(--card); border: 1px solid var(--rule);
+    transition: transform .35s var(--spring), border-color .2s, box-shadow .3s;
+  }
+  .stat:hover { transform: translateY(-4px) rotate(-.4deg); border-color: var(--commons); box-shadow: 0 18px 30px -18px rgba(0,0,0,.35); color: inherit; }
+  .stat dt { font-family: var(--serif); font-size: clamp(2.6rem, 2rem + 2.2vw, 3.8rem); font-weight: 800; line-height: 1; letter-spacing: -.04em; color: var(--commons); font-variation-settings: 'SOFT' 100, 'WONK' 1; font-variant-numeric: tabular-nums; }
+  .stat dd { margin: 10px 0 0; font-family: var(--sans); font-size: 14px; line-height: 1.4; color: var(--ink-2); }
+  .stat dd [lang='fr'] { display: block; margin-top: 6px; font-family: var(--serif); font-style: italic; color: var(--ink-3); }
+  body[data-lang='fr'] .stat dd [lang='fr'] { font-family: var(--sans); font-style: normal; color: var(--ink-2); margin: 0; }
+  .stat-ref { position: absolute; top: 14px; right: 14px; font-size: 10px; color: var(--ink-3); opacity: 0; transition: opacity .2s; }
+  .stat:hover .stat-ref { opacity: 1; }
+  @media (max-width: 860px) { .stats { grid-template-columns: 1fr 1fr; } }
+
+  /* ═════════ reveal ═════════ */
+  .reveal { opacity: 0; transform: translateY(14px); transition: opacity .7s var(--ease), transform .7s var(--ease); }
+  .reveal.in { opacity: 1; transform: none; }
+  .stats .stat { opacity: 0; transform: translateY(12px); transition: opacity .6s var(--ease) var(--d), transform .6s var(--spring) var(--d), border-color .2s, box-shadow .3s; }
+  .summary.in .stat { opacity: 1; transform: none; }
+  @media (scripting: none) { .reveal, .stats .stat { opacity: 1; transform: none; } }
+
+  /* ═════════ body + rail ═════════ */
+  .body-wrap { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 24px; margin-top: 28px; padding-top: 18px; border-top: 3px double var(--rule); }
+  .rail-in { position: sticky; top: 96px; padding: 8px 0; }
+  .rail-h { margin: 0 0 10px; font-size: 10.5px; letter-spacing: .16em; text-transform: uppercase; color: var(--ink-3); }
+  .rail { position: relative; }
+  .rail-track { position: absolute; left: 0; top: 34px; bottom: 40px; width: 2px; background: var(--rule); border-radius: 2px; }
+  .rail-fill { position: absolute; inset: 0; transform-origin: top; transform: scaleY(var(--k, 0)); background: var(--commons); border-radius: 2px; }
+  .rail ol { list-style: none; margin: 0; padding: 0 0 0 12px; }
+  .rail a { display: flex; gap: 8px; align-items: baseline; padding: 4px 8px; border-radius: 8px; font-family: var(--sans); font-size: 13px; color: var(--ink-3); text-decoration: none; transition: color .2s, background .2s, transform .3s var(--spring); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rail a .mono { font-size: 11px; min-width: 2.6em; }
+  .rail a:hover { color: var(--ink); background: var(--paper-2); }
+  .rail a[aria-current] { color: var(--ink); background: var(--paper-2); font-weight: 650; transform: translateX(4px); }
+  .rail a[aria-current] .mono { color: var(--seal); }
+  .rail-keys { margin: 14px 0 0 20px; font-size: 11px; color: var(--ink-3); display: flex; gap: 4px; align-items: center; }
+  @media (max-width: 1100px) { .body-wrap { grid-template-columns: 1fr; } .rail { display: none; } }
+
   .body .row {
-    display: grid;
-    grid-template-columns: 120px 1fr 1fr 120px;
-    column-gap: 28px;
-    padding: 6px 0;
-    transition: opacity .25s var(--ease), background .25s var(--ease);
-    border-radius: 6px;
-    scroll-margin-top: 80px;
+    position: relative;
+    display: grid; grid-template-columns: 108px minmax(0, 1fr) minmax(0, 1fr) 108px; column-gap: 26px;
+    padding: 10px 12px; margin: 0 -12px; border-radius: 14px;
+    transition: opacity .3s var(--ease), background .3s var(--ease), transform .7s var(--ease);
   }
-  .body .col { position: relative; padding-left: 30px; }
+  .body .col { position: relative; padding-left: 34px; }
   .body .col p { margin: 0 0 .5em; }
-  .body .col.fr { border-left: 1px solid var(--rule); padding-left: 44px; }
-  .body .num { position: absolute; left: 0; top: 0; font-weight: 700; }
-  .body .col.fr .num { left: 14px; }
-  .body .note { font-family: var(--sans); font-size: 12.5px; font-weight: 600; line-height: 1.3; color: var(--ink-2); padding-top: 3px; }
+  .body .col.fr { border-left: 1px solid var(--rule); padding-left: 46px; }
+  .body .num { position: absolute; left: 0; top: .1em; font-family: var(--mono); font-size: 13px; font-weight: 700; color: var(--ink); text-decoration: none; }
+  .body a.num:hover { color: var(--seal); }
+  .body a.num:hover::before { content: '#'; position: absolute; right: calc(100% + 4px); color: var(--seal); }
+  .body .col.fr .num { left: 14px; color: var(--ink-3); }
+  .body .note { font-family: var(--sans); font-size: 12px; font-weight: 650; line-height: 1.3; color: var(--ink-3); padding-top: 4px; letter-spacing: .01em; }
   .body .note-en { text-align: right; }
-  .body .row.heading { padding: 26px 0 6px; }
-  .body .row.heading .col { font-family: var(--sans); font-weight: 700; font-size: 15px; letter-spacing: .1em; text-transform: uppercase; text-align: center; padding-left: 0; }
-  .body .row.preamble .col { padding-left: 0; }
+  .body .row.heading { padding: 34px 12px 8px; }
+  .body .row.heading .col { font-family: var(--mono); font-weight: 700; font-size: 12.5px; letter-spacing: .2em; text-transform: uppercase; text-align: center; padding-left: 0; color: var(--ink); }
+  .body .row.heading .col.en::after { content: ''; display: block; width: 40px; height: 2px; background: var(--seal); margin: 10px auto 0; }
+  .body .row.preamble .col { padding-left: 0; font-style: italic; color: var(--ink-2); }
   .body .row.preamble .col.fr { padding-left: 28px; }
-  .body .row.preamble p { font-style: normal; }
-  .body .enacts { font-weight: 600; }
-
-  .body .row.dim { opacity: .28; }
+  .body .enacts { font-weight: 600; font-style: normal; color: var(--ink); }
+  .body .row.dim { opacity: .22; }
   .body .row.lit { background: var(--highlight); }
+  .body .row.flash { animation: flash .9s var(--ease); }
+  @keyframes flash { 30% { background: color-mix(in srgb, var(--seal) 14%, transparent); } }
   .body .chips li.dim { opacity: .3; }
-  .body .chips li.lit { border-color: var(--commons); color: var(--commons); }
+  .body .chips li.lit { border-color: var(--commons); background: var(--commons); color: var(--commons-ink); }
 
-  .body .paras { list-style: none; counter-reset: para; padding: 0; margin: 0 0 .5em; }
-  .body .paras li { counter-increment: para; padding-left: 2em; position: relative; margin: .15em 0; }
-  .body .paras li::before { content: '(' counter(para, lower-alpha) ')'; position: absolute; left: 0; color: var(--ink-2); }
-  .body .sub { color: var(--ink-2); margin-right: .3em; }
-  .body .defs { margin: .4em 0 0; }
-  .body .defs div { margin: 0 0 .5em; }
-  .body .defs dt { display: inline; font-weight: 700; }
-  .body .defs dt::before { content: '“'; }
-  .body .defs dt::after { content: '” '; }
-  .body .col.fr .defs dt::before { content: '« '; }
-  .body .col.fr .defs dt::after { content: ' » '; }
-  .body .defs dd { display: inline; margin: 0; }
-  .body .logo { float: right; margin: 2px 0 8px 12px; }
-  .body .chips { list-style: none; padding: 0; margin: .3em 0 .6em; display: flex; flex-wrap: wrap; gap: 6px; }
-  .body .chips li { font-family: var(--sans); font-size: 14px; border: 1px solid var(--rule); border-radius: 999px; padding: 2px 10px; transition: opacity .2s, color .2s, border-color .2s; }
-  .body .langs { list-style: none; padding: 0; margin: .4em 0; display: grid; gap: 4px; }
-  .body .langs li { display: flex; gap: 10px; align-items: baseline; }
-  .body .hello { font-weight: 700; min-width: 7.5em; }
-  .body .aside { font-family: var(--sans); font-size: 14px; color: var(--ink-2); }
+  .role-line { line-height: 1.4; }
+  .role-line strong { font-size: 1.12em; font-weight: 700; letter-spacing: -.01em; }
+  .role-line .org { font-family: var(--sans); font-size: 14px; color: var(--ink-2); }
+  .role-line .when { font-size: 11.5px; color: var(--ink-3); margin-left: 6px; white-space: nowrap; }
+  .now-chip { display: inline-block; margin-left: 8px; padding: 1px 6px; border-radius: 4px; font-size: 10px; font-weight: 700; letter-spacing: .1em; background: var(--seal); color: #fff; vertical-align: 3px; }
+  .lead { color: var(--ink-2); }
+  .paras { list-style: none; counter-reset: para; padding: 0; margin: 0 0 .5em; }
+  .paras li { counter-increment: para; padding-left: 2.1em; position: relative; margin: .25em 0; }
+  .paras li::before { content: '(' counter(para, lower-alpha) ')'; position: absolute; left: 0; font-family: var(--mono); font-size: .82em; top: .15em; color: var(--ink-3); }
+  .sub { font-family: var(--mono); font-size: .85em; color: var(--ink-3); margin-right: .3em; }
+  .defs { margin: .4em 0 0; }
+  .defs div { margin: 0 0 .55em; }
+  .defs dt { display: inline; font-weight: 700; font-style: italic; }
+  .defs dt::before { content: '“'; } .defs dt::after { content: '” '; }
+  .col.fr .defs dt::before { content: '« '; } .col.fr .defs dt::after { content: ' » '; }
+  .defs dd { display: inline; margin: 0; }
+  .logo { float: right; margin: 2px 0 8px 12px; border-radius: 10px; }
+  .chips { list-style: none; padding: 0; margin: .4em 0 .6em; display: flex; flex-wrap: wrap; gap: 6px; }
+  .chips li { font-family: var(--sans); font-size: 13.5px; font-weight: 550; border: 1px solid var(--rule); background: var(--card); border-radius: 999px; padding: 3px 11px; transition: all .25s var(--ease); }
+  .langs { list-style: none; padding: 0; margin: .5em 0; display: grid; gap: 6px; }
+  .langs li { display: grid; grid-template-columns: 8.5em 1fr; gap: 10px; align-items: baseline; }
+  .langs small { margin-left: 8px; font-family: var(--mono); font-size: 11px; color: var(--ink-3); }
+  .hello { font-weight: 700; font-size: 1.15em; }
+  .term { border-bottom: 1.5px dotted var(--commons); cursor: help; position: relative; outline: none; }
+  .term::after {
+    content: attr(data-def); position: absolute; left: 50%; bottom: calc(100% + 10px); transform: translate(-50%, 6px);
+    width: max-content; max-width: 260px; padding: 10px 12px; border-radius: 10px;
+    background: var(--ink); color: var(--paper); font-family: var(--sans); font-size: 13px; font-style: normal; line-height: 1.4;
+    opacity: 0; pointer-events: none; transition: all .2s var(--ease); z-index: 5;
+  }
+  .term:hover::after, .term:focus::after { opacity: 1; transform: translate(-50%, 0); }
 
-  body[data-lang='en'] .body .row,
-  body[data-lang='fr'] .body .row { grid-template-columns: 150px minmax(0, 720px); }
-  body[data-lang='en'] .body .note-fr,
-  body[data-lang='fr'] .body .note-en { display: none; }
-  body[data-lang='fr'] .body .note-fr { grid-column: 1; grid-row: 1; text-align: right; }
-  body[data-lang='fr'] .body .col.fr { border-left: 0; padding-left: 30px; grid-column: 2; }
-  body[data-lang='fr'] .body .col.fr .num { left: 0; }
+  body[data-lang='en'] .body .row, body[data-lang='fr'] .body .row { grid-template-columns: 140px minmax(0, 760px); }
+  body[data-lang='en'] .body .note-fr, body[data-lang='fr'] .body .note-en { display: none; }
+  body[data-lang='fr'] .body .note-fr { display: block; grid-column: 1; grid-row: 1; text-align: right; }
+  body[data-lang='fr'] .body .col.fr { border-left: 0; padding-left: 34px; grid-column: 2; }
+  body[data-lang='fr'] .body .col.fr .num { left: 0; color: var(--ink); }
   body[data-lang='fr'] .body .row.preamble .col.fr { padding-left: 0; }
-  body[data-lang='en'] .body .row.heading .col,
-  body[data-lang='fr'] .body .row.heading .col { text-align: left; }
+  body:not([data-lang='both']) .body .row.heading .col { text-align: left; }
+  body:not([data-lang='both']) .body .row.heading .col::after { margin-left: 0; }
+  body[data-lang='fr'] .body .row.heading .col.fr::after { content: ''; display: block; width: 40px; height: 2px; background: var(--seal); margin: 10px 0 0; }
 
-  @media (max-width: 860px) {
-    .body .row,
-    body[data-lang] .body .row { grid-template-columns: 1fr; }
-    .body .note { text-align: left !important; padding: 8px 0 0 30px; color: var(--commons); }
-    .body .row.heading .note,
-    .body .row.preamble .note { display: none; }
+  @media (max-width: 900px) {
+    .body .row, body[data-lang] .body .row { grid-template-columns: 1fr; margin: 0; padding: 8px 0; }
+    .body .note { text-align: left !important; padding: 10px 0 2px 34px; color: var(--commons); }
+    .body .row.heading .note, .body .row.preamble .note { display: none !important; }
+    .body .row.heading { padding-top: 26px; }
   }
 
-  /* ── Schedule ── */
-  .schedule { margin: 48px 0 0; padding-top: 28px; border-top: 3px double var(--rule); }
-  .schedule h2 { margin: 0; text-align: center; font-family: var(--sans); font-size: 15px; letter-spacing: .14em; }
-  .sched-sub { text-align: center; margin: 4px 0 16px; color: var(--ink-2); font-style: italic; }
-  table { width: 100%; border-collapse: collapse; font-size: 15px; }
-  th { text-align: left; font-family: var(--sans); font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); border-bottom: 1px solid var(--ink); padding: 6px 10px; }
-  td { padding: 9px 10px; border-bottom: 1px solid var(--rule); vertical-align: top; }
-  td.cite { font-family: var(--sans); font-weight: 600; white-space: nowrap; }
-  body[data-lang='en'] .fr-col { display: none; }
-  body[data-lang='fr'] td[lang='en'], body[data-lang='fr'] th[lang='en'] { display: none; }
-  body[data-lang='fr'] .fr-col { display: table-cell; }
-  @media (max-width: 640px) { .fr-col { display: none; } }
+  /* ═════════ schedule: git graph ═════════ */
+  .schedule { margin-top: 64px; padding: 26px clamp(16px, 3vw, 32px) 18px; border-radius: 20px; background: var(--ink); color: var(--paper); }
+  :root[data-theme='dark'] .schedule { background: #070b09; border: 1px solid var(--rule); }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme='light']) .schedule { background: #070b09; border: 1px solid var(--rule); } }
+  .schedule .sec-label { color: color-mix(in srgb, var(--paper) 60%, transparent); }
+  .sched-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; flex-wrap: wrap; }
+  .term-line { margin: 0; font-size: 12.5px; color: color-mix(in srgb, var(--paper) 60%, transparent); }
+  .term-line .ps { color: #6fd3a0; } .term-line .cwd { color: #7aa7ff; }
+  .term-line::after { content: '▍'; margin-left: 4px; animation: blink 1s steps(1) infinite; color: var(--lamp); }
+  @keyframes blink { 50% { opacity: 0; } }
+  .graph { list-style: none; margin: 14px 0 0; padding: 0; font-size: 14.5px; }
+  .commit { display: grid; grid-template-columns: 44px 76px 250px minmax(0, 1fr) 48px; gap: 12px; align-items: center; min-height: 46px; border-radius: 10px; padding-right: 10px; transition: background .2s; }
+  .commit:hover { background: color-mix(in srgb, var(--paper) 7%, transparent); }
+  .g { position: relative; align-self: stretch; }
+  .ln { position: absolute; top: 0; bottom: 0; width: 2px; }
+  .ln0 { left: 13px; background: #6fd3a0; }
+  .ln1 { left: 31px; background: #ffc46b; }
+  .ln.off { display: none; }
+  .ln.top { top: 50%; } .ln.bot { bottom: 50%; }
+  .ln.top.bot { display: none; }
+  .dot { position: absolute; top: 50%; width: 12px; height: 12px; margin-top: -6px; border-radius: 50%; border: 2px solid; background: var(--ink); }
+  .lane-0 .dot { left: 8px; border-color: #6fd3a0; }
+  .lane-1 .dot { left: 26px; border-color: #ffc46b; }
+  .commit:first-child .dot { background: #6fd3a0; box-shadow: 0 0 0 4px rgba(111, 211, 160, .25); }
+  .hash { color: #ffc46b; text-decoration: none; font-size: 13px; }
+  .hash:hover { color: #fff; }
+  .refs { display: flex; gap: 6px; flex-wrap: wrap; font-size: 11px; }
+  .ref { padding: 2px 7px; border-radius: 5px; border: 1px solid color-mix(in srgb, var(--paper) 22%, transparent); color: color-mix(in srgb, var(--paper) 75%, transparent); white-space: nowrap; }
+  .ref.head { border-color: #6fd3a0; color: #6fd3a0; font-weight: 700; }
+  .ref.br { border-color: #ffc46b; color: #ffc46b; }
+  .msg { font-family: var(--sans); color: var(--paper); }
+  .msg [lang='fr'] { display: block; font-family: var(--serif); font-style: italic; font-size: 13px; color: color-mix(in srgb, var(--paper) 55%, transparent); }
+  .yr { font-size: 12px; text-align: right; color: color-mix(in srgb, var(--paper) 50%, transparent); }
+  @media (max-width: 760px) {
+    .commit { grid-template-columns: 44px 1fr 40px; padding: 6px 6px 6px 0; }
+    .hash { display: none; }
+    .refs { grid-column: 2; grid-row: 1; }
+    .msg { grid-column: 2; grid-row: 2; }
+    .yr { grid-column: 3; grid-row: 1 / span 2; }
+    .g { grid-row: 1 / span 2; }
+  }
 
-  /* ── Office invite ── */
+  /* ═════════ office invite ═════════ */
   .office-invite {
-    margin: 56px 0 0; padding: 28px clamp(20px, 4vw, 40px); border-radius: 18px;
-    display: flex; gap: 20px; align-items: center; justify-content: space-between; flex-wrap: wrap;
+    position: relative; overflow: hidden;
+    margin-top: 28px; padding: clamp(24px, 4vw, 44px); border-radius: 24px;
+    display: grid; grid-template-columns: minmax(0, 1fr) 220px; gap: 28px; align-items: center;
     color: #ece7db;
-    background:
-      radial-gradient(420px 220px at 85% 30%, rgba(255, 196, 107, .28), transparent 70%),
-      linear-gradient(160deg, var(--night-2), var(--night));
+    background: radial-gradient(500px 260px at 80% 40%, rgba(255, 196, 107, .25), transparent 70%), linear-gradient(160deg, var(--night-2), var(--night));
   }
-  .office-invite h2 { margin: 2px 0 6px; font-size: 28px; }
-  .office-invite p { margin: 0; max-width: 56ch; color: #c9c3b4; }
-  .office-invite .kicker { font-family: var(--sans); font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--lamp); }
-  .office-invite .btn.primary { background: var(--lamp); border-color: var(--lamp); color: var(--night); }
+  .office-invite h2 { margin: 8px 0 10px; font-size: var(--t-2xl); line-height: 1; letter-spacing: -.03em; font-weight: 800; font-variation-settings: 'SOFT' 100, 'WONK' 1; }
+  .office-invite p { color: #c9c3b4; max-width: 52ch; margin: 0 0 18px; }
+  .office-invite .eyebrow { color: var(--lamp); }
+  .oi-art { width: 100%; height: auto; image-rendering: pixelated; border-radius: 14px; box-shadow: 0 0 0 6px #3a2617, 0 0 0 8px #6b4a33, 0 30px 60px -20px rgba(0,0,0,.6); }
+  .oi-art .star { animation: tw 2.4s infinite; animation-delay: calc(var(--i) * .37s); }
+  @keyframes tw { 50% { opacity: .15; } }
+  .oi-art .clockface { animation: glow 3s infinite; }
+  @keyframes glow { 50% { fill: #ffe7a0; } }
+  @media (max-width: 700px) { .office-invite { grid-template-columns: 1fr; } .oi-art { max-width: 180px; } }
 
-  .foot { text-align: center; font-family: var(--sans); font-size: 13px; color: var(--ink-3); padding: 28px 16px 48px; }
-  .foot p { margin: 2px 0; }
-  .foot .fine { font-style: italic; }
+  /* ═════════ colophon ═════════ */
+  .colophon { max-width: 1280px; margin: 0 auto; padding: 48px clamp(16px, 3vw, 40px) 64px; font-size: 12.5px; color: var(--ink-3); }
+  .col-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; padding-top: 22px; border-top: 1px solid var(--rule); }
+  .colophon .ch { margin: 0 0 6px; color: var(--ink); font-weight: 700; letter-spacing: .12em; text-transform: uppercase; font-size: 11px; }
+  .colophon p { margin: 0; line-height: 1.7; }
+  .colophon a, .linkish { color: var(--ink-2); }
+  .linkish { background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; font-family: inherit; font-size: inherit; }
+  .colophon .fine { margin-top: 28px; text-align: center; }
+  @media (max-width: 700px) { .col-grid { grid-template-columns: 1fr; } }
+
+  /* ═════════ palette ═════════ */
+  .pal { position: fixed; inset: 0; z-index: 200; display: grid; place-items: start center; padding: 12vh 16px 16px; }
+  .pal-scrim { position: absolute; inset: 0; background: color-mix(in srgb, var(--ink) 45%, transparent); backdrop-filter: blur(4px); animation: fade .2s both; }
+  @keyframes fade { from { opacity: 0; } }
+  .pal-box { position: relative; width: min(620px, 100%); border-radius: 18px; overflow: hidden; background: var(--card); border: 1px solid var(--rule); box-shadow: 0 40px 100px -20px rgba(0,0,0,.5); animation: pop .28s var(--spring) both; font-family: var(--sans); }
+  @keyframes pop { from { transform: translateY(-10px) scale(.97); opacity: 0; } }
+  .pal-in { display: flex; align-items: center; gap: 10px; padding: 14px 16px; border-bottom: 1px solid var(--rule); }
+  .pal-prompt { font-family: var(--serif); font-size: 22px; font-weight: 800; color: var(--seal); }
+  .pal-in input { flex: 1; border: 0; outline: none; background: none; font: 17px var(--sans); color: var(--ink); }
+  .pal-list { list-style: none; margin: 0; padding: 6px; max-height: min(52vh, 440px); overflow: auto; }
+  .pal-list li[role='option'] { display: flex; justify-content: space-between; gap: 12px; padding: 9px 12px; border-radius: 10px; cursor: pointer; font-size: 15px; }
+  .pal-list li[aria-selected='true'] { background: var(--ink); color: var(--paper); }
+  .pal-list em { font-style: normal; font-family: var(--mono); font-size: 12px; opacity: .6; }
+  .pal-g { padding: 10px 12px 4px; font-family: var(--mono); font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-3); }
+  .pal-empty { padding: 18px 12px; color: var(--ink-3); }
+  .pal-foot { display: flex; gap: 16px; padding: 9px 16px; border-top: 1px solid var(--rule); font-size: 12px; color: var(--ink-3); background: var(--paper-2); }
+  .pal-foot span { display: inline-flex; gap: 4px; align-items: center; }
+
+  /* ═════════ toast + keys dialog ═════════ */
+  #toast { position: fixed; left: 50%; bottom: 24px; z-index: 300; transform: translate(-50%, 20px); opacity: 0; pointer-events: none; padding: 10px 16px; border-radius: 12px; background: var(--ink); color: var(--paper); font-family: var(--mono); font-size: 13px; transition: all .35s var(--spring); }
+  #toast.on { opacity: 1; transform: translate(-50%, 0); }
+  #keys { border: 1px solid var(--rule); border-radius: 18px; padding: 22px 24px; background: var(--card); color: var(--ink); width: min(440px, calc(100vw - 32px)); box-shadow: 0 40px 100px -20px rgba(0,0,0,.5); }
+  #keys::backdrop { background: color-mix(in srgb, var(--ink) 45%, transparent); backdrop-filter: blur(4px); }
+  #keys h2 { margin: 0 0 14px; font-size: 13px; letter-spacing: .14em; text-transform: uppercase; }
+  #keys h2 small { color: var(--ink-3); letter-spacing: 0; text-transform: none; }
+  #keys dl { margin: 0 0 18px; display: grid; gap: 8px; font-family: var(--sans); font-size: 14px; }
+  #keys dl div { display: grid; grid-template-columns: 120px 1fr; align-items: center; }
+  #keys dd { margin: 0; color: var(--ink-2); }
+
+  /* ═════════ print: a clean one-column résumé ═════════ */
+  @media print {
+    @page { margin: 16mm 14mm; }
+    body::before, .statusbar, .progress, .topbar, .rail, .office-invite, .cta, .hero-stamp, .lanyard, .readings-wrap, #toast, .pal, .colophon .col-grid, .term-line { display: none !important; }
+    body { background: #fff; color: #000; font-size: 10.5pt; }
+    .reveal, .stats .stat { opacity: 1 !important; transform: none !important; }
+    .hero { grid-template-columns: 1fr 150px; padding: 0 0 8pt; }
+    .t-name { font-size: 40pt; }
+    .pass { width: 150px; box-shadow: none; animation: none; }
+    .pass-body { grid-template-columns: 1fr; }
+    .pass-foot, .pass-head { display: none; }
+    .body-wrap { grid-template-columns: 1fr; border: 0; }
+    .body .row, body[data-lang] .body .row { grid-template-columns: 90px minmax(0, 1fr); break-inside: avoid; }
+    .body .col.fr, .body .note-fr, .body .row.preamble { display: none !important; }
+    .schedule { background: none; color: #000; padding: 0; break-inside: avoid; }
+    .msg, .ref, .hash, .yr { color: #000 !important; }
+    .stat { break-inside: avoid; }
+    a { color: #000; text-decoration: none; }
+  }
 </style>

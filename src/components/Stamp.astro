@@ -1,0 +1,46 @@
+---
+// A rubber stamp in vermilion ink, distressed with SVG noise, that thuds onto the page.
+interface Props { ring: string; center: string; sub: string }
+const { ring, center, sub } = Astro.props;
+const fid = 'ink-' + Math.abs([...ring].reduce((a, c) => (a * 33 + c.charCodeAt(0)) | 0, 5)).toString(36);
+---
+<svg class="stamp" viewBox="0 0 200 200" role="img" aria-label={`${ring} ${center} ${sub}`}>
+  <defs>
+    <filter id={fid} x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="7" result="noise" />
+      <feColorMatrix in="noise" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.5 1.4" result="holes" />
+      <feComposite in="SourceGraphic" in2="holes" operator="in" result="speckled" />
+      <feTurbulence type="turbulence" baseFrequency=".04" numOctaves="2" seed="3" result="warp" />
+      <feDisplacementMap in="speckled" in2="warp" scale="3" />
+    </filter>
+    <path id={`${fid}-ring`} d="M100,100 m-72,0 a72,72 0 1,1 144,0 a72,72 0 1,1 -144,0" />
+  </defs>
+  <g filter={`url(#${fid})`} fill="none" stroke="currentColor">
+    <circle cx="100" cy="100" r="94" stroke-width="5" />
+    <circle cx="100" cy="100" r="84" stroke-width="1.5" />
+    <circle cx="100" cy="100" r="52" stroke-width="2.5" />
+    <text font-family="var(--mono)" font-size="15.5" font-weight="700" letter-spacing="3.2" fill="currentColor" stroke="none">
+      <textPath href={`#${fid}-ring`} startOffset="0">{ring}</textPath>
+    </text>
+    <text x="100" y="100" text-anchor="middle" font-family="var(--serif)" font-size="25" font-weight="900" fill="currentColor" stroke="none">{center}</text>
+    <text x="100" y="122" text-anchor="middle" font-family="var(--mono)" font-size="12" font-weight="700" letter-spacing="2" fill="currentColor" stroke="none">{sub}</text>
+    <path d="M58 82 h84 M58 130 h84" stroke-width="2" />
+  </g>
+</svg>
+<style>
+  .stamp {
+    color: var(--seal);
+    width: 100%; height: auto;
+    transform: rotate(-14deg);
+    mix-blend-mode: multiply;
+    animation: thud .55s cubic-bezier(.2, 1.4, .4, 1) 1.15s both;
+    opacity: .95;
+  }
+  :global(:root[data-theme='dark']) .stamp { mix-blend-mode: normal; }
+  @media (prefers-color-scheme: dark) { :global(:root:not([data-theme='light'])) .stamp { mix-blend-mode: normal; } }
+  @keyframes thud {
+    0% { transform: rotate(-4deg) scale(2.4); opacity: 0; }
+    70% { transform: rotate(-14deg) scale(.94); opacity: .95; }
+    100% { transform: rotate(-14deg) scale(1); opacity: .92; }
+  }
+</style>

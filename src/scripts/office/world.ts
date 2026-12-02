@@ -24,6 +24,8 @@ export interface Thing {
   /** tile the player walks to, and the way they face when interacting */
   spot: [number, number];
   face: Dir;
+  /** what Vishnu mutters on the way past */
+  quip: string;
 }
 
 export const THINGS: Thing[] = [
@@ -31,73 +33,73 @@ export const THINGS: Thing[] = [
     id: 'desk', label: 'The desk', panel: 'bill',
     block: [{ x: 9, y: 5, w: 4, h: 2 }, { x: 10, y: 4, w: 2, h: 1 }],
     hit: { x: 144, y: 62, w: 64, h: 52 },
-    spot: [10, 7], face: 'up',
+    spot: [10, 7], face: 'up', quip: "THE BILL AWAITS.",
   },
   {
     id: 'window', label: 'The window', panel: 'window',
     block: [],
     hit: { x: 144, y: 2, w: 64, h: 44 },
-    spot: [9, 3], face: 'up',
+    spot: [9, 3], face: 'up', quip: "OTTAWA NEVER SLEEPS.",
   },
   {
     id: 'frames', label: 'Wall of frames', panel: 'frames',
     block: [],
     hit: { x: 30, y: 6, w: 82, h: 34 },
-    spot: [4, 3], face: 'up',
+    spot: [4, 3], face: 'up', quip: "THE WALL OF FAME.",
   },
   {
     id: 'poster', label: 'A poster', panel: 'poster',
     block: [],
     hit: { x: 116, y: 6, w: 22, h: 32 },
-    spot: [7, 3], face: 'up',
+    spot: [7, 3], face: 'up', quip: "HE'S WATCHING...",
   },
   {
     id: 'quote', label: 'Framed quote', panel: 'spidey',
     block: [],
     hit: { x: 214, y: 10, w: 36, h: 22 },
-    spot: [14, 3], face: 'up',
+    spot: [14, 3], face: 'up', quip: "WISE WORDS.",
   },
   {
     id: 'bookshelf', label: 'Bookshelf', panel: 'books',
     block: [{ x: 16, y: 3, w: 5, h: 1 }],
     hit: { x: 256, y: 4, w: 80, h: 60 },
-    spot: [17, 4], face: 'up',
+    spot: [17, 4], face: 'up', quip: "SO MANY BOOKS.",
   },
   {
     id: 'cabinet', label: 'Filing cabinet', panel: 'files',
     block: [{ x: 1, y: 5, w: 1, h: 2 }],
     hit: { x: 16, y: 70, w: 18, h: 42 },
-    spot: [2, 6], face: 'left',
+    spot: [2, 6], face: 'left', quip: "ALL FILED. MOSTLY.",
   },
   {
     id: 'web', label: 'A cobweb?', panel: 'spidey',
     block: [],
     hit: { x: 14, y: 0, w: 22, h: 30 },
-    spot: [2, 3], face: 'up',
+    spot: [2, 3], face: 'up', quip: "A SPIDER? ICONIC.",
   },
   {
     id: 'tv', label: 'TV & console', panel: 'screen',
     block: [{ x: 1, y: 9, w: 1, h: 3 }],
     hit: { x: 16, y: 140, w: 18, h: 52 },
-    spot: [2, 10], face: 'left',
+    spot: [2, 10], face: 'left', quip: "ONE MORE EPISODE.",
   },
   {
     id: 'records', label: 'Record player', panel: 'records',
     block: [{ x: 20, y: 5, w: 1, h: 3 }],
     hit: { x: 316, y: 76, w: 22, h: 52 },
-    spot: [19, 6], face: 'right',
+    spot: [19, 6], face: 'right', quip: "NEEDS MORE FRANK.",
   },
   {
     id: 'kitchen', label: 'Kitchenette', panel: 'kitchen',
     block: [{ x: 20, y: 10, w: 1, h: 4 }],
     hit: { x: 316, y: 156, w: 22, h: 68 },
-    spot: [19, 11], face: 'right',
+    spot: [19, 11], face: 'right', quip: "CHILI'S ON.",
   },
   {
     id: 'door', label: 'The door', panel: 'door',
     block: [],
     hit: { x: 152, y: 214, w: 48, h: 26 },
-    spot: [10, 13], face: 'down',
+    spot: [10, 13], face: 'down', quip: "LEAVING SO SOON?",
   },
 ];
 

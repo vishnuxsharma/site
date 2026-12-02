@@ -9,6 +9,20 @@ Vishnu Sharma's personal site. Two ways in:
 
 Both read from one file: [`content/profile.json`](content/profile.json).
 
+**Engineering details:**
+- **Status bar:** a live Ottawa clock, whether the House is sitting, and the build's commit hash.
+- **Command palette:** ⌘K (or `/`) opens it, with fuzzy search over sections, lenses, language, theme, the Office and contact actions.
+- **Keyboard shortcuts:** `j`/`k` move between sections, `1`–`4` switch lenses, `l` cycles the language, `t` changes the theme, `o` enters the Office, `?` lists them all.
+- **Career history as a commit graph:** shown with `git log --graph` styling, with ventures on their own branch.
+- **Page transitions:** cross-document view transitions, a circular reveal when switching themes, and scroll-driven variable-font animation on the title.
+- **Print stylesheet:** printing the Act produces a one-column résumé.
+- **`/act.json`:** a machine-readable edition of the Act.
+- **The Office:**
+  - a camera that follows you on small screens
+  - "Commons 3×5", a hand-drawn bitmap font
+  - speech bubbles, footstep dust and blinking
+  - Hansard the cat, who wanders, naps and can be petted (with synthesized purrs)
+
 ## Run it locally
 
 ```bash
@@ -43,6 +57,12 @@ Linking straight to an object in the Office works too: `/office/#records`, `/off
 | Panel content | `src/scripts/office/panels.ts` |
 | Turntable loop (Web Audio) | `src/scripts/office/music.ts` |
 | Royal Assent certificates | `src/scripts/certificate.ts`, `src/pages/assent/index.astro` |
+| Act interactions (lenses, rail, palette, shortcuts) | `src/scripts/act.ts`, `src/scripts/palette.ts` |
+| Press pass + rubber stamp | `src/components/PressPass.astro`, `src/components/Stamp.astro` |
+| Pixel font | `src/scripts/office/pixelfont.ts` |
+| Hansard the cat | `src/scripts/office/cat.ts` |
+| Build metadata | `src/lib/build.ts` |
+| JSON edition | `src/pages/act.json.ts` |
 
 The Office renders at 352×240 and scales up in whole pixels. Static scenery and lighting are drawn once to offscreen canvases; each frame only blits them and draws the player and a few animated details.
 
