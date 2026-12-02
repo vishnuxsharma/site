@@ -20,6 +20,7 @@ export interface Profile {
     spidey: string;
     cooking: { dish: string; note: string }[];
     restaurants: string[];
+    boxing: { gym: string; note: string };
   };
 }
 
@@ -108,9 +109,9 @@ export function panel(id: string, p: Profile): Panel {
     case 'screen':
       return {
         kicker: 'TV & console',
-        title: 'Whip the Vote',
-        html: `<div class="crt"><div class="crt-screen" data-game="whip"></div><div class="crt-chin"><span>CH 3 · PARL-TV</span><span class="crt-led"></span></div></div>
-          <p class="hint">Click the screen, then use the arrow keys (or point and tap) to move Rambo. Herd every MP into the Aye lobby before the division bell.</p>
+        title: 'Three Rounds at SydFit',
+        html: `<div class="crt"><div class="crt-screen" data-game="box"></div><div class="crt-chin"><span>CH 3 · FIGHT NIGHT</span><span class="crt-led"></span></div></div>
+          <p class="hint">Vishnu boxed as an amateur at ${esc(p.personal.boxing.gym)}. Click or tap the screen to start. When his gloves glow he is loading up: yellow for a quick jab, orange for a big hook. Slip it (←) and he is wide open for a jab (↑) or a cross (→). Hold ↓ to guard. Punches cost breath (the blue line). On a phone, use the buttons.</p>
           <div class="guide"><p class="guide-h">TV GUIDE · tonight</p>
             <ul>${p.personal.shows.map((s) => `<li><b>${esc(s.title)}</b> ${esc(s.note)}</li>`).join('')}${p.personal.games.map((g) => `<li><b>${esc(g.title)}</b> ${esc(g.note)}</li>`).join('')}</ul>
           </div>`,

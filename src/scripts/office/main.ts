@@ -8,7 +8,7 @@ import { panel, type Profile } from './panels';
 import { Dog } from './dog';
 import { drawText, label, measure } from './pixelfont';
 import * as music from './music';
-import { mountWhip } from './whip';
+import { mountBox } from './box';
 import { url } from '../url';
 import { track } from '../track';
 import { ACT_TITLES, certificateHTML, certificatePNG, encode, newBillNumber, type Assent } from '../certificate';
@@ -509,8 +509,8 @@ function showPanel(id: string, panelId: string) {
   if (panelId === 'bill') wireBill();
   if (panelId === 'records') syncMusic();
   if (panelId === 'screen') {
-    const host = dlgBody.querySelector<HTMLElement>('[data-game="whip"]');
-    if (host) unmountGame = mountWhip(host, { blip: (f, d) => music.blip(f, d), on: () => soundOn });
+    const host = dlgBody.querySelector<HTMLElement>('[data-game="box"]');
+    if (host) unmountGame = mountBox(host, { blip: (f, d) => music.blip(f, d), on: () => soundOn });
   }
 }
 function openThing(t: Thing) { showPanel(t.id, t.panel); }

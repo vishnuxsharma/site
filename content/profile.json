@@ -632,7 +632,11 @@
       "Cactus Club",
       "JOEY",
       "Earls"
-    ]
+    ],
+    "boxing": {
+      "gym": "SydFit",
+      "note": "Amateur boxer. Hands up, chin down."
+    }
   },
   "availability": {
     "ring": "AVAILABLE FOR CO-OP · BILL C-519 · ",
