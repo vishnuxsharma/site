@@ -9,6 +9,7 @@ import * as music from './music';
 type Opts = {
   frames: Frames;
   sound: () => boolean;
+  setSound: (on: boolean) => void;
   reduced: boolean;
   onExit: () => void;
   onPass: () => void;
@@ -18,7 +19,7 @@ const SET = [
   { title: 'LATE NIGHT AGAIN', say: 'THIS ONE IS FOR EVERY 2AM.' },
   { title: 'ROYAL ASSENT', say: 'SIGN ON THE DOTTED LINE!' },
   { title: 'HANDS UP, CHIN DOWN', say: 'FOR EVERYONE AT SYDFIT.' },
-  { title: 'CHILLI & LASAGNA SOUP', say: "WHO'S HUNGRY?!" },
+  { title: 'SECOND READING', say: 'ONE MORE TIME, WITH FEELING.' },
   { title: 'RAMBO (GOOD BOY)', say: 'RAMBO, WHERE YOU AT?!' },
   { title: "SUMMER '27", say: 'ONE MORE? ONE MORE!' },
 ];
@@ -45,7 +46,7 @@ export function mountVenue(host: HTMLElement, o: Opts) {
           <h2 id="tk-title">VISHNU <span>live</span></h2>
           <p class="tk-tour">The Late Night Tour · one night only</p>
           <dl><div><dt>Doors</dt><dd>9:00 PM</dd></div><div><dt>Show</dt><dd>9:30 PM</dd></div><div><dt>Sec</dt><dd>GA</dd></div><div><dt>Price</dt><dd>Free (you walked in)</dd></div></dl>
-          <button class="tk-go" type="button">Enter the venue →</button>
+          <p class="tk-btns"><button class="tk-go" type="button">Enter with sound ♪</button> <button class="tk-quiet" type="button">Enter quietly</button></p>
         </div>
         <div class="tk-stub" aria-hidden="true"><span>ADMIT ONE</span><span class="tk-bar"></span><span>Nº 000519</span></div>
       </div>
@@ -404,7 +405,8 @@ export function mountVenue(host: HTMLElement, o: Opts) {
   cv.addEventListener('pointerdown', (e) => { e.preventDefault(); hit(); });
   root.querySelector('.v-hype')!.addEventListener('pointerdown', (e) => { e.preventDefault(); hit(); });
   root.querySelector('.v-hype')!.addEventListener('click', (e) => { if (!(e as PointerEvent).pointerType) hit(); });
-  root.querySelector('.tk-go')!.addEventListener('click', enter);
+  root.querySelector('.tk-go')!.addEventListener('click', () => { o.setSound(true); enter(); });
+  root.querySelector('.tk-quiet')!.addEventListener('click', () => { o.setSound(false); enter(); });
   ticket.addEventListener('click', (e) => { if (e.target === ticket) enter(); });
   root.querySelector('.v-back')!.addEventListener('click', () => o.onExit());
   root.querySelector('.v-pass')!.addEventListener('click', () => o.onPass());

@@ -5,7 +5,7 @@ import { ACT_TITLES } from '../certificate';
 
 type L = { en: string; fr: string };
 export interface Profile {
-  name: string; email: string; linkedin: string; photo: string; location: string;
+  name: string; email: string; linkedin: string; photo: string; location: string; resumePdf?: string;
   status: { en: string; fr: string; now: L };
   experience: { id: string; org: string; role: L; place: string; dates: L; points: L[] }[];
   ventures: { id: string; org: string; role: L; place: string; dates: L; points: L[]; logo?: string }[];
@@ -35,7 +35,7 @@ export function panel(id: string, p: Profile): Panel {
       return {
         kicker: 'Filing cabinet · drawer 2',
         title: 'Professional Service',
-        html: `<div class="folder"><div class="folder-tab">SHARMA, V. · EMPLOYMENT</div>
+        html: `${p.resumePdf ? `<p class="actions files-dl"><a class="ink-btn" href="${url(p.resumePdf)}" download data-track="resume-office">Download the résumé (PDF)</a></p>` : ''}<div class="folder"><div class="folder-tab">SHARMA, V. · EMPLOYMENT</div>
           ${p.experience.map((x) => `
           <section class="card">
             <p class="card-h"><span>${esc(x.org.toUpperCase())}</span><span>${esc(x.dates.en)}</span></p>
@@ -154,12 +154,12 @@ export function panel(id: string, p: Profile): Panel {
         html: `<div class="pass"><div class="pass-clip" aria-hidden="true"></div>
             <p class="pass-top">THE LATE NIGHT TOUR</p>
             <p class="pass-aa">ALL ACCESS</p>
-            <div class="pass-id"><img src="${url('/media/mirror.webp')}" alt="Vishnu, mirror selfie" loading="lazy"/>
+            <div class="pass-id"><img src="${url(p.photo)}" alt="Vishnu Sharma" loading="lazy"/>
               <div><p class="pass-name">${esc(p.name)}</p><p class="pass-role">Artist (in the making)</p>
               <p class="pass-hellos">${p.languages.map((l) => `<span>${esc(l.hello)}</span>`).join('')}</p></div></div>
             <p class="pass-note">Favourite place on earth: somewhere in the crowd at a show. Speaks ${p.languages.map((l) => `${esc(l.en)} (${esc(l.level.en)})`).join(', ')}.</p>
             <p class="pass-bar" aria-hidden="true"></p></div>
-          <p class="actions"><a class="ink-btn" href="mailto:${esc(p.email)}">Book Vishnu (for a co-op)</a> <a class="ink-btn ghost" href="${url('/')}">Back to the Act</a></p>`,
+          <p class="actions"><a class="ink-btn" href="mailto:${esc(p.email)}">Book Vishnu (for a co-op)</a>${p.resumePdf ? ` <a class="ink-btn ghost" href="${url(p.resumePdf)}" download data-track="resume-pass">Résumé (PDF)</a>` : ''} <a class="ink-btn ghost" href="${url('/')}">Back to the Act</a></p>`,
       };
 
     case 'dog':
