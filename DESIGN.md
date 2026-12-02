@@ -52,7 +52,7 @@ The visitor drafts a bill at the desk (e.g. *"An Act to Hire Vishnu for Fall 202
 - Punjabi and Hindi appear as personal Easter eggs in the office.
 
 ## 4. Tech
-- **Astro**, static output, deployed by **GitHub Pages** to `vishnusharr.ca`.
+- **Astro**, static output, deployed by **GitHub Pages** to `vishnuxsharma.github.io/site` (free).
 - `content/profile.json` is the single source of truth for both modes.
 - The Act ships with minimal JS; the office engine is lazy-loaded only when someone enters.
 - Settings: sound on/off, reduced motion.
@@ -68,4 +68,4 @@ The visitor drafts a bill at the desk (e.g. *"An Act to Hire Vishnu for Fall 202
 ## Open items
 - Review the French text in the Act (written neutrally; adjust as you prefer)
 - Confirm status: the site still says "Seeking Fall 2026 co-op" and HubHead "to present"
-- Switch GitHub Pages source to GitHub Actions; set custom domain
+- Switch GitHub Pages source to GitHub Actions (free address: vishnuxsharma.github.io/site; custom domain later, optional)

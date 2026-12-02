@@ -1,4 +1,5 @@
 ---
+import { url } from '../scripts/url';
 import Base from '../layouts/Base.astro';
 import Crest from '../components/Crest.astro';
 import Clause from '../components/Clause.astro';
@@ -19,7 +20,7 @@ const skillLenses = [...new Set(allSkills.flatMap((s) => s.lenses))];
   description="Bill C-519: the qualifications of Vishnu Sharma, University of Waterloo Arts & Business (Political Science, Legal Studies), set out as a bilingual Act of Parliament."
 >
   <header class="topbar">
-    <a class="brand" href="/">vishnusharr.ca</a>
+    <a class="brand" href={url("/")}>Vishnu Sharma</a>
     <nav class="controls" aria-label="Reading options">
       <div class="seg" role="group" aria-label="Read as">
         <span class="seg-label">Read as</span>
@@ -32,7 +33,7 @@ const skillLenses = [...new Set(allSkills.flatMap((s) => s.lenses))];
         <button type="button" data-lang="both" aria-pressed="true" class="both-btn">EN | FR</button>
         <button type="button" data-lang="fr" aria-pressed="false">FR</button>
       </div>
-      <a class="office-btn" href="/office/">Enter the Office <span aria-hidden="true">→</span></a>
+      <a class="office-btn" href={url("/office/")}>Enter the Office <span aria-hidden="true">→</span></a>
     </nav>
   </header>
 
@@ -50,7 +51,7 @@ const skillLenses = [...new Set(allSkills.flatMap((s) => s.lenses))];
       </h1>
 
       <div class="sponsor">
-        <img src={p.photo} alt="Portrait of Vishnu Sharma" width="96" height="96" />
+        <img src={url(p.photo)} alt="Portrait of Vishnu Sharma" width="96" height="96" />
         <div>
           <p class="sponsor-k"><span lang="en">Sponsor</span><span class="sep"> / </span><span lang="fr">Parrainage</span></p>
           <p class="sponsor-n">{p.name}</p>
@@ -70,7 +71,7 @@ const skillLenses = [...new Set(allSkills.flatMap((s) => s.lenses))];
       <div class="cta">
         <a class="btn primary" href={`mailto:${p.email}`}>Email</a>
         <a class="btn" href={p.linkedin} rel="noopener">LinkedIn</a>
-        <a class="btn ghost" href="/office/">Enter the Office →</a>
+        <a class="btn ghost" href={url("/office/")}>Enter the Office →</a>
       </div>
     </section>
 
@@ -180,12 +181,12 @@ const skillLenses = [...new Set(allSkills.flatMap((s) => s.lenses))];
       {p.ventures.map((x) => (
         <Clause id={x.id} num={x.section} noteEn={x.org} noteFr={x.org} lenses={x.lenses}>
           <div slot="en">
-            {x.logo && <img class="logo" src={x.logo} alt={`${x.org} logo`} width="44" height="45" />}
+            {x.logo && <img class="logo" src={url(x.logo)} alt={`${x.org} logo`} width="44" height="45" />}
             <p><strong>{x.role.en}</strong>, {x.org}, {x.place}. {x.dates.en}. In this capacity, Vishnu</p>
             <ol class="paras">{x.points.map((pt) => <li>{pt.en}</li>)}</ol>
           </div>
           <div slot="fr">
-            {x.logo && <img class="logo" src={x.logo} alt="" width="44" height="45" />}
+            {x.logo && <img class="logo" src={url(x.logo)} alt="" width="44" height="45" />}
             <p><strong>{x.role.fr}</strong>, {x.org}, {x.place}. De {x.dates.fr}. À ce titre, Vishnu :</p>
             <ol class="paras">{x.points.map((pt) => <li>{pt.fr}</li>)}</ol>
           </div>
@@ -249,13 +250,13 @@ const skillLenses = [...new Set(allSkills.flatMap((s) => s.lenses))];
         <h2>The Office is open late.</h2>
         <p>Walk around a lamp-lit Prime Minister’s Office: the filing cabinet, the record crate, the bookshelf, and a bill on the desk waiting for your signature.</p>
       </div>
-      <a class="btn primary" href="/office/">Enter the Office →</a>
+      <a class="btn primary" href={url("/office/")}>Enter the Office →</a>
     </section>
   </main>
 
   <footer class="foot">
     <p><span lang="en">Published under the authority of Vishnu Sharma.</span> <span lang="fr">Publié avec l’autorisation de Vishnu Sharma.</span></p>
-    <p>vishnusharr.ca · Kitchener-Waterloo · © {new Date().getFullYear()}</p>
+    <p>Kitchener-Waterloo · © {new Date().getFullYear()}</p>
     <p class="fine">Not an actual Act of Parliament. No Senators were consulted.</p>
   </footer>
 

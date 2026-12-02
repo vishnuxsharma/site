@@ -1,12 +1,13 @@
 ---
+import { url } from '../../scripts/url';
 import Base from '../../layouts/Base.astro';
 import '../../styles/cert.css';
 ---
 <Base title="Royal Assent · Vishnu Sharma" description="A bill signed at Vishnu Sharma's desk, now law (sort of).">
   <main class="assent-page">
-    <div id="cert"><p class="empty">This certificate link looks incomplete. <a href="/office/#desk">Sign a new bill at the desk →</a></p></div>
+    <div id="cert"><p class="empty">This certificate link looks incomplete. <a href={url("/office/#desk")}>Sign a new bill at the desk →</a></p></div>
     <p class="links">
-      <a href="/">Read the Vishnu Sharma Act</a> · <a href="/office/#desk">Sign your own bill</a>
+      <a href={url("/")}>Read the Vishnu Sharma Act</a> · <a href={url("/office/#desk")}>Sign your own bill</a>
     </p>
   </main>
   <script>

@@ -4,6 +4,7 @@ import { buildBackground, buildSprites, buildLighting, buildGlow, rect, type Spr
 import { buildPlayer } from './sprite';
 import { panel, type Profile } from './panels';
 import * as music from './music';
+import { url } from '../url';
 import { ACT_TITLES, certificateHTML, certificatePNG, encode, newBillNumber, type Assent } from '../certificate';
 
 const profile: Profile = JSON.parse(document.getElementById('profile-data')!.textContent!);
@@ -58,7 +59,7 @@ function load(src: string) {
 }
 
 async function init() {
-  const [mirror, logo] = await Promise.all([load('/media/mirror.webp'), load('/media/refill-logo.png')]);
+  const [mirror, logo] = await Promise.all([load(url('/media/mirror.webp')), load(url('/media/refill-logo.png'))]);
   bg = buildBackground({ mirror, logo });
   sprites = buildSprites();
   darkness = buildLighting();
@@ -439,7 +440,7 @@ function wireBill() {
       d: new Date().toISOString(),
       b: newBillNumber(),
     };
-    const link = `${location.origin}/assent/#${encode(a)}`;
+    const link = `${location.origin}${url('/assent/')}#${encode(a)}`;
     const subject = `Royal Assent: ${a.t}`;
     const body = `Hi Vishnu,\n\nI signed a bill at your desk: “${a.t}”.${a.m ? `\n\nClause 1: ${a.m}` : ''}\n\nCertificate: ${link}\n\n${a.n}${a.o ? `, ${a.o}` : ''}`;
     out.innerHTML = `${certificateHTML(a)}

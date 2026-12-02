@@ -129,6 +129,6 @@ export async function certificatePNG(a: Assent): Promise<Blob | null> {
   c.fillStyle = '#4a4843'; c.font = 'italic 22px "Source Serif 4", Georgia, serif';
   c.fillText(`Given at the Office, ${assentDate(a.d)}.`, W / 2, 712);
   c.font = '600 15px "IBM Plex Sans Condensed", sans-serif'; c.fillStyle = '#7d7a72';
-  c.fillText('vishnusharr.ca', W / 2, 744);
+  c.fillText(location.host + (import.meta.env.BASE_URL || '/').replace(/\/$/, ''), W / 2, 744);
   return new Promise((res) => cv.toBlob((b) => res(b), 'image/png'));
 }

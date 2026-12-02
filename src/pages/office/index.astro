@@ -1,4 +1,5 @@
 ---
+import { url } from '../../scripts/url';
 import Base from '../../layouts/Base.astro';
 import '../../styles/cert.css';
 import p from '../../../content/profile.json';
@@ -11,7 +12,7 @@ import p from '../../../content/profile.json';
   <script id="profile-data" type="application/json" set:html={JSON.stringify(p)} />
 
   <header class="hud">
-    <a class="back" href="/">← The Act</a>
+    <a class="back" href={url("/")}>← The Act</a>
     <p class="place">Office of the Prime Minister <span>· after hours</span></p>
     <div class="hud-r">
       <button id="sound" type="button" aria-pressed="true">🔊 Sound</button>

@@ -1,5 +1,6 @@
 // Content for each object in the office, rendered as HTML into the dossier panel.
 import { esc } from '../certificate';
+import { url } from '../url';
 import { ACT_TITLES } from '../certificate';
 
 type L = { en: string; fr: string };
@@ -37,7 +38,7 @@ export function panel(id: string, p: Profile): Panel {
             <h3>${esc(x.role.en)}</h3>
             <p class="where">${esc(x.place)}</p>
             <ul>${x.points.map((pt) => `<li>${esc(cap(pt.en))}</li>`).join('')}</ul>
-          </section>`).join('') + `<p class="more"><a href="/#${p.experience[0].id}">Read the full Act →</a></p>`,
+          </section>`).join('') + `<p class="more"><a href="${url('/')}#${p.experience[0].id}">Read the full Act →</a></p>`,
       };
 
     case 'frames': {
@@ -48,12 +49,12 @@ export function panel(id: string, p: Profile): Panel {
         title: 'Things worth hanging up',
         html: `
           <div class="frames">
-            <figure class="photo"><img src="/media/mirror.webp" alt="Vishnu in a vintage shop mirror: black cap, brown work jacket, silver chain" loading="lazy" width="300" height="400"/><figcaption>Field research, vintage division.</figcaption></figure>
+            <figure class="photo"><img src="${url('/media/mirror.webp')}" alt="Vishnu in a vintage shop mirror: black cap, brown work jacket, silver chain" loading="lazy" width="300" height="400"/><figcaption>Field research, vintage division.</figcaption></figure>
             <div>
               ${p.education.map((e) => `<section class="file"><header><span class="tab">${esc(e.school)}</span>${e.dates ? `<span class="when">${esc(e.dates)}</span>` : ''}</header><p>${esc(e.credential.en)}</p></section>`).join('')}
               <section class="file refill">
                 <header><span class="tab">${esc(refill.org)}</span><span class="when">${esc(refill.dates.en)}</span></header>
-                <div class="refill-row">${refill.logo ? `<img src="${refill.logo}" alt="Re-Fill logo" width="56" height="57"/>` : ''}<p><strong>${esc(refill.role.en)}.</strong> A customizable snack-subscription service, started at 15. Fifty-plus customer interviews, a business plan, and a <strong>$1,000 pitch-competition grant</strong> framed on this wall. Development is paused. The logo is not.</p></div>
+                <div class="refill-row">${refill.logo ? `<img src="${url(refill.logo)}" alt="Re-Fill logo" width="56" height="57"/>` : ''}<p><strong>${esc(refill.role.en)}.</strong> A customizable snack-subscription service, started at 15. Fifty-plus customer interviews, a business plan, and a <strong>$1,000 pitch-competition grant</strong> framed on this wall. Development is paused. The logo is not.</p></div>
               </section>
               <section class="file">
                 <header><span class="tab">${esc(flow.org)}</span><span class="when">${esc(flow.dates.en)}</span></header>
@@ -144,7 +145,7 @@ export function panel(id: string, p: Profile): Panel {
         html: `
           <p class="lede">Welcome in. You can address the occupant in any of the following:</p>
           <ul class="langs">${p.languages.map((l) => `<li><span class="hello">${esc(l.hello)}</span>${esc(l.en)} (${esc(l.level.en)})</li>`).join('')}</ul>
-          <p class="actions"><a class="btn" href="/">← Back to the Act</a> <a class="btn primary" href="mailto:${esc(p.email)}">Email Vishnu</a></p>`,
+          <p class="actions"><a class="btn" href="${url('/')}">← Back to the Act</a> <a class="btn primary" href="mailto:${esc(p.email)}">Email Vishnu</a></p>`,
       };
 
     case 'bill':

@@ -1,4 +1,6 @@
-# vishnusharr.ca
+# Vishnu Sharma — personal site
+
+Live (free GitHub Pages address): https://vishnuxsharma.github.io/site/
 
 Vishnu Sharma's personal site. Two ways in:
 
@@ -46,4 +48,4 @@ The Office renders at 352×240 and scales up in whole pixels. Static scenery and
 
 ## Deploy
 
-`.github/workflows/deploy.yml` builds and publishes to GitHub Pages on every push to `main`. In the repo settings, set **Pages → Source** to **GitHub Actions** and enter `vishnusharr.ca` as the custom domain.
+`.github/workflows/deploy.yml` builds and publishes to GitHub Pages on every push to `main`. In the repo settings, set **Pages → Source** to **GitHub Actions**. The site is served at `https://vishnuxsharma.github.io/site/`, which is why `astro.config.mjs` sets `base: '/site'`; every internal link goes through `url()` in `src/scripts/url.ts`. To use a custom domain later, set `site` to it, remove `base`, and add the domain under Pages settings.
