@@ -5,37 +5,79 @@
   "linkedin": "https://linkedin.com/in/vishnu-sharma-7834a11b4",
   "photo": "/media/portrait.webp",
   "status": {
-    "en": "Seeking a Fall 2026 co-op (Term 3A)",
-    "fr": "À la recherche d’un stage coopératif pour l’automne 2026 (trimestre 3A)",
-    "now": { "en": "Inside Sales co-op at HubHead", "fr": "Stage en ventes internes chez HubHead" }
+    "en": "Seeking a Summer 2027 co-op (May to August)",
+    "fr": "À la recherche d’un stage coopératif pour l’été 2027 (mai à août)",
+    "now": {
+      "en": "Sales & Marketing co-op at Armodilo Display Solutions",
+      "fr": "Stage en ventes et marketing chez Armodilo Display Solutions"
+    }
   },
-
   "bill": {
     "number": "C-519",
-    "session": { "en": "First Session, Forty-Fifth Parliament", "fr": "Première session, quarante-cinquième législature" },
+    "session": {
+      "en": "First Session, Forty-Fifth Parliament",
+      "fr": "Première session, quarante-cinquième législature"
+    },
     "year": 2026
   },
-
   "degree": {
     "school": "University of Waterloo",
     "start": "2024-09-01",
     "end": "2029-04-30",
     "stages": [
-      { "en": "First Reading", "fr": "Première lecture", "date": "2024-09-01" },
-      { "en": "Second Reading", "fr": "Deuxième lecture", "date": "2025-09-01" },
-      { "en": "Committee", "fr": "Comité", "date": "2026-01-01" },
-      { "en": "Third Reading", "fr": "Troisième lecture", "date": "2028-01-01" },
-      { "en": "Royal Assent", "fr": "Sanction royale", "date": "2029-04-30" }
+      {
+        "en": "First Reading",
+        "fr": "Première lecture",
+        "date": "2024-09-01"
+      },
+      {
+        "en": "Second Reading",
+        "fr": "Deuxième lecture",
+        "date": "2025-09-01"
+      },
+      {
+        "en": "Committee",
+        "fr": "Comité",
+        "date": "2026-01-01"
+      },
+      {
+        "en": "Third Reading",
+        "fr": "Troisième lecture",
+        "date": "2028-01-01"
+      },
+      {
+        "en": "Royal Assent",
+        "fr": "Sanction royale",
+        "date": "2029-04-30"
+      }
     ]
   },
-
   "highlights": [
-    { "value": "300%", "en": "of sales target at peak; top 5 of 25 reps", "fr": "de l’objectif de ventes au sommet; top 5 sur 25", "ref": "affinity" },
-    { "value": "98%", "en": "customer satisfaction across 20+ daily interactions", "fr": "de satisfaction client sur plus de 20 interactions par jour", "ref": "rona" },
-    { "value": "$1K", "en": "pitch-competition grant for Re-Fill, founded at 15", "fr": "de bourse de concours de pitch pour Re-Fill, fondé à 15 ans", "ref": "refill" },
-    { "value": "4", "en": "languages: English, French, Punjabi, Hindi", "fr": "langues : anglais, français, pendjabi, hindi", "ref": "languages" }
+    {
+      "value": "300%",
+      "en": "of sales target at peak; top 5 of 25 reps",
+      "fr": "de l’objectif de ventes au sommet; top 5 sur 25",
+      "ref": "affinity"
+    },
+    {
+      "value": "98%",
+      "en": "customer satisfaction across 20+ daily interactions",
+      "fr": "de satisfaction client sur plus de 20 interactions par jour",
+      "ref": "rona"
+    },
+    {
+      "value": "$1K",
+      "en": "pitch-competition grant for Re-Fill, founded at 15",
+      "fr": "de bourse de concours de pitch pour Re-Fill, fondé à 15 ans",
+      "ref": "refill"
+    },
+    {
+      "value": "4",
+      "en": "languages: English, French, Punjabi, Hindi",
+      "fr": "langues : anglais, français, pendjabi, hindi",
+      "ref": "languages"
+    }
   ],
-
   "preamble": [
     {
       "en": "Whereas Vishnu Sharma is a student of Arts and Business at the University of Waterloo, majoring in Political Science and Legal Studies;",
@@ -50,175 +92,526 @@
       "fr": "Attendu que Vishnu parle l’anglais, le français, le pendjabi et le hindi, et écoute Frank Ocean à un volume raisonnable dans les circonstances;"
     },
     {
-      "en": "And whereas it is desirable that the said Vishnu be engaged for a co-operative work term commencing in the Fall of 2026;",
-      "fr": "Attendu qu’il est souhaitable que Vishnu se joigne à une équipe pour un stage coopératif débutant à l’automne 2026,"
+      "en": "And whereas it is desirable that the said Vishnu be engaged for a co-operative work term commencing in the Summer of 2027;",
+      "fr": "Attendu qu’il est souhaitable que Vishnu se joigne à une équipe pour un stage coopératif débutant à l’été 2027,"
     }
   ],
-
   "definitions": [
-    { "term": { "en": "closer", "fr": "closer" }, "en": "means a person who, having been told “no”, asks one more good question.", "fr": "Anglicisme toléré. Personne qui, après s’être fait dire « non », pose une bonne question de plus." },
-    { "term": { "en": "Employer", "fr": "employeur" }, "en": "means you, the reader, and includes any person to whom you forward this Act.", "fr": "Vous, le lecteur, y compris toute personne à qui vous transmettez la présente loi." },
-    { "term": { "en": "pipeline", "fr": "pipeline" }, "en": "means a CRM sales pipeline, and not an oil pipeline, the latter being a matter for another Act.", "fr": "Pipeline de ventes dans un CRM, et non un oléoduc, ce dernier relevant d’une autre loi." },
-    { "term": { "en": "Re-Fill", "fr": "Re-Fill" }, "en": "means the snack-subscription venture described in section 8.", "fr": "L’entreprise d’abonnement de collations visée à l’article 8." }
+    {
+      "term": {
+        "en": "closer",
+        "fr": "closer"
+      },
+      "en": "means a person who, having been told “no”, asks one more good question.",
+      "fr": "Anglicisme toléré. Personne qui, après s’être fait dire « non », pose une bonne question de plus."
+    },
+    {
+      "term": {
+        "en": "Employer",
+        "fr": "employeur"
+      },
+      "en": "means you, the reader, and includes any person to whom you forward this Act.",
+      "fr": "Vous, le lecteur, y compris toute personne à qui vous transmettez la présente loi."
+    },
+    {
+      "term": {
+        "en": "pipeline",
+        "fr": "pipeline"
+      },
+      "en": "means a CRM sales pipeline, and not an oil pipeline, the latter being a matter for another Act.",
+      "fr": "Pipeline de ventes dans un CRM, et non un oléoduc, ce dernier relevant d’une autre loi."
+    },
+    {
+      "term": {
+        "en": "Re-Fill",
+        "fr": "Re-Fill"
+      },
+      "en": "means the snack-subscription venture described in section 9.",
+      "fr": "L’entreprise d’abonnement de collations visée à l’article 9."
+    }
   ],
-
   "experience": [
     {
-      "id": "hubhead",
+      "id": "armodilo",
       "section": 5,
-      "org": "HubHead",
-      "role": { "en": "Inside Sales Representative (Co-op, Term 2C)", "fr": "Représentant(e) des ventes internes (stage, trimestre 2C)" },
-      "place": "Markham, ON",
-      "dates": { "en": "January 2026 to present", "fr": "janvier 2026 à aujourd’hui" },
+      "org": "Armodilo Display Solutions",
+      "role": {
+        "en": "Sales & Marketing Co-op",
+        "fr": "Stagiaire en ventes et marketing"
+      },
+      "place": "Kitchener, ON",
+      "dates": {
+        "en": "October 2026 to present",
+        "fr": "octobre 2026 à aujourd’hui"
+      },
       "year": 2026,
-      "lenses": ["recruiter", "founder"],
+      "lenses": [
+        "recruiter",
+        "founder"
+      ],
       "points": [
-        { "en": "executes B2B consultative sales in an enterprise software environment;", "fr": "réalise des ventes consultatives B2B dans un environnement de logiciels d’entreprise;" },
-        { "en": "manages CRM pipelines, outreach cadences and lead qualification;", "fr": "gère les pipelines CRM, les cadences de prospection et la qualification des pistes;" },
-        { "en": "applies data-driven methods to identify and convert high-value prospects.", "fr": "applique des méthodes fondées sur les données pour repérer et convertir les clients potentiels à forte valeur." }
+        {
+          "en": "took the brand’s social channels from zero posts in the five weeks before the term to 38 Instagram and LinkedIn posts in eight weeks (about 4.75 a week);",
+          "fr": "a fait passer les réseaux sociaux de la marque de zéro publication dans les cinq semaines précédant le stage à 38 publications Instagram et LinkedIn en huit semaines (environ 4,75 par semaine);"
+        },
+        {
+          "en": "shipped 19 tracked website and SEO changes, moving the Floor kiosk page from an average Google position of 16.2 to 11.2, and the search “floor stand kiosk” from 17.5 to 5.0;",
+          "fr": "a apporté 19 modifications suivies au site Web et au référencement, faisant passer la page du kiosque Floor d’une position moyenne de 16,2 à 11,2 dans Google, et la recherche « floor stand kiosk » de 17,5 à 5,0;"
+        },
+        {
+          "en": "built the sales toolkit: a competitor audit, one-pagers, eight modernized spec sheets, battlecards, a product training guide and SOPs;",
+          "fr": "a créé la trousse de vente : analyse concurrentielle, fiches d’une page, huit fiches techniques modernisées, argumentaires concurrentiels, guide de formation produit et procédures normalisées;"
+        },
+        {
+          "en": "built internal tools for commercial invoices, order entry and kit tracking, and ran the Q4 campaign “Plan the kiosk with the software.”",
+          "fr": "a conçu des outils internes pour les factures commerciales, la saisie des commandes et le suivi des trousses, et a mené la campagne du T4 « Plan the kiosk with the software »."
+        }
+      ]
+    },
+    {
+      "id": "hubhead",
+      "section": 6,
+      "org": "HubHead",
+      "role": {
+        "en": "Inside Sales Representative (Co-op, Term 2C)",
+        "fr": "Représentant(e) des ventes internes (stage, trimestre 2C)"
+      },
+      "place": "Markham, ON",
+      "dates": {
+        "en": "January to April 2026",
+        "fr": "janvier à avril 2026"
+      },
+      "year": 2026,
+      "lenses": [
+        "recruiter",
+        "founder"
+      ],
+      "points": [
+        {
+          "en": "executed B2B consultative sales in an enterprise software environment;",
+          "fr": "a réalisé des ventes consultatives B2B dans un environnement de logiciels d’entreprise;"
+        },
+        {
+          "en": "managed CRM pipelines, outreach cadences and lead qualification;",
+          "fr": "a géré les pipelines CRM, les cadences de prospection et la qualification des pistes;"
+        },
+        {
+          "en": "applied data-driven methods to identify and convert high-value prospects.",
+          "fr": "a appliqué des méthodes fondées sur les données pour repérer et convertir les clients potentiels à forte valeur."
+        }
       ]
     },
     {
       "id": "rona",
-      "section": 6,
+      "section": 7,
       "org": "RONA+",
-      "role": { "en": "Sales Associate (part-time)", "fr": "Associé(e) aux ventes (temps partiel)" },
+      "role": {
+        "en": "Sales Associate (part-time)",
+        "fr": "Associé(e) aux ventes (temps partiel)"
+      },
       "place": "Waterloo, ON",
-      "dates": { "en": "June 2022 to present", "fr": "juin 2022 à aujourd’hui" },
+      "dates": {
+        "en": "June 2022 to present",
+        "fr": "juin 2022 à aujourd’hui"
+      },
       "year": 2022,
-      "lenses": ["recruiter"],
+      "lenses": [
+        "recruiter"
+      ],
       "points": [
-        { "en": "serves 20+ customers daily while maintaining a 98% satisfaction score;", "fr": "sert plus de 20 clients par jour tout en maintenant un taux de satisfaction de 98 %;" },
-        { "en": "exceeded sales targets by 150% through consultative upselling;", "fr": "a dépassé les objectifs de ventes de 150 % grâce à la vente incitative consultative;" },
-        { "en": "coordinates post-purchase fulfilment for a seamless client experience.", "fr": "coordonne l’exécution après-vente pour une expérience client harmonieuse." }
+        {
+          "en": "serves 20+ customers daily while maintaining a 98% satisfaction score;",
+          "fr": "sert plus de 20 clients par jour tout en maintenant un taux de satisfaction de 98 %;"
+        },
+        {
+          "en": "exceeded sales targets by 150% through consultative upselling;",
+          "fr": "a dépassé les objectifs de ventes de 150 % grâce à la vente incitative consultative;"
+        },
+        {
+          "en": "coordinates post-purchase fulfilment for a seamless client experience.",
+          "fr": "coordonne l’exécution après-vente pour une expérience client harmonieuse."
+        }
       ]
     },
     {
       "id": "affinity",
-      "section": 7,
+      "section": 8,
       "org": "Affinity Marketing",
-      "role": { "en": "Sales Representative (contract)", "fr": "Représentant(e) des ventes (contrat)" },
+      "role": {
+        "en": "Sales Representative (contract)",
+        "fr": "Représentant(e) des ventes (contrat)"
+      },
       "place": "Kitchener, ON",
-      "dates": { "en": "June to September 2024", "fr": "juin à septembre 2024" },
+      "dates": {
+        "en": "June to September 2024",
+        "fr": "juin à septembre 2024"
+      },
       "year": 2024,
-      "lenses": ["recruiter"],
+      "lenses": [
+        "recruiter"
+      ],
       "points": [
-        { "en": "ranked in the top 5 of 25 representatives, exceeding targets by up to 300%;", "fr": "a figuré au top 5 sur 25 à la vente, dépassant les objectifs jusqu’à 300 %;" },
-        { "en": "held 100+ face-to-face client conversations weekly in high-traffic locations;", "fr": "a mené plus de 100 conversations en personne par semaine dans des lieux achalandés;" },
-        { "en": "kept accurate records to sharpen follow-up and conversion.", "fr": "a tenu des dossiers rigoureux pour améliorer le suivi et la conversion." }
+        {
+          "en": "ranked in the top 5 of 25 representatives, exceeding targets by up to 300%;",
+          "fr": "a figuré au top 5 sur 25 à la vente, dépassant les objectifs jusqu’à 300 %;"
+        },
+        {
+          "en": "held 100+ face-to-face client conversations weekly in high-traffic locations;",
+          "fr": "a mené plus de 100 conversations en personne par semaine dans des lieux achalandés;"
+        },
+        {
+          "en": "kept accurate records to sharpen follow-up and conversion.",
+          "fr": "a tenu des dossiers rigoureux pour améliorer le suivi et la conversion."
+        }
       ]
     }
   ],
-
   "ventures": [
     {
       "id": "refill",
-      "section": 8,
+      "section": 9,
       "org": "Re-Fill",
       "logo": "/media/refill-logo.png",
-      "role": { "en": "Founder", "fr": "Fondation et direction" },
+      "role": {
+        "en": "Founder",
+        "fr": "Fondation et direction"
+      },
       "place": "Kitchener, ON",
-      "dates": { "en": "2020 to present (development paused)", "fr": "2020 à aujourd’hui (développement en pause)" },
+      "dates": {
+        "en": "2020 to present (development paused)",
+        "fr": "2020 à aujourd’hui (développement en pause)"
+      },
       "year": 2020,
-      "lenses": ["founder"],
+      "lenses": [
+        "founder"
+      ],
       "points": [
-        { "en": "conceived, at age 15, a customizable snack-subscription service;", "fr": "a conçu, à 15 ans, un service d’abonnement de collations personnalisables;" },
-        { "en": "conducted 50+ market-research interviews to build customer personas and positioning;", "fr": "a mené plus de 50 entrevues d’étude de marché pour définir les personas et le positionnement;" },
-        { "en": "won a $1,000 pitch-competition grant on the strength of the business plan and pricing model;", "fr": "a remporté une bourse de 1 000 $ à un concours de pitch grâce au plan d’affaires et au modèle de prix;" },
-        { "en": "has paused development, but the logo remains excellent.", "fr": "a mis le développement en pause, mais le logo demeure excellent." }
+        {
+          "en": "conceived, at age 15, a customizable snack-subscription service;",
+          "fr": "a conçu, à 15 ans, un service d’abonnement de collations personnalisables;"
+        },
+        {
+          "en": "conducted 50+ market-research interviews to build customer personas and positioning;",
+          "fr": "a mené plus de 50 entrevues d’étude de marché pour définir les personas et le positionnement;"
+        },
+        {
+          "en": "won a $1,000 pitch-competition grant on the strength of the business plan and pricing model;",
+          "fr": "a remporté une bourse de 1 000 $ à un concours de pitch grâce au plan d’affaires et au modèle de prix;"
+        },
+        {
+          "en": "has paused development, but the logo remains excellent.",
+          "fr": "a mis le développement en pause, mais le logo demeure excellent."
+        }
       ]
     },
     {
       "id": "flowboat",
-      "section": 9,
+      "section": 10,
       "org": "Flowboat Entrepreneurship Club",
-      "role": { "en": "Vice-President", "fr": "Vice-présidence" },
+      "role": {
+        "en": "Vice-President",
+        "fr": "Vice-présidence"
+      },
       "place": "Kitchener, ON",
-      "dates": { "en": "2022 to 2024", "fr": "2022 à 2024" },
+      "dates": {
+        "en": "2022 to 2024",
+        "fr": "2022 à 2024"
+      },
       "year": 2022,
-      "lenses": ["founder", "policy"],
+      "lenses": [
+        "founder",
+        "policy"
+      ],
       "points": [
-        { "en": "mentored student founders and ran pitch training;", "fr": "a encadré des entrepreneurs étudiants et animé des formations en pitch;" },
-        { "en": "managed partnerships and organized competitions that grew the club’s community.", "fr": "a géré les partenariats et organisé des concours qui ont fait grandir la communauté du club." }
+        {
+          "en": "mentored student founders and ran pitch training;",
+          "fr": "a encadré des entrepreneurs étudiants et animé des formations en pitch;"
+        },
+        {
+          "en": "managed partnerships and organized competitions that grew the club’s community.",
+          "fr": "a géré les partenariats et organisé des concours qui ont fait grandir la communauté du club."
+        }
       ]
     }
   ],
-
   "education": [
     {
       "id": "uw",
       "school": "University of Waterloo",
-      "credential": { "en": "Bachelor of Arts and Business: Political Science and Legal Studies", "fr": "Baccalauréat en arts et commerce : science politique et études juridiques" },
+      "credential": {
+        "en": "Bachelor of Arts and Business: Political Science and Legal Studies",
+        "fr": "Baccalauréat en arts et commerce : science politique et études juridiques"
+      },
       "dates": "2024 to 2029",
-      "lenses": ["recruiter", "policy"]
+      "lenses": [
+        "recruiter",
+        "policy"
+      ]
     },
     {
       "id": "ib",
       "school": "Cameron Heights Collegiate Institute",
-      "credential": { "en": "International Baccalaureate Certificate", "fr": "Certificat du Baccalauréat International" },
+      "credential": {
+        "en": "International Baccalaureate Certificate",
+        "fr": "Certificat du Baccalauréat International"
+      },
       "dates": "",
-      "lenses": ["recruiter"]
+      "lenses": [
+        "recruiter"
+      ]
     }
   ],
-
   "skills": [
-    { "en": "Sales strategy", "fr": "Stratégie de vente", "lenses": ["recruiter", "founder"] },
-    { "en": "Negotiation", "fr": "Négociation", "lenses": ["recruiter", "policy"] },
-    { "en": "Policy analysis", "fr": "Analyse des politiques", "lenses": ["policy"] },
-    { "en": "Market research", "fr": "Étude de marché", "lenses": ["founder"] },
-    { "en": "Public speaking", "fr": "Prise de parole en public", "lenses": ["policy", "founder"] },
-    { "en": "Project management", "fr": "Gestion de projet", "lenses": ["recruiter"] },
-    { "en": "CRM systems", "fr": "Systèmes CRM", "lenses": ["recruiter"] },
-    { "en": "Strategic planning", "fr": "Planification stratégique", "lenses": ["founder", "policy"] },
-    { "en": "Microsoft Excel", "fr": "Microsoft Excel", "lenses": ["recruiter"] }
+    {
+      "en": "Sales strategy",
+      "fr": "Stratégie de vente",
+      "lenses": [
+        "recruiter",
+        "founder"
+      ]
+    },
+    {
+      "en": "Negotiation",
+      "fr": "Négociation",
+      "lenses": [
+        "recruiter",
+        "policy"
+      ]
+    },
+    {
+      "en": "Policy analysis",
+      "fr": "Analyse des politiques",
+      "lenses": [
+        "policy"
+      ]
+    },
+    {
+      "en": "Market research",
+      "fr": "Étude de marché",
+      "lenses": [
+        "founder"
+      ]
+    },
+    {
+      "en": "Public speaking",
+      "fr": "Prise de parole en public",
+      "lenses": [
+        "policy",
+        "founder"
+      ]
+    },
+    {
+      "en": "Project management",
+      "fr": "Gestion de projet",
+      "lenses": [
+        "recruiter"
+      ]
+    },
+    {
+      "en": "CRM systems",
+      "fr": "Systèmes CRM",
+      "lenses": [
+        "recruiter"
+      ]
+    },
+    {
+      "en": "Strategic planning",
+      "fr": "Planification stratégique",
+      "lenses": [
+        "founder",
+        "policy"
+      ]
+    },
+    {
+      "en": "Microsoft Excel",
+      "fr": "Microsoft Excel",
+      "lenses": [
+        "recruiter"
+      ]
+    }
   ],
-
   "languages": [
-    { "id": "languages", "en": "English", "fr": "anglais", "level": { "en": "native", "fr": "langue maternelle" }, "hello": "Hello" },
-    { "en": "French", "fr": "français", "level": { "en": "fluent", "fr": "courant" }, "hello": "Bonjour" },
-    { "en": "Punjabi", "fr": "pendjabi", "level": { "en": "fluent", "fr": "courant" }, "hello": "ਸਤ ਸ੍ਰੀ ਅਕਾਲ" },
-    { "en": "Hindi", "fr": "hindi", "level": { "en": "fluent", "fr": "courant" }, "hello": "नमस्ते" }
+    {
+      "id": "languages",
+      "en": "English",
+      "fr": "anglais",
+      "level": {
+        "en": "native",
+        "fr": "langue maternelle"
+      },
+      "hello": "Hello"
+    },
+    {
+      "en": "French",
+      "fr": "français",
+      "level": {
+        "en": "fluent",
+        "fr": "courant"
+      },
+      "hello": "Bonjour"
+    },
+    {
+      "en": "Punjabi",
+      "fr": "pendjabi",
+      "level": {
+        "en": "fluent",
+        "fr": "courant"
+      },
+      "hello": "ਸਤ ਸ੍ਰੀ ਅਕਾਲ"
+    },
+    {
+      "en": "Hindi",
+      "fr": "hindi",
+      "level": {
+        "en": "fluent",
+        "fr": "courant"
+      },
+      "hello": "नमस्ते"
+    }
   ],
-
   "amendments": [
-    { "cite": "S.C. 2020, c. 1", "en": "Re-Fill founded", "fr": "Fondation de Re-Fill", "ref": "refill" },
-    { "cite": "S.C. 2022, c. 1", "en": "Sales Associate, RONA+", "fr": "Associé(e) aux ventes, RONA+", "ref": "rona" },
-    { "cite": "S.C. 2022, c. 2", "en": "Vice-President, Flowboat Entrepreneurship Club", "fr": "Vice-présidence, Club d’entrepreneuriat Flowboat", "ref": "flowboat" },
-    { "cite": "S.C. 2024, c. 1", "en": "Sales Representative, Affinity Marketing", "fr": "Représentant(e) des ventes, Affinity Marketing", "ref": "affinity" },
-    { "cite": "S.C. 2024, c. 2", "en": "Admitted to the University of Waterloo", "fr": "Admission à l’Université de Waterloo", "ref": "uw" },
-    { "cite": "S.C. 2026, c. 1", "en": "Inside Sales Representative, HubHead", "fr": "Représentant(e) des ventes internes, HubHead", "ref": "hubhead" }
+    {
+      "cite": "S.C. 2020, c. 1",
+      "en": "Re-Fill founded",
+      "fr": "Fondation de Re-Fill",
+      "ref": "refill"
+    },
+    {
+      "cite": "S.C. 2022, c. 1",
+      "en": "Sales Associate, RONA+",
+      "fr": "Associé(e) aux ventes, RONA+",
+      "ref": "rona"
+    },
+    {
+      "cite": "S.C. 2022, c. 2",
+      "en": "Vice-President, Flowboat Entrepreneurship Club",
+      "fr": "Vice-présidence, Club d’entrepreneuriat Flowboat",
+      "ref": "flowboat"
+    },
+    {
+      "cite": "S.C. 2024, c. 1",
+      "en": "Sales Representative, Affinity Marketing",
+      "fr": "Représentant(e) des ventes, Affinity Marketing",
+      "ref": "affinity"
+    },
+    {
+      "cite": "S.C. 2024, c. 2",
+      "en": "Admitted to the University of Waterloo",
+      "fr": "Admission à l’Université de Waterloo",
+      "ref": "uw"
+    },
+    {
+      "cite": "S.C. 2026, c. 1",
+      "en": "Inside Sales Representative, HubHead",
+      "fr": "Représentant(e) des ventes internes, HubHead",
+      "ref": "hubhead"
+    },
+    {
+      "cite": "S.C. 2026, c. 2",
+      "en": "Sales & Marketing Co-op, Armodilo Display Solutions",
+      "fr": "Stagiaire en ventes et marketing, Armodilo Display Solutions",
+      "ref": "armodilo"
+    }
   ],
-
   "personal": {
     "records": [
-      { "artist": "Frank Ocean", "track": "Self Control", "color": "#f2a65a" },
-      { "artist": "Drake", "track": "Star67", "color": "#c9a26b" },
-      { "artist": "Daniel Caesar", "track": "Who Hurt You?", "color": "#d4553f" },
-      { "artist": "Clairo", "track": "4EVER", "color": "#8fb8de" },
-      { "artist": "Men I Trust", "track": "You Deserve This", "color": "#e9c46a" },
-      { "artist": "Mac Miller", "track": "Woods", "color": "#7fa37a" },
-      { "artist": "Karan Aujla", "track": "Admirin' You", "color": "#b56576" },
-      { "artist": "Diljit Dosanjh", "track": "Ishq Di Baajiyaan", "color": "#e07a5f" },
-      { "artist": "Hers", "track": "What Once Was", "color": "#9d8bc4" }
+      {
+        "artist": "Frank Ocean",
+        "track": "Self Control",
+        "color": "#f2a65a"
+      },
+      {
+        "artist": "Drake",
+        "track": "Star67",
+        "color": "#c9a26b"
+      },
+      {
+        "artist": "Daniel Caesar",
+        "track": "Who Hurt You?",
+        "color": "#d4553f"
+      },
+      {
+        "artist": "Clairo",
+        "track": "4EVER",
+        "color": "#8fb8de"
+      },
+      {
+        "artist": "Men I Trust",
+        "track": "You Deserve This",
+        "color": "#e9c46a"
+      },
+      {
+        "artist": "Mac Miller",
+        "track": "Woods",
+        "color": "#7fa37a"
+      },
+      {
+        "artist": "Karan Aujla",
+        "track": "Admirin' You",
+        "color": "#b56576"
+      },
+      {
+        "artist": "Diljit Dosanjh",
+        "track": "Ishq Di Baajiyaan",
+        "color": "#e07a5f"
+      },
+      {
+        "artist": "Hers",
+        "track": "What Once Was",
+        "color": "#9d8bc4"
+      }
     ],
     "books": [
-      { "title": "1984", "by": "George Orwell", "note": "Required reading for anyone studying institutions. Also: a strong argument for privacy settings." },
-      { "title": "The Odyssey", "by": "Homer", "note": "The original long co-op commute." }
+      {
+        "title": "1984",
+        "by": "George Orwell",
+        "note": "Required reading for anyone studying institutions. Also: a strong argument for privacy settings."
+      },
+      {
+        "title": "The Odyssey",
+        "by": "Homer",
+        "note": "The original long co-op commute."
+      }
     ],
     "shows": [
-      { "title": "Suits", "note": "Legal Studies, but make it tailored." },
-      { "title": "The Night Agent", "note": "A phone that only rings for emergencies. Relatable." },
-      { "title": "On My Block", "note": "Friendship, loyalty, and a very complicated treasure hunt." }
+      {
+        "title": "Suits",
+        "note": "Legal Studies, but make it tailored."
+      },
+      {
+        "title": "The Night Agent",
+        "note": "A phone that only rings for emergencies. Relatable."
+      },
+      {
+        "title": "On My Block",
+        "note": "Friendship, loyalty, and a very complicated treasure hunt."
+      }
     ],
     "games": [
-      { "title": "GTA VI", "note": "Waited a decade. Worth it." },
-      { "title": "Detroit: Become Human", "note": "Every choice matters. So does every co-op application." }
+      {
+        "title": "GTA VI",
+        "note": "Waited a decade. Worth it."
+      },
+      {
+        "title": "Detroit: Become Human",
+        "note": "Every choice matters. So does every co-op application."
+      }
     ],
     "spidey": "Anything Spider-Man. Big on Spider-Man.",
     "cooking": [
-      { "dish": "Chili", "note": "Low and slow. Better the next day." },
-      { "dish": "Lasagna soup", "note": "All of the lasagna, none of the layering." }
+      {
+        "dish": "Chili",
+        "note": "Low and slow. Better the next day."
+      },
+      {
+        "dish": "Lasagna soup",
+        "note": "All of the lasagna, none of the layering."
+      }
     ],
-    "restaurants": ["Cactus Club", "JOEY", "Earls"]
+    "restaurants": [
+      "Cactus Club",
+      "JOEY",
+      "Earls"
+    ]
   }
 }
