@@ -15,10 +15,12 @@
   "bill": {
     "number": "C-519",
     "session": {
-      "en": "First Session, Forty-Fifth Parliament",
+      "en": "First Session, Forty-fifth Parliament",
       "fr": "Première session, quarante-cinquième législature"
     },
-    "year": 2026
+    "regnal": "3-4-5 Charles III, 2025-2026",
+    "year": 2026,
+    "firstReading": "2026-12-02"
   },
   "degree": {
     "school": "University of Waterloo",
@@ -618,5 +620,13 @@
     "ring": "AVAILABLE FOR CO-OP · BILL C-519 · ",
     "center": "SUMMER",
     "sub": "2027 · MAY–AUG"
+  },
+  "resumePdf": "",
+  "analytics": {
+    "goatcounter": ""
+  },
+  "summary": {
+    "en": "This enactment sets out the qualifications of Vishnu Sharma, a student of Arts and Business at the University of Waterloo majoring in Political Science and Legal Studies, now completing a Sales and Marketing co-op term at Armodilo Display Solutions. It provides for a co-operative work term commencing in May 2027.",
+    "fr": "Le texte énonce les compétences de Vishnu Sharma, aux études en arts et commerce à l’Université de Waterloo avec majeures en science politique et en études juridiques, qui termine actuellement un stage en ventes et marketing chez Armodilo Display Solutions. Il prévoit un stage coopératif débutant en mai 2027."
   }
 }
