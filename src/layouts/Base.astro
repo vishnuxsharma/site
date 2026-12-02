@@ -1,6 +1,9 @@
 ---
 import { url } from '../scripts/url';
 import '../styles/global.css';
+import { BUILD } from '../lib/build';
+import profile from '../../content/profile.json';
+const gc = profile.analytics?.goatcounter;
 
 interface Props {
   title: string;
@@ -26,17 +29,28 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&family=Pinyon+Script&display=swap"
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Pinyon+Script&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400;1,8..60,600&display=swap"
       rel="stylesheet"
     />
+    <meta name="generator" content={`astro · build ${BUILD.sha}`} />
     <script is:inline>
       try {
         const t = localStorage.getItem('vs-theme');
         if (t) document.documentElement.dataset.theme = t;
       } catch (e) {}
     </script>
+    <slot name="head" />
   </head>
   <body class={bodyClass}>
     <slot />
+    {gc && <script is:inline data-goatcounter={`https://${gc}.goatcounter.com/count`} async src="https://gc.zgo.at/count.js"></script>}
+    <script is:inline define:vars={{ sha: BUILD.sha, repo: BUILD.repo }}>
+      console.log(
+        '%c BILL C-519 %c An Act respecting Vishnu Sharma ',
+        'background:#0b5a40;color:#f4efe4;font:700 12px monospace;padding:4px 6px;border-radius:4px 0 0 4px',
+        'background:#d9402a;color:#fff;font:700 12px monospace;padding:4px 6px;border-radius:0 4px 4px 0'
+      );
+      console.log('%cReading the source? Good instinct. Built from scratch: Astro, hand-written canvas engine, zero UI frameworks.\nbuild ' + sha + ' · ' + repo + '\nTry ⌘K (Ctrl+K), or press ? for the standing orders.', 'font:12px/1.6 monospace;color:#807a6b');
+    </script>
   </body>
 </html>

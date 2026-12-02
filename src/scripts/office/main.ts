@@ -1,8 +1,12 @@
-// The Office: a tiny top-down engine. Walk with keys or taps, interact with E / Enter / tap.
+// The Office: a small top-down engine written from scratch.
+// World renders at 352×240 into an offscreen canvas; a camera crops it to the screen,
+// following the player when the screen is too small to show the whole room crisply.
 import { W, H, T, THINGS, START, buildSolid, findPath, nearestOpen, type Thing, type Dir } from './world';
-import { buildBackground, buildSprites, buildLighting, buildGlow, rect, type Sprite } from './art';
+import { buildBackground, buildSprites, buildLighting, buildGlow, canvas, rect, type Sprite } from './art';
 import { buildPlayer } from './sprite';
 import { panel, type Profile } from './panels';
+import { Cat } from './cat';
+import { drawText, label, measure } from './pixelfont';
 import * as music from './music';
 import { url } from '../url';
 import { ACT_TITLES, certificateHTML, certificatePNG, encode, newBillNumber, type Assent } from '../certificate';
@@ -17,9 +21,7 @@ const dlg = $<HTMLDialogElement>('#panel');
 const intro = $<HTMLDivElement>('#intro');
 const nowPlaying = $<HTMLDivElement>('#now-playing');
 const ctx = stage.getContext('2d')!;
-stage.width = W;
-stage.height = H;
-ctx.imageSmoothingEnabled = false;
+const [world, wctx] = canvas(W, H);
 
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let soundOn = true;
@@ -28,6 +30,7 @@ try { soundOn = localStorage.getItem('vs-sound') !== 'off'; } catch {}
 // ───────────── World state ─────────────
 const solid = buildSolid();
 const frames = buildPlayer();
+const cat = new Cat(solid);
 let bg: HTMLCanvasElement;
 let sprites: Sprite[] = [];
 let darkness: HTMLCanvasElement;
@@ -40,13 +43,21 @@ const player = {
   anim: 0,
   moving: false,
   path: [] as [number, number][],
-  pending: null as Thing | null,
+  pending: null as Target | null,
+  dustT: 0,
 };
 
+type Target = { kind: 'thing'; t: Thing } | { kind: 'cat' };
 const keys = new Set<string>();
-let near: Thing | null = null;
-let hover: Thing | null = null;
+let near: Target | null = null;
+let hover: Target | null = null;
 let paused = true;
+let bubble: { text: string; t: number } | null = null;
+const said = new Set<string>();
+const dust: { x: number; y: number; t: number }[] = [];
+
+// camera
+const cam = { x: 0, y: 0, w: W, h: H, s: 3 };
 
 // ───────────── Assets ─────────────
 function load(src: string) {
@@ -61,32 +72,63 @@ function load(src: string) {
 async function init() {
   const [mirror, logo] = await Promise.all([load(url('/media/mirror.webp')), load(url('/media/refill-logo.png'))]);
   bg = buildBackground({ mirror, logo });
+  // nameplate on the desk, in the Office's own pixel type
+  const bctx = bg.getContext('2d')!;
+  bctx.imageSmoothingEnabled = false;
   sprites = buildSprites();
+  const desk = sprites.find((s) => s.base === 7 * T);
+  if (desk) {
+    const dc = desk.cv.getContext('2d')!;
+    const w = desk.cv.width;
+    dc.fillStyle = '#c9a24a'; dc.fillRect(w / 2 - 9, 16, 18, 7);
+    dc.fillStyle = '#8a6a22'; dc.fillRect(w / 2 - 9, 22, 18, 1);
+    drawText(dc, 'VS', w / 2 - 3, 17, '#3a2a10');
+  }
   darkness = buildLighting();
   glow = buildGlow();
   fit();
   requestAnimationFrame(loop);
 
   const hash = location.hash.slice(1);
+  if (hash === 'cat') { hideIntro(); openCat(); return; }
   const t = THINGS.find((x) => x.id === hash || x.panel === hash);
-  if (t) { hideIntro(); teleportTo(t); openPanel(t); }
+  if (t) { hideIntro(); teleportTo(t); openThing(t); }
 }
 
-// ───────────── Layout ─────────────
+// ───────────── Layout + camera ─────────────
 function fit() {
   const r = wrap.getBoundingClientRect();
-  let s = Math.min(r.width / W, r.height / H);
-  s = s >= 2 ? Math.floor(s) : Math.max(1, Math.floor(s * 4) / 4);
-  stage.style.width = `${W * s}px`;
-  stage.style.height = `${H * s}px`;
+  const fitS = Math.min(r.width / W, r.height / H);
+  if (fitS >= 2) {
+    cam.s = Math.floor(fitS);
+    cam.w = W; cam.h = H;
+  } else {
+    // small screens: zoom in and follow the player
+    cam.s = Math.max(2, Math.min(3, Math.floor((r.height / H) * 4) / 4, Math.floor((r.width / 120) * 4) / 4));
+    cam.w = Math.min(W, Math.floor(r.width / cam.s));
+    cam.h = Math.min(H, Math.floor(r.height / cam.s));
+  }
+  stage.width = cam.w;
+  stage.height = cam.h;
+  ctx.imageSmoothingEnabled = false;
+  stage.style.width = `${cam.w * cam.s}px`;
+  stage.style.height = `${cam.h * cam.s}px`;
+  snapCamera();
 }
 addEventListener('resize', fit);
+
+function camTarget() {
+  return {
+    x: Math.max(0, Math.min(W - cam.w, player.x - cam.w / 2)),
+    y: Math.max(0, Math.min(H - cam.h, player.y - 10 - cam.h / 2)),
+  };
+}
+function snapCamera() { const t = camTarget(); cam.x = t.x; cam.y = t.y; }
 
 // ───────────── Movement ─────────────
 const tileOf = (x: number, y: number): [number, number] => [Math.floor(x / T), Math.floor(y / T)];
 
 function blocked(x: number, y: number) {
-  // feet box: 8 wide, 5 tall, bottom at y
   for (const [dx, dy] of [[-4, -5], [3, -5], [-4, -1], [3, -1]]) {
     const [tx, ty] = tileOf(x + dx, y + dy);
     if (solid[ty]?.[tx] !== false) return true;
@@ -94,33 +136,47 @@ function blocked(x: number, y: number) {
   return false;
 }
 
-function walkTo(t: Thing | null, tile?: [number, number]) {
-  const goal = t ? t.spot : tile!;
-  const from = tileOf(player.x, player.y);
-  const path = findPath(solid, from, goal);
+function walkTo(target: Target | null, tile?: [number, number]) {
+  let goal: [number, number];
+  if (target?.kind === 'thing') goal = target.t.spot;
+  else if (target?.kind === 'cat') {
+    const [cx, cy] = cat.tile;
+    goal = [[cx - 1, cy], [cx + 1, cy], [cx, cy + 1], [cx, cy - 1]].find(([x, y]) => solid[y]?.[x] === false) as [number, number] || cat.tile;
+  } else goal = tile!;
+  const path = findPath(solid, tileOf(player.x, player.y), goal);
   if (!path) return;
   player.path = path;
-  player.pending = t;
-  if (path.length === 0 && t) arrive();
+  player.pending = target;
+  if (path.length === 0 && target) arrive();
 }
 
 function teleportTo(t: Thing) {
   player.x = t.spot[0] * T + 8;
   player.y = t.spot[1] * T + 12;
   player.dir = t.face;
+  snapCamera();
 }
 
 function arrive() {
   const t = player.pending;
   player.pending = null;
   if (!t) return;
-  player.dir = t.face;
-  openPanel(t);
+  if (t.kind === 'thing') { player.dir = t.t.face; openThing(t.t); }
+  else openCat();
+}
+
+function say(text: string) {
+  bubble = { text, t: 0 };
 }
 
 function update(dt: number) {
+  cat.update(dt, player, reduced);
+  dust.forEach((d) => (d.t += dt));
+  while (dust.length && dust[0].t > 0.5) dust.shift();
+  if (bubble) { bubble.t += dt; if (bubble.t > 2.6) bubble = null; }
+
   if (paused) { player.moving = false; return; }
-  const speed = 66;
+  const speed = 68;
   let vx = 0, vy = 0;
   if (keys.has('ArrowLeft') || keys.has('a')) vx -= 1;
   if (keys.has('ArrowRight') || keys.has('d')) vx += 1;
@@ -141,8 +197,7 @@ function update(dt: number) {
     const [tx, ty] = player.path[0];
     const gx = tx * T + 8, gy = ty * T + 12;
     const dx = gx - player.x, dy = gy - player.y;
-    const d = Math.hypot(dx, dy);
-    const step = speed * dt;
+    const d = Math.hypot(dx, dy), step = speed * dt;
     if (d <= step) {
       player.x = gx; player.y = gy;
       player.path.shift();
@@ -153,116 +208,152 @@ function update(dt: number) {
       player.dir = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'left' : 'right') : dy < 0 ? 'up' : 'down';
     }
     player.moving = true;
-  } else {
-    player.moving = false;
-  }
-  player.anim += player.moving ? dt : 0;
+  } else player.moving = false;
 
-  // nearest interactable
-  let best: Thing | null = null, bd = 22;
+  if (player.moving) {
+    player.anim += dt;
+    player.dustT += dt;
+    if (player.dustT > 0.22 && !reduced) { player.dustT = 0; dust.push({ x: player.x + (Math.random() * 4 - 2), y: player.y - 1, t: 0 }); }
+  }
+
+  // nearest interactable (furniture or the cat)
+  let best: Target | null = null, bd = 22;
   for (const t of THINGS) {
     const d = Math.hypot(t.spot[0] * T + 8 - player.x, t.spot[1] * T + 12 - player.y);
-    if (d < bd) { bd = d; best = t; }
+    if (d < bd) { bd = d; best = { kind: 'thing', t }; }
   }
-  if (best !== near) {
+  if (Math.hypot(cat.x - player.x, cat.y - player.y) < 20) best = { kind: 'cat' };
+  if (key(best) !== key(near)) {
     near = best;
     if (near) {
       prompt.hidden = false;
-      prompt.querySelector('.p-label')!.textContent = near.label;
+      prompt.querySelector('.p-label')!.textContent = near.kind === 'cat' ? 'Pet Hansard' : near.t.label;
       if (soundOn) music.blip(880, 0.04);
+      if (near.kind === 'thing' && !said.has(near.t.id)) { said.add(near.t.id); say(near.t.quip); }
     } else prompt.hidden = true;
   }
 }
+const key = (t: Target | null) => (t ? (t.kind === 'cat' ? 'cat' : t.t.id) : '');
 
 // ───────────── Rendering ─────────────
 let time = 0;
 const stars = Array.from({ length: 10 }, (_, i) => [150 + ((i * 37) % 52), 8 + ((i * 13) % 18)]);
+const c = wctx;
 
 function drawPlayer() {
   const f = frames[player.dir];
   const i = player.moving ? 1 + (Math.floor(player.anim * 8) % 2) : 0;
   const x = Math.round(player.x - 6), y = Math.round(player.y - 20);
-  ctx.fillStyle = 'rgba(0,0,0,.35)';
-  ctx.fillRect(x + 2, y + 18, 8, 3);
-  ctx.fillRect(x + 1, y + 19, 10, 1);
-  ctx.drawImage(f[i], x, y);
+  c.fillStyle = 'rgba(0,0,0,.35)';
+  c.fillRect(x + 2, y + 18, 8, 3);
+  c.fillRect(x + 1, y + 19, 10, 1);
+  c.drawImage(f[i], x, y);
+  // blink every few seconds when facing the camera or sideways
+  const blink = !reduced && time % 3.7 < 0.12;
+  if (blink && player.dir === 'down') { rect(c, x + 3, y + 5, 1, 1, '#b07a53'); rect(c, x + 8, y + 5, 1, 1, '#b07a53'); }
+  if (blink && player.dir === 'left') rect(c, x + 3, y + 5, 1, 1, '#b07a53');
+  if (blink && player.dir === 'right') rect(c, x + 8, y + 5, 1, 1, '#b07a53');
 }
 
 function animated() {
-  // twinkling stars in the window
   if (!reduced) for (const [sx, sy] of stars) {
     const a = 0.5 + 0.5 * Math.sin(time * 2 + sx);
-    ctx.fillStyle = `rgba(255,255,255,${a.toFixed(2)})`;
-    ctx.fillRect(sx, sy, 1, 1);
+    c.fillStyle = `rgba(255,255,255,${a.toFixed(2)})`;
+    c.fillRect(sx, sy, 1, 1);
   }
-  // spider bobbing on its thread
   const sy = 10 + (reduced ? 4 : Math.round(4 + 4 * Math.sin(time * 1.3)));
-  ctx.fillStyle = 'rgba(235,235,235,.6)';
-  ctx.fillRect(26, 6, 1, sy - 6);
-  rect(ctx, 25, sy, 3, 2, '#111');
-  rect(ctx, 24, sy, 1, 1, '#111'); rect(ctx, 28, sy, 1, 1, '#111');
-  rect(ctx, 24, sy + 2, 1, 1, '#111'); rect(ctx, 28, sy + 2, 1, 1, '#111');
-  // TV flicker
+  c.fillStyle = 'rgba(235,235,235,.6)';
+  c.fillRect(26, 6, 1, sy - 6);
+  rect(c, 25, sy, 3, 2, '#111');
+  rect(c, 24, sy, 1, 1, '#111'); rect(c, 28, sy, 1, 1, '#111');
+  rect(c, 24, sy + 2, 1, 1, '#111'); rect(c, 28, sy + 2, 1, 1, '#111');
   const tvc = ['#22324e', '#263a5c', '#1f2d47', '#2b3f66'][Math.floor(time * 3) % 4];
-  rect(ctx, T + 15, 9 * T - 4, 2, 3 * T - 2, reduced ? '#22324e' : tvc);
+  rect(c, T + 15, 9 * T - 4, 2, 3 * T - 2, reduced ? '#22324e' : tvc);
+  // footstep dust
+  for (const d of dust) {
+    const k = d.t / 0.5;
+    c.fillStyle = `rgba(210,190,160,${(0.5 * (1 - k)).toFixed(2)})`;
+    c.fillRect(Math.round(d.x - k * 2), Math.round(d.y - k * 2), 1, 1);
+    c.fillRect(Math.round(d.x + k * 2), Math.round(d.y - k * 2), 1, 1);
+  }
 }
 
 function animatedOnSprites() {
-  // spinning record + steam drawn after sprites so they sit on top
   const rx = 20 * T + 8, ry = 5 * T + 4;
   if (music.isPlaying()) {
-    rect(ctx, rx - 5, ry - 5, 10, 10, '#0c0c0c');
-    rect(ctx, rx - 4, ry - 6, 8, 12, '#0c0c0c');
-    rect(ctx, rx - 1, ry - 1, 2, 2, '#e9c46a');
+    rect(c, rx - 5, ry - 5, 10, 10, '#0c0c0c');
+    rect(c, rx - 4, ry - 6, 8, 12, '#0c0c0c');
+    rect(c, rx - 1, ry - 1, 2, 2, '#e9c46a');
     const a = time * 4;
-    rect(ctx, Math.round(rx + Math.cos(a) * 3), Math.round(ry + Math.sin(a) * 3), 1, 1, '#777');
-    // tonearm
-    rect(ctx, rx + 5, ry - 6, 1, 8, '#bbb');
-    // notes floating up
-    if (!reduced) for (let i = 0; i < 2; i++) {
-      const t = (time * 0.6 + i * 0.5) % 1;
-      rect(ctx, rx - 10 - i * 3, Math.round(ry - 6 - t * 18), 2, 2, `rgba(255,214,150,${(1 - t).toFixed(2)})`);
+    rect(c, Math.round(rx + Math.cos(a) * 3), Math.round(ry + Math.sin(a) * 3), 1, 1, '#777');
+    rect(c, rx + 5, ry - 6, 1, 8, '#bbb');
+    if (!reduced) for (let i = 0; i < 3; i++) {
+      const t = (time * 0.6 + i / 3) % 1;
+      drawText(c, '*', rx - 14 - i * 4 + Math.round(Math.sin(time * 3 + i) * 2), Math.round(ry - 8 - t * 20), `rgba(255,214,150,${(1 - t).toFixed(2)})`);
     }
   } else {
-    rect(ctx, rx - 4, ry - 4, 8, 8, '#151515');
-    rect(ctx, rx - 1, ry - 1, 2, 2, '#c9a24a');
-    rect(ctx, rx + 5, ry - 6, 1, 6, '#bbb');
+    rect(c, rx - 4, ry - 4, 8, 8, '#151515');
+    rect(c, rx - 1, ry - 1, 2, 2, '#c9a24a');
+    rect(c, rx + 5, ry - 6, 1, 6, '#bbb');
   }
-  // steam from the chili
   if (!reduced) for (let i = 0; i < 3; i++) {
     const t = (time * 0.5 + i / 3) % 1;
     const x = 20 * T + 6 + Math.round(Math.sin(time * 2 + i) * 1.5) + i;
-    rect(ctx, x, Math.round(10 * T - 4 - t * 14), 1, 2, `rgba(230,230,230,${(0.5 * (1 - t)).toFixed(2)})`);
+    rect(c, x, Math.round(10 * T - 4 - t * 14), 1, 2, `rgba(230,230,230,${(0.5 * (1 - t)).toFixed(2)})`);
   }
 }
 
-function brackets(t: Thing, col: string) {
-  const { x, y, w, h } = t.hit;
+function brackets(r: { x: number; y: number; w: number; h: number }, col: string) {
+  const { x, y, w, h } = r;
   const k = 4 + (reduced ? 0 : Math.round(Math.sin(time * 5)));
-  ctx.fillStyle = col;
+  c.fillStyle = col;
   for (const [cx, cy, sx, sy] of [[x, y, 1, 1], [x + w, y, -1, 1], [x, y + h, 1, -1], [x + w, y + h, -1, -1]]) {
-    ctx.fillRect(sx > 0 ? cx - 1 : cx - k + 1, cy - (sy > 0 ? 1 : 0), k, 1);
-    ctx.fillRect(cx - (sx > 0 ? 1 : 0), sy > 0 ? cy - 1 : cy - k + 1, 1, k);
+    c.fillRect(sx > 0 ? cx - 1 : cx - k + 1, cy - (sy > 0 ? 1 : 0), k, 1);
+    c.fillRect(cx - (sx > 0 ? 1 : 0), sy > 0 ? cy - 1 : cy - k + 1, 1, k);
   }
 }
+const catRect = () => ({ x: Math.round(cat.x - 7), y: Math.round(cat.y - 9), w: 14, h: 11 });
+const rectOf = (t: Target) => (t.kind === 'cat' ? catRect() : t.t.hit);
 
 function render() {
-  ctx.drawImage(bg, 0, 0);
+  c.drawImage(bg, 0, 0);
   animated();
-  const list: { base: number; draw: () => void }[] = sprites.map((s) => ({ base: s.base, draw: () => ctx.drawImage(s.cv, s.x, s.y) }));
+  const list: { base: number; draw: () => void }[] = sprites.map((s) => ({ base: s.base, draw: () => c.drawImage(s.cv, s.x, s.y) }));
   list.push({ base: player.y, draw: drawPlayer });
+  list.push({ base: cat.base, draw: () => cat.draw(c, time, (t, x, y, col) => drawText(c, t, x, y, col)) });
   list.sort((a, b) => a.base - b.base).forEach((d) => d.draw());
   animatedOnSprites();
 
-  ctx.drawImage(darkness, 0, 0);
-  ctx.globalCompositeOperation = 'lighter';
-  ctx.globalAlpha = reduced ? 1 : 0.92 + 0.08 * Math.sin(time * 7) * Math.sin(time * 3.1);
-  ctx.drawImage(glow, 0, 0);
-  ctx.globalAlpha = 1;
-  ctx.globalCompositeOperation = 'source-over';
+  c.drawImage(darkness, 0, 0);
+  c.globalCompositeOperation = 'lighter';
+  c.globalAlpha = reduced ? 1 : 0.92 + 0.08 * Math.sin(time * 7) * Math.sin(time * 3.1);
+  c.drawImage(glow, 0, 0);
+  c.globalAlpha = 1;
+  c.globalCompositeOperation = 'source-over';
 
-  if (hover && hover !== near) brackets(hover, 'rgba(255,255,255,.55)');
-  if (near) brackets(near, '#ffc46b');
+  // UI in world space, drawn above the lighting so it stays readable
+  if (hover && key(hover) !== key(near)) brackets(rectOf(hover), 'rgba(255,255,255,.55)');
+  if (near) {
+    const r = rectOf(near);
+    brackets(r, '#ffc46b');
+    const text = near.kind === 'cat' ? 'HANSARD ♥' : near.t.label;
+    const top = Math.max(12, r.y - 2);
+    const cx = Math.max(measure(text) / 2 + 4, Math.min(W - measure(text) / 2 - 4, r.x + r.w / 2));
+    label(c, text, cx, top);
+  }
+  if (bubble) {
+    const pop = Math.min(1, bubble.t * 8);
+    if (pop > 0.3) {
+      const cx = Math.max(measure(bubble.text) / 2 + 4, Math.min(W - measure(bubble.text) / 2 - 4, player.x));
+      label(c, bubble.text, cx, Math.round(player.y - 22 - (1 - pop) * 3), { bg: '#fbf4e2', fg: '#15140f', border: '#15140f' });
+    }
+  }
+
+  // camera
+  const tgt = camTarget();
+  cam.x += (tgt.x - cam.x) * (reduced ? 1 : 0.12);
+  cam.y += (tgt.y - cam.y) * (reduced ? 1 : 0.12);
+  ctx.drawImage(world, Math.round(cam.x), Math.round(cam.y), cam.w, cam.h, 0, 0, cam.w, cam.h);
 }
 
 let last = performance.now();
@@ -277,20 +368,16 @@ function loop(now: number) {
 
 // ───────────── Input ─────────────
 const KEYMAP: Record<string, string> = { W: 'w', A: 'a', S: 's', D: 'd' };
+const MOVE = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'w', 'a', 's', 'd'];
 addEventListener('keydown', (e) => {
   if (dlg.open) return;
   const k = KEYMAP[e.key] || e.key;
-  if (!intro.hidden && ['Enter', ' ', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'w', 'a', 's', 'd'].includes(k)) {
-    hideIntro();
-  }
+  if (!intro.hidden && (['Enter', ' '].includes(k) || MOVE.includes(k))) hideIntro();
   if ((e.target as HTMLElement).closest('input, textarea, select, button, a')) return;
-  if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'w', 'a', 's', 'd'].includes(k)) {
-    keys.add(k);
+  if (MOVE.includes(k)) { keys.add(k); e.preventDefault(); }
+  else if ((k === 'e' || k === 'E' || k === 'Enter' || k === ' ') && near && !paused) {
     e.preventDefault();
-  } else if ((k === 'e' || k === 'E' || k === 'Enter' || k === ' ') && near && !paused) {
-    e.preventDefault();
-    player.dir = near.face;
-    openPanel(near);
+    if (near.kind === 'cat') openCat(); else { player.dir = near.t.face; openThing(near.t); }
   }
 });
 addEventListener('keyup', (e) => keys.delete(KEYMAP[e.key] || e.key));
@@ -298,17 +385,20 @@ addEventListener('blur', () => keys.clear());
 
 function toBase(e: PointerEvent): [number, number] {
   const r = stage.getBoundingClientRect();
-  return [((e.clientX - r.left) / r.width) * W, ((e.clientY - r.top) / r.height) * H];
+  return [((e.clientX - r.left) / r.width) * cam.w + cam.x, ((e.clientY - r.top) / r.height) * cam.h + cam.y];
 }
-function thingAt(x: number, y: number) {
+function targetAt(x: number, y: number): Target | null {
+  const cr = catRect();
+  if (x >= cr.x - 2 && x <= cr.x + cr.w + 2 && y >= cr.y - 2 && y <= cr.y + cr.h + 2) return { kind: 'cat' };
   const hits = THINGS.filter((t) => x >= t.hit.x && x <= t.hit.x + t.hit.w && y >= t.hit.y && y <= t.hit.y + t.hit.h);
-  return hits.sort((a, b) => a.hit.w * a.hit.h - b.hit.w * b.hit.h)[0] || null;
+  const t = hits.sort((a, b) => a.hit.w * a.hit.h - b.hit.w * b.hit.h)[0];
+  return t ? { kind: 'thing', t } : null;
 }
 stage.addEventListener('pointerdown', (e) => {
   if (!intro.hidden) hideIntro();
   if (paused) return;
   const [x, y] = toBase(e);
-  const t = thingAt(x, y);
+  const t = targetAt(x, y);
   if (t) {
     if (soundOn) music.blip(520, 0.05);
     walkTo(t);
@@ -319,34 +409,41 @@ stage.addEventListener('pointerdown', (e) => {
 });
 stage.addEventListener('pointermove', (e) => {
   const [x, y] = toBase(e);
-  hover = thingAt(x, y);
+  hover = targetAt(x, y);
   stage.style.cursor = hover ? 'pointer' : 'default';
 });
 stage.addEventListener('pointerleave', () => { hover = null; });
-
-prompt.addEventListener('click', () => { if (near) { player.dir = near.face; openPanel(near); } });
+prompt.addEventListener('click', () => {
+  if (!near) return;
+  if (near.kind === 'cat') openCat(); else { player.dir = near.t.face; openThing(near.t); }
+});
 
 // ───────────── Intro ─────────────
 function hideIntro() {
   if (intro.hidden) return;
   intro.hidden = true;
   paused = false;
-  stage.focus();
+  stage.focus({ preventScroll: true });
+  setTimeout(() => say('LATE NIGHT AGAIN.'), 400);
 }
 $('#intro-start').addEventListener('click', hideIntro);
 
 // ───────────── Room directory ─────────────
 const dir = $<HTMLDivElement>('#directory');
 const seen = new Set<string>();
-dir.innerHTML = THINGS.map((t) => `<button type="button" data-id="${t.id}"><span class="dot"></span>${t.label}</button>`).join('');
+const TOTAL = THINGS.length + 1;
+dir.innerHTML = THINGS.map((t) => `<button type="button" data-id="${t.id}"><span class="dot"></span>${t.label}</button>`).join('')
+  + `<button type="button" data-id="cat"><span class="dot"></span>Hansard (the cat)</button>`;
+$('#seen-count').textContent = `0/${TOTAL}`;
 dir.addEventListener('click', (e) => {
   const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-id]');
   if (!b) return;
-  const t = THINGS.find((x) => x.id === b.dataset.id)!;
   hideIntro();
   $('#menu-toggle').setAttribute('aria-expanded', 'false');
   dir.classList.remove('open');
-  if (reduced) { teleportTo(t); openPanel(t); } else walkTo(t);
+  if (b.dataset.id === 'cat') { if (reduced) openCat(); else walkTo({ kind: 'cat' }); return; }
+  const t = THINGS.find((x) => x.id === b.dataset.id)!;
+  if (reduced) { teleportTo(t); openThing(t); } else walkTo({ kind: 'thing', t });
 });
 $('#menu-toggle').addEventListener('click', (e) => {
   const open = dir.classList.toggle('open');
@@ -357,7 +454,7 @@ $('#menu-toggle').addEventListener('click', (e) => {
 const soundBtn = $<HTMLButtonElement>('#sound');
 function syncSound() {
   soundBtn.setAttribute('aria-pressed', String(soundOn));
-  soundBtn.textContent = soundOn ? '🔊 Sound' : '🔈 Muted';
+  soundBtn.querySelector('span')!.textContent = soundOn ? 'Sound on' : 'Muted';
 }
 soundBtn.addEventListener('click', () => {
   soundOn = !soundOn;
@@ -379,41 +476,54 @@ const dlgBody = $<HTMLDivElement>('#panel-body');
 const dlgTitle = $<HTMLHeadingElement>('#panel-title');
 const dlgKicker = $<HTMLParagraphElement>('#panel-kicker');
 
-function openPanel(t: Thing) {
-  const p = panel(t.panel, profile);
+function markSeen(id: string) {
+  seen.add(id);
+  dir.querySelector(`[data-id="${id}"]`)?.classList.add('seen');
+  $('#seen-count').textContent = `${seen.size}/${TOTAL}`;
+  if (seen.size === TOTAL) setTimeout(() => say('EVERYTHING. SEEN. ♥'), 600);
+}
+
+function showPanel(id: string, panelId: string) {
+  const p = panel(panelId, profile);
   dlgKicker.textContent = p.kicker;
   dlgTitle.innerHTML = p.title;
   dlgBody.innerHTML = p.html;
-  dlg.dataset.panel = t.panel;
+  dlg.dataset.panel = panelId;
   paused = true;
   keys.clear();
   if (soundOn) music.blip(740, 0.06);
   if (!dlg.open) dlg.showModal();
   dlgBody.scrollTop = 0;
-  seen.add(t.id);
-  dir.querySelector(`[data-id="${t.id}"]`)?.classList.add('seen');
-  $('#seen-count').textContent = `${seen.size}/${THINGS.length}`;
-  history.replaceState(null, '', `#${t.id}`);
-  if (t.panel === 'bill') wireBill();
-  if (t.panel === 'records') syncMusic();
+  markSeen(id);
+  history.replaceState(null, '', `#${id}`);
+  if (panelId === 'bill') wireBill();
+  if (panelId === 'records') syncMusic();
+}
+function openThing(t: Thing) { showPanel(t.id, t.panel); }
+function openCat() {
+  cat.pet();
+  if (soundOn) { music.meow(); setTimeout(() => music.purr(1.6), 380); }
+  setTimeout(() => showPanel('cat', 'cat'), reduced ? 0 : 650);
 }
 
-function closePanel() {
-  if (dlg.open) dlg.close();
-}
 dlg.addEventListener('close', () => {
   paused = false;
   history.replaceState(null, '', location.pathname);
-  stage.focus();
+  stage.focus({ preventScroll: true });
 });
-$('#panel-close').addEventListener('click', closePanel);
+$('#panel-close').addEventListener('click', () => dlg.close());
 dlg.addEventListener('click', (e) => {
-  if (e.target === dlg) closePanel(); // backdrop
-  const a = (e.target as HTMLElement).closest<HTMLElement>('[data-action="music"]');
-  if (a) {
+  if (e.target === dlg) dlg.close();
+  const target = e.target as HTMLElement;
+  if (target.closest('[data-action="music"]')) {
     if (!soundOn) { soundOn = true; syncSound(); }
     music.toggle();
     syncMusic();
+  }
+  if (target.closest('[data-action="pet"]')) {
+    dlg.close();
+    cat.pet();
+    if (soundOn) music.purr(1.6);
   }
 });
 
@@ -455,7 +565,7 @@ function wireBill() {
     if (soundOn) { music.blip(523, 0.08); setTimeout(() => music.blip(784, 0.12), 90); }
     out.querySelector('[data-copy]')!.addEventListener('click', async (ev) => {
       const b = ev.currentTarget as HTMLButtonElement;
-      try { await navigator.clipboard.writeText(link); b.textContent = 'Copied ✓'; } catch { prompt_(link); }
+      try { await navigator.clipboard.writeText(link); b.textContent = 'Copied ✓'; } catch { window.prompt('Copy this link:', link); }
     });
     out.querySelector('[data-png]')!.addEventListener('click', async () => {
       const blob = await certificatePNG(a);
@@ -468,6 +578,5 @@ function wireBill() {
     out.querySelector('[data-again]')!.addEventListener('click', () => { form.hidden = false; out.hidden = true; });
   });
 }
-function prompt_(text: string) { window.prompt('Copy this link:', text); }
 
 init();

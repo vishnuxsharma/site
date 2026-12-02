@@ -176,3 +176,43 @@ export function blip(freq = 660, dur = 0.07) {
   o.connect(g).connect(a.destination);
   o.start(); o.stop(a.currentTime + dur + 0.02);
 }
+
+/** A soft purr: low noise amplitude-modulated at ~24 Hz. */
+export function purr(dur = 1.4) {
+  const a = ensure();
+  a.resume();
+  const n = a.createBufferSource();
+  const b = a.createBuffer(1, Math.floor(a.sampleRate * dur), a.sampleRate);
+  const d = b.getChannelData(0);
+  for (let i = 0; i < d.length; i++) {
+    const t = i / a.sampleRate;
+    d[i] = (Math.random() * 2 - 1) * (0.5 + 0.5 * Math.sin(2 * Math.PI * 24 * t)) * Math.min(1, t * 6, (dur - t) * 4);
+  }
+  n.buffer = b;
+  const f = a.createBiquadFilter();
+  f.type = 'lowpass'; f.frequency.value = 220;
+  const g = a.createGain();
+  g.gain.value = 0.5;
+  n.connect(f).connect(g).connect(a.destination);
+  n.start();
+}
+
+/** A short, polite meow. */
+export function meow() {
+  const a = ensure();
+  a.resume();
+  const o = a.createOscillator();
+  const f = a.createBiquadFilter();
+  const g = a.createGain();
+  const t = a.currentTime;
+  o.type = 'sawtooth';
+  o.frequency.setValueAtTime(520, t);
+  o.frequency.linearRampToValueAtTime(820, t + 0.12);
+  o.frequency.exponentialRampToValueAtTime(430, t + 0.45);
+  f.type = 'bandpass'; f.frequency.value = 1100; f.Q.value = 3;
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(0.08, t + 0.05);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.5);
+  o.connect(f).connect(g).connect(a.destination);
+  o.start(t); o.stop(t + 0.55);
+}

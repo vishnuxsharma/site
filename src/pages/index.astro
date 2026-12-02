@@ -1,134 +1,122 @@
 ---
 import { url } from '../scripts/url';
 import Base from '../layouts/Base.astro';
-import Crest from '../components/Crest.astro';
-import Clause from '../components/Clause.astro';
+import Prov from '../components/Prov.astro';
+import Stamp from '../components/Stamp.astro';
+import { BUILD } from '../lib/build';
 import p from '../../content/profile.json';
 
-const lensLabel = {
-  all: { en: 'Everything', fr: 'Tout' },
-  recruiter: { en: 'Recruiter', fr: 'Recruteur' },
-  founder: { en: 'Founder', fr: 'Fondateur' },
-  policy: { en: 'Policy', fr: 'Politiques' },
-};
 const lastSec = Math.max(...p.experience.map((x) => x.section), ...p.ventures.map((x) => x.section));
 const skillsSec = lastSec + 1, langSec = lastSec + 2, forceSec = lastSec + 3;
-const allSkills = p.skills;
-const skillLenses = [...new Set(allSkills.flatMap((s) => s.lenses))];
+const contents = [
+  { id: 's1', num: 1, en: 'Short title', fr: 'Titre abrégé' },
+  { id: 's2', num: 2, en: 'Definitions', fr: 'Définitions' },
+  { id: 's3', num: 3, en: 'Purpose', fr: 'Objet' },
+  { id: 's4', num: 4, en: 'Studies', fr: 'Études' },
+  ...p.experience.map((x) => ({ id: x.id, num: x.section, en: x.org, fr: x.org })),
+  ...p.ventures.map((x) => ({ id: x.id, num: x.section, en: x.org, fr: x.org })),
+  { id: 'skills', num: skillsSec, en: 'Competencies', fr: 'Compétences' },
+  { id: 'languages', num: langSec, en: 'Languages', fr: 'Langues' },
+  { id: 'in-force', num: forceSec, en: 'Coming into force', fr: 'Entrée en vigueur' },
+];
+const yearOf = (cite: string) => (cite.match(/\d{4}/) || [''])[0];
+const lc = (s: string) => (/^[A-ZÀ-Ý][a-zà-ÿ]/.test(s) ? s[0].toLowerCase() + s.slice(1) : s);
+const list = (xs: string[], and: string) => `${xs.slice(0, -1).join(', ')} ${and} ${xs.at(-1)}`;
 ---
 <Base
-  title="An Act respecting Vishnu Sharma"
-  description="Bill C-519: the qualifications of Vishnu Sharma, University of Waterloo Arts & Business (Political Science, Legal Studies), set out as a bilingual Act of Parliament."
+  title="Vishnu Sharma · Bill C-519"
+  description="Vishnu Sharma: Arts & Business at the University of Waterloo (Political Science, Legal Studies), Sales & Marketing co-op. Available for a Summer 2027 co-op."
 >
-  <header class="topbar">
-    <a class="brand" href={url("/")}>Vishnu Sharma</a>
-    <nav class="controls" aria-label="Reading options">
-      <div class="seg" role="group" aria-label="Read as">
-        <span class="seg-label">Read as</span>
-        {Object.entries(lensLabel).map(([k, v]) => (
-          <button type="button" data-lens={k} aria-pressed={k === 'all' ? 'true' : 'false'}>{v.en}</button>
-        ))}
-      </div>
-      <div class="seg" role="group" aria-label="Language">
-        <button type="button" data-lang="en" aria-pressed="false">EN</button>
-        <button type="button" data-lang="both" aria-pressed="true" class="both-btn">EN | FR</button>
-        <button type="button" data-lang="fr" aria-pressed="false">FR</button>
-      </div>
-      <a class="office-btn" href={url("/office/")}>Enter the Office <span aria-hidden="true">→</span></a>
+  <header class="masthead">
+    <a class="mh-name" href={url('/')}>Vishnu Sharma</a>
+    <nav class="mh-nav" aria-label="Site">
+      <a href={url('/office/')}>The Office</a>
+      <a href={url('/bill/')}>Print edition</a>
+      <span class="mh-lang"><a href="#" data-lang="en" aria-current="true">English</a> | <a href="#" data-lang="fr">Français</a></span>
     </nav>
   </header>
 
-  <main class="bill" data-lens="all">
-    <!-- ───────────── Cover ───────────── -->
-    <section class="cover">
-      <p class="session"><span lang="en">{p.bill.session.en}</span><span class="sep">·</span><span lang="fr">{p.bill.session.fr}</span></p>
-      <p class="session"><span lang="en">{p.bill.year}</span></p>
-      <div class="crest-wrap"><Crest size={120} /></div>
-      <p class="house"><span lang="en">HOUSE OF COMMONS OF CANADA</span><span lang="fr">CHAMBRE DES COMMUNES DU CANADA</span></p>
-      <p class="billno"><span lang="en">BILL {p.bill.number}</span><span lang="fr">PROJET DE LOI {p.bill.number}</span></p>
-      <h1>
-        <span class="t-en" lang="en">An Act respecting Vishnu Sharma</span>
-        <span class="t-fr" lang="fr">Loi concernant Vishnu Sharma</span>
-      </h1>
-
-      <div class="sponsor">
-        <img src={url(p.photo)} alt="Portrait of Vishnu Sharma" width="96" height="96" />
+  <main class="doc" data-email={p.email} data-linkedin={p.linkedin} data-repo={BUILD.repo}>
+    <!-- ───────── front matter: the plain answer first ───────── -->
+    <section class="front">
+      <p class="kicker">
+        <span lang="en"><span class="sc">Bill {p.bill.number}</span> · An Act respecting Vishnu Sharma</span>
+        <span lang="fr"><span class="sc">Projet de loi {p.bill.number}</span> · Loi concernant Vishnu Sharma</span>
+      </p>
+      <div class="front-grid">
         <div>
-          <p class="sponsor-k"><span lang="en">Sponsor</span><span class="sep"> / </span><span lang="fr">Parrainage</span></p>
-          <p class="sponsor-n">{p.name}</p>
-          <p class="sponsor-d">{p.location}</p>
-          <p class="status"><span class="dot" aria-hidden="true"></span><span lang="en" class="st-en">{p.status.en}</span><span lang="fr" class="st-fr">{p.status.fr}</span></p>
+          <h1>{p.name}</h1>
+          <p class="standfirst" lang="en">Arts &amp; Business at the University of Waterloo, majoring in Political Science and Legal Studies. Currently a Sales &amp; Marketing co-op at Armodilo Display Solutions in Kitchener.</p>
+          <p class="standfirst" lang="fr">Arts et commerce à l’Université de Waterloo, majeures en science politique et en études juridiques. Actuellement en stage en ventes et marketing chez Armodilo Display Solutions, à Kitchener.</p>
+          <p class="avail"><span lang="en"><strong>Available for a Summer 2027 co-op</strong> (May to August).</span><span lang="fr"><strong>Disponible pour un stage à l’été 2027</strong> (mai à août).</span></p>
+          <p class="contact">
+            <a href={`mailto:${p.email}`}>{p.email}</a>
+            <button class="textbtn" type="button" data-copy-email><span lang="en">copy</span><span lang="fr">copier</span></button>
+            <span class="dot" aria-hidden="true">·</span>
+            <a href={p.linkedin} rel="noopener">LinkedIn</a>
+            {p.resumePdf && <><span class="dot" aria-hidden="true">·</span><a href={url(p.resumePdf)}>Résumé (PDF)</a></>}
+            <span class="dot" aria-hidden="true">·</span>
+            <span>English, Français, ਪੰਜਾਬੀ, हिन्दी</span>
+          </p>
         </div>
+        <figure class="portrait">
+          <img src={url(p.photo)} alt="Vishnu Sharma" width="200" height="200" />
+          <div class="portrait-stamp"><Stamp ring={p.availability.ring} center={p.availability.center} sub={p.availability.sub} /></div>
+        </figure>
       </div>
 
-      <ol class="readings" aria-label="Progress of the degree through Parliament">
-        {p.degree.stages.map((s) => (
-          <li data-date={s.date}><span class="r-dot" aria-hidden="true"></span><span class="r-en" lang="en">{s.en}</span><span class="r-fr" lang="fr">{s.fr}</span></li>
-        ))}
-        <span class="readings-bar" aria-hidden="true"><span class="readings-fill" data-start={p.degree.start} data-end={p.degree.end}></span></span>
+      <section class="summary" aria-labelledby="summary-h">
+        <h2 id="summary-h" class="label"><span lang="en">Summary</span><span lang="fr">Sommaire</span></h2>
+        <p lang="en">{p.summary.en}</p>
+        <p lang="fr">{p.summary.fr}</p>
+        <table class="figures">
+          <tbody>
+            {p.highlights.map((h) => (
+              <tr><th scope="row">{h.value}</th><td><span lang="en">{h.en}</span><span lang="fr">{h.fr}</span></td><td class="ref"><a href={`#${h.ref}`}>§</a></td></tr>
+            ))}
+          </tbody>
+        </table>
+      </section>
+    </section>
+
+    <!-- ───────── contents ───────── -->
+    <nav class="contents" aria-labelledby="toc-h">
+      <h2 id="toc-h" class="label"><span lang="en">Table of provisions</span><span lang="fr">Table analytique</span></h2>
+      <ol>
+        {contents.map((c) => <li><a href={`#${c.id}`}><span class="toc-n">{c.num}</span><span lang="en">{c.en}</span><span lang="fr">{c.fr}</span></a></li>)}
+        <li><a href="#schedule"><span class="toc-n">Sch.</span><span lang="en">Amendments</span><span lang="fr">Modifications</span></a></li>
       </ol>
-      <p class="readings-cap"><span lang="en">Degree progress: {p.degree.school}, 2024 to 2029</span></p>
+    </nav>
 
-      <div class="cta">
-        <a class="btn primary" href={`mailto:${p.email}`}>Email</a>
-        <a class="btn" href={p.linkedin} rel="noopener">LinkedIn</a>
-        <a class="btn ghost" href={url("/office/")}>Enter the Office →</a>
+    <!-- ───────── the Act ───────── -->
+    <article class="act">
+      <h2 class="part"><span lang="en">Preamble</span><span lang="fr">Préambule</span></h2>
+      <div class="preamble">
+        {p.preamble.map((w) => (<><p lang="en">{w.en}</p><p lang="fr">{w.fr}</p></>))}
+        <p lang="en" class="enacts">Now, therefore, His Majesty, by and with the advice and consent of the Senate and House of Commons of Canada, enacts as follows:</p>
+        <p lang="fr" class="enacts">Sa Majesté, sur l’avis et avec le consentement du Sénat et de la Chambre des communes du Canada, édicte :</p>
       </div>
-    </section>
 
-    <!-- ───────────── Summary ───────────── -->
-    <section class="summary" aria-labelledby="summary-h">
-      <div class="summary-head">
-        <h2 id="summary-h"><span lang="en">SUMMARY</span><span class="sep">/</span><span lang="fr">SOMMAIRE</span></h2>
-      </div>
-      <dl class="stats">
-        {p.highlights.map((h) => (
-          <div class="stat">
-            <dt>{h.value}</dt>
-            <dd><span class="s-en" lang="en">{h.en}</span><span class="s-fr" lang="fr">{h.fr}</span></dd>
-          </div>
-        ))}
-      </dl>
-    </section>
+      <h2 class="part"><span lang="en">Short Title</span><span lang="fr">Titre abrégé</span></h2>
+      <Prov id="s1" num="1" noteEn="Short title" noteFr="Titre abrégé">
+        <p slot="en">This Act may be cited as the <i>Vishnu Sharma Act</i>.</p>
+        <p slot="fr"><i>Loi sur Vishnu Sharma</i>.</p>
+      </Prov>
 
-    <!-- ───────────── Preamble ───────────── -->
-    <div class="body">
-      <Clause kind="heading"><span slot="en">Preamble</span><span slot="fr">Préambule</span></Clause>
-      {p.preamble.map((w) => (
-        <Clause kind="preamble"><p slot="en">{w.en}</p><p slot="fr">{w.fr}</p></Clause>
-      ))}
-      <Clause kind="preamble">
-        <p slot="en" class="enacts">Now, therefore, His Majesty, by and with the advice and consent of the Senate and House of Commons of Canada, enacts as follows:</p>
-        <p slot="fr" class="enacts">Sa Majesté, sur l’avis et avec le consentement du Sénat et de la Chambre des communes du Canada, édicte :</p>
-      </Clause>
-
-      <!-- Short title -->
-      <Clause kind="heading"><span slot="en">Short Title</span><span slot="fr">Titre abrégé</span></Clause>
-      <Clause id="s1" num="1" noteEn="Short title" noteFr="Titre abrégé" lenses={['recruiter', 'founder', 'policy']}>
-        <p slot="en">This Act may be cited as the <em>Vishnu Sharma Act</em>.</p>
-        <p slot="fr"><em>Loi sur Vishnu Sharma</em>.</p>
-      </Clause>
-
-      <!-- Interpretation -->
-      <Clause kind="heading"><span slot="en">Interpretation</span><span slot="fr">Définitions</span></Clause>
-      <Clause id="s2" num="2" noteEn="Definitions" noteFr="Définitions">
+      <h2 class="part"><span lang="en">Interpretation</span><span lang="fr">Définitions et interprétation</span></h2>
+      <Prov id="s2" num="2" noteEn="Definitions" noteFr="Définitions">
         <div slot="en">
           <p>The following definitions apply in this Act.</p>
-          <dl class="defs">
-            {p.definitions.map((d) => (<div><dt>{d.term.en}</dt><dd>{d.en}</dd></div>))}
-          </dl>
+          {p.definitions.map((d) => (<p class="def"><b><i>{d.term.en}</i></b> {d.en}</p>))}
         </div>
         <div slot="fr">
           <p>Les définitions qui suivent s’appliquent à la présente loi.</p>
-          <dl class="defs">
-            {p.definitions.map((d) => (<div><dt>{d.term.fr}</dt><dd>{d.fr}</dd></div>))}
-          </dl>
+          {p.definitions.map((d) => (<p class="def"><b><i>{d.term.fr}</i></b> {d.fr}</p>))}
         </div>
-      </Clause>
+      </Prov>
 
-      <!-- Purpose -->
-      <Clause kind="heading"><span slot="en">Purpose</span><span slot="fr">Objet</span></Clause>
-      <Clause id="s3" num="3" noteEn="Purpose" noteFr="Objet" lenses={['recruiter', 'founder', 'policy']}>
+      <h2 class="part"><span lang="en">Purpose</span><span lang="fr">Objet</span></h2>
+      <Prov id="s3" num="3" noteEn="Purpose" noteFr="Objet">
         <div slot="en">
           <p>The purpose of this Act is to</p>
           <ol class="paras">
@@ -145,389 +133,278 @@ const skillLenses = [...new Set(allSkills.flatMap((s) => s.lenses))];
             <li>de prévoir, à l’article {forceSec}, le moyen par lequel l’employeur peut faire entrer en vigueur la présente loi.</li>
           </ol>
         </div>
-      </Clause>
+      </Prov>
 
-      <!-- Part I: Education -->
-      <Clause kind="heading"><span slot="en">Part I · Education</span><span slot="fr">Partie I · Études</span></Clause>
-      <Clause id="s4" num="4" noteEn="Studies" noteFr="Études" lenses={['recruiter', 'policy']}>
-        <div slot="en">
-          {p.education.map((e, i) => (
-            <p><span class="sub">({i + 1})</span> {e.school}: {e.credential.en}{e.dates && `, ${e.dates}`}.</p>
-          ))}
-        </div>
-        <div slot="fr">
-          {p.education.map((e, i) => (
-            <p><span class="sub">({i + 1})</span> {e.school} : {e.credential.fr}{e.dates && `, ${e.dates.replace('to', 'à')}`}.</p>
-          ))}
-        </div>
-      </Clause>
+      <h2 class="part"><span lang="en"><span class="sc">Part 1</span>Education</span><span lang="fr"><span class="sc">Partie 1</span>Études</span></h2>
+      <Prov id="s4" num="4" noteEn="Studies" noteFr="Études">
+        <div slot="en">{p.education.map((e, i) => (<p class="sub"><span class="subn">({i + 1})</span>{e.school}: {e.credential.en}{e.dates && `, ${e.dates}`}.</p>))}</div>
+        <div slot="fr">{p.education.map((e, i) => (<p class="sub"><span class="subn">({i + 1})</span>{e.school} : {e.credential.fr}{e.dates && `, ${e.dates.replace('to', 'à')}`}.</p>))}</div>
+      </Prov>
 
-      <!-- Part II: Professional Service -->
-      <Clause kind="heading"><span slot="en">Part II · Professional Service</span><span slot="fr">Partie II · Expérience professionnelle</span></Clause>
+      <h2 class="part"><span lang="en"><span class="sc">Part 2</span>Professional Service</span><span lang="fr"><span class="sc">Partie 2</span>Expérience professionnelle</span></h2>
       {p.experience.map((x) => (
-        <Clause id={x.id} num={x.section} noteEn={x.org} noteFr={x.org} lenses={x.lenses}>
+        <Prov id={x.id} num={x.section} noteEn={x.org} noteFr={x.org}>
           <div slot="en">
-            <p><strong>{x.role.en}</strong>, {x.org}, {x.place}. {x.dates.en}. In this capacity, Vishnu</p>
+            <p><b>{x.role.en}</b>, {x.org}, {x.place}, {x.dates.en}. In this capacity, Vishnu</p>
             <ol class="paras">{x.points.map((pt) => <li>{pt.en}</li>)}</ol>
           </div>
           <div slot="fr">
-            <p><strong>{x.role.fr}</strong>, {x.org}, {x.place}. De {x.dates.fr}. À ce titre, Vishnu :</p>
+            <p><b>{x.role.fr}</b>, {x.org}, {x.place}, {x.dates.fr}. À ce titre, Vishnu :</p>
             <ol class="paras">{x.points.map((pt) => <li>{pt.fr}</li>)}</ol>
           </div>
-        </Clause>
+        </Prov>
       ))}
 
-      <!-- Part III: Ventures -->
-      <Clause kind="heading"><span slot="en">Part III · Ventures and Leadership</span><span slot="fr">Partie III · Entreprises et leadership</span></Clause>
+      <h2 class="part"><span lang="en"><span class="sc">Part 3</span>Ventures and Leadership</span><span lang="fr"><span class="sc">Partie 3</span>Entreprises et leadership</span></h2>
       {p.ventures.map((x) => (
-        <Clause id={x.id} num={x.section} noteEn={x.org} noteFr={x.org} lenses={x.lenses}>
+        <Prov id={x.id} num={x.section} noteEn={x.org} noteFr={x.org}>
           <div slot="en">
-            {x.logo && <img class="logo" src={url(x.logo)} alt={`${x.org} logo`} width="44" height="45" />}
-            <p><strong>{x.role.en}</strong>, {x.org}, {x.place}. {x.dates.en}. In this capacity, Vishnu</p>
+            <p><b>{x.role.en}</b>, {x.org}, {x.place}, {x.dates.en}. In this capacity, Vishnu</p>
             <ol class="paras">{x.points.map((pt) => <li>{pt.en}</li>)}</ol>
           </div>
           <div slot="fr">
-            {x.logo && <img class="logo" src={url(x.logo)} alt="" width="44" height="45" />}
-            <p><strong>{x.role.fr}</strong>, {x.org}, {x.place}. De {x.dates.fr}. À ce titre, Vishnu :</p>
+            <p><b>{x.role.fr}</b>, {x.org}, {x.place}, {x.dates.fr}. À ce titre, Vishnu :</p>
             <ol class="paras">{x.points.map((pt) => <li>{pt.fr}</li>)}</ol>
           </div>
-        </Clause>
+        </Prov>
       ))}
 
-      <!-- Part IV: Competencies -->
-      <Clause kind="heading"><span slot="en">Part IV · Competencies</span><span slot="fr">Partie IV · Compétences</span></Clause>
-      <Clause id="skills" num={skillsSec} noteEn="Skills" noteFr="Compétences" lenses={skillLenses}>
+      <h2 class="part"><span lang="en"><span class="sc">Part 4</span>Competencies</span><span lang="fr"><span class="sc">Partie 4</span>Compétences</span></h2>
+      <Prov id="skills" num={skillsSec} noteEn="Competencies" noteFr="Compétences">
+        <p slot="en">Vishnu is deemed competent in {list(p.skills.map((s) => (s.en.startsWith('Microsoft') ? s.en : lc(s.en))), 'and')}.</p>
+        <p slot="fr">Vishnu est réputé·e compétent·e en {list(p.skills.map((s) => (s.fr.startsWith('Microsoft') ? s.fr : lc(s.fr))), 'et')}.</p>
+      </Prov>
+      <Prov id="languages" num={langSec} noteEn="Languages" noteFr="Langues">
         <div slot="en">
-          <p>Vishnu is hereby deemed competent in the following:</p>
-          <ul class="chips">{allSkills.map((s) => <li data-lenses={s.lenses.join(' ')}>{s.en}</li>)}</ul>
+          <p>Vishnu may be addressed in either official language, and also in Punjabi or Hindi.</p>
+          <table class="langs"><tbody>{p.languages.map((l) => <tr><td class="hello">{l.hello}</td><td>{l.en}</td><td class="lvl">{l.level.en}</td></tr>)}</tbody></table>
         </div>
         <div slot="fr">
-          <p>Vishnu est réputé·e compétent·e dans les domaines suivants :</p>
-          <ul class="chips">{allSkills.map((s) => <li data-lenses={s.lenses.join(' ')}>{s.fr}</li>)}</ul>
+          <p>On peut s’adresser à Vishnu dans l’une ou l’autre des langues officielles, ainsi qu’en pendjabi ou en hindi.</p>
+          <table class="langs"><tbody>{p.languages.map((l) => <tr><td class="hello">{l.hello}</td><td>{l.fr}</td><td class="lvl">{l.level.fr}</td></tr>)}</tbody></table>
         </div>
-      </Clause>
-      <Clause id="languages" num={langSec} noteEn="Official and other languages" noteFr="Langues officielles et autres" lenses={['recruiter', 'policy']}>
-        <div slot="en">
-          <p>Vishnu may be addressed in either official language, and also in</p>
-          <ul class="langs">{p.languages.map((l) => <li><span class="hello">{l.hello}</span><span>{l.en}, {l.level.en}</span></li>)}</ul>
-        </div>
-        <div slot="fr">
-          <p>On peut s’adresser à Vishnu dans l’une ou l’autre des langues officielles, ainsi qu’en</p>
-          <ul class="langs">{p.languages.map((l) => <li><span class="hello">{l.hello}</span><span>{l.fr}, {l.level.fr}</span></li>)}</ul>
-        </div>
-      </Clause>
+      </Prov>
 
-      <!-- Part V: Coming into Force -->
-      <Clause kind="heading"><span slot="en">Part V · Coming into Force</span><span slot="fr">Partie V · Entrée en vigueur</span></Clause>
-      <Clause id="in-force" num={forceSec} noteEn="Order in council… or an email" noteFr="Décret… ou courriel" lenses={['recruiter', 'founder', 'policy']}>
-        <div slot="en">
-          <p>This Act comes into force on the day on which the Employer writes to <a href={`mailto:${p.email}`}>{p.email}</a> or sends a message on <a href={p.linkedin} rel="noopener">LinkedIn</a>.</p>
-          <p class="aside">Status: {p.status.en}. Currently: {p.status.now.en}.</p>
-        </div>
-        <div slot="fr">
-          <p>La présente loi entre en vigueur le jour où l’employeur écrit à <a href={`mailto:${p.email}`}>{p.email}</a> ou envoie un message sur <a href={p.linkedin} rel="noopener">LinkedIn</a>.</p>
-          <p class="aside">Statut : {p.status.fr}. Actuellement : {p.status.now.fr}.</p>
-        </div>
-      </Clause>
-    </div>
+      <h2 class="part"><span lang="en"><span class="sc">Part 5</span>Coming into Force</span><span lang="fr"><span class="sc">Partie 5</span>Entrée en vigueur</span></h2>
+      <Prov id="in-force" num={forceSec} noteEn="Email" noteFr="Courriel">
+        <p slot="en">This Act comes into force on the day on which the Employer writes to <a href={`mailto:${p.email}`}>{p.email}</a> or sends a message on <a href={p.linkedin} rel="noopener">LinkedIn</a>.</p>
+        <p slot="fr">La présente loi entre en vigueur le jour où l’employeur écrit à <a href={`mailto:${p.email}`}>{p.email}</a> ou envoie un message sur <a href={p.linkedin} rel="noopener">LinkedIn</a>.</p>
+      </Prov>
 
-    <!-- ───────────── Schedule ───────────── -->
-    <section class="schedule" aria-labelledby="sched-h">
-      <h2 id="sched-h"><span lang="en">SCHEDULE</span><span class="sep">/</span><span lang="fr">ANNEXE</span></h2>
-      <p class="sched-sub"><span lang="en">Amendments (career history)</span><span class="sep">/</span><span lang="fr">Modifications (parcours)</span></p>
-      <table>
-        <thead><tr><th scope="col">Citation</th><th scope="col" lang="en">Amendment</th><th scope="col" lang="fr" class="fr-col">Modification</th></tr></thead>
-        <tbody>
-          {p.amendments.slice().reverse().map((a) => (
-            <tr><td class="cite"><a href={`#${a.ref}`}>{a.cite}</a></td><td lang="en">{a.en}</td><td lang="fr" class="fr-col">{a.fr}</td></tr>
-          ))}
-        </tbody>
-      </table>
-    </section>
+      <!-- schedule -->
+      <section class="schedule" id="schedule" aria-labelledby="sched-h">
+        <h2 id="sched-h" class="part"><span lang="en"><span class="sc">Schedule</span>Amendments</span><span lang="fr"><span class="sc">Annexe</span>Modifications</span></h2>
+        <p class="sched-ref"><span lang="en">(Sections 4 to {lastSec})</span><span lang="fr">(articles 4 à {lastSec})</span></p>
+        <table class="amend">
+          <thead><tr><th scope="col"><span lang="en">Year</span><span lang="fr">Année</span></th><th scope="col">Citation</th><th scope="col"><span lang="en">Amendment</span><span lang="fr">Modification</span></th></tr></thead>
+          <tbody>
+            {p.amendments.slice().reverse().map((a) => (
+              <tr><td class="yr">{yearOf(a.cite)}</td><td class="cite"><a href={`#${a.ref}`}>{a.cite}</a></td><td><span lang="en">{a.en}</span><span lang="fr">{a.fr}</span></td></tr>
+            ))}
+          </tbody>
+        </table>
+      </section>
+    </article>
 
-    <section class="office-invite">
+    <!-- ───────── the Office ───────── -->
+    <aside class="office-note">
+      <svg class="oi-art" viewBox="0 0 64 72" shape-rendering="crispEdges" aria-hidden="true">
+        <rect width="64" height="72" fill="#0c1424" />
+        {[[6,8],[52,5],[44,18],[12,26],[58,30],[24,4],[36,10]].map(([x, y]) => <rect x={x} y={y} width="1" height="1" fill="#fff" />)}
+        <rect x="27" y="10" width="2" height="6" fill="#ddd" /><rect x="29" y="10" width="5" height="3" fill="#c8312c" />
+        <rect x="28" y="16" width="8" height="8" fill="#4f8a72" /><rect x="26" y="22" width="12" height="6" fill="#4f8a72" />
+        <rect x="25" y="28" width="14" height="40" fill="#d9b36a" /><rect x="26" y="28" width="3" height="40" fill="#f0cf8a" />
+        <rect x="29" y="32" width="6" height="6" fill="#fff3cf" />
+        {[0,1,2,3,4].map((j) => <><rect x="28" y={42 + j * 5} width="2" height="2" fill="#fff1b0" /><rect x="34" y={42 + j * 5} width="2" height="2" fill="#fff1b0" /></>)}
+        <rect x="0" y="58" width="64" height="14" fill="#1b2340" />
+      </svg>
       <div>
-        <p class="kicker">Off the record</p>
-        <h2>The Office is open late.</h2>
-        <p>Walk around a lamp-lit Prime Minister’s Office: the filing cabinet, the record crate, the bookshelf, and a bill on the desk waiting for your signature.</p>
+        <h2 lang="en">The Office</h2>
+        <h2 lang="fr">Le bureau</h2>
+        <p lang="en">The same material, as a small pixel-art office on Parliament Hill after hours: the filing cabinet holds the experience, the record crate holds the music, and there is a bill on the desk you can sign. There is also a cat.</p>
+        <p lang="fr">Le même contenu, sous forme d’un petit bureau en pixel art sur la Colline du Parlement, la nuit : le classeur contient l’expérience, la caisse de disques la musique, et un projet de loi attend votre signature sur le bureau. Il y a aussi un chat.</p>
+        <p><a href={url('/office/')}><span lang="en">Enter the Office</span><span lang="fr">Entrer dans le bureau</span></a></p>
       </div>
-      <a class="btn primary" href={url("/office/")}>Enter the Office →</a>
-    </section>
+    </aside>
   </main>
 
-  <footer class="foot">
-    <p><span lang="en">Published under the authority of Vishnu Sharma.</span> <span lang="fr">Publié avec l’autorisation de Vishnu Sharma.</span></p>
-    <p>Kitchener-Waterloo · © {new Date().getFullYear()}</p>
-    <p class="fine">Not an actual Act of Parliament. No Senators were consulted.</p>
+  <footer class="colophon">
+    <p class="disclaimer" lang="en"><b>This is a parody.</b> It is a personal résumé written in the form of a bill. It is not a bill of the House of Commons, has not been introduced in Parliament, and is not affiliated with or endorsed by the Parliament or Government of Canada.</p>
+    <p class="disclaimer" lang="fr"><b>Ceci est une parodie.</b> Il s’agit d’un curriculum vitæ personnel rédigé sous forme de projet de loi. Ce n’est pas un projet de loi de la Chambre des communes, il n’a pas été présenté au Parlement et n’est ni affilié au Parlement ou au gouvernement du Canada ni approuvé par ceux-ci.</p>
+    <p class="meta">
+      <span lang="en">Published under the authority of the author.</span><span lang="fr">Publié avec l’autorisation de l’auteur.</span>
+      <a href={url('/bill/')}><span lang="en">Print edition</span><span lang="fr">Version imprimée</span></a> ·
+      <a href={url('/act.json')}>act.json</a> ·
+      <a href={`${BUILD.repo}/commit/${BUILD.sha}`} rel="noopener">{BUILD.sha}</a>
+    </p>
   </footer>
 
+  <div id="toast" role="status" aria-live="polite"></div>
+  <dialog id="keys" aria-label="Keyboard shortcuts">
+    <h2>Standing Orders</h2>
+    <table><tbody>
+      <tr><th><kbd>⌘</kbd> <kbd>K</kbd> or <kbd>/</kbd></th><td>Search the Act</td></tr>
+      <tr><th><kbd>j</kbd> <kbd>k</kbd></th><td>Next and previous provision</td></tr>
+      <tr><th><kbd>l</kbd></th><td>English / Français</td></tr>
+      <tr><th><kbd>o</kbd></th><td>Enter the Office</td></tr>
+      <tr><th><kbd>?</kbd></th><td>This list</td></tr>
+    </tbody></table>
+    <form method="dialog"><button type="submit" class="textbtn">Close</button></form>
+  </dialog>
+
   <script>
-    const root = document.querySelector<HTMLElement>('.bill')!;
-    const body = document.body;
-
-    // Lens filter
-    const lensBtns = document.querySelectorAll<HTMLButtonElement>('[data-lens]');
-    function setLens(lens: string) {
-      root.dataset.lens = lens;
-      lensBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lens === lens)));
-      document.querySelectorAll<HTMLElement>('.row.clause, .chips li').forEach((el) => {
-        const ls = (el.dataset.lenses || '').split(' ').filter(Boolean);
-        el.classList.toggle('lit', lens !== 'all' && ls.includes(lens));
-        el.classList.toggle('dim', lens !== 'all' && ls.length > 0 && !ls.includes(lens));
-      });
-    }
-    lensBtns.forEach((b) => b.addEventListener('click', () => setLens(b.dataset.lens!)));
-
-    // Language
-    const langBtns = document.querySelectorAll<HTMLButtonElement>('[data-lang]');
-    function setLang(lang: string, save = true) {
-      body.dataset.lang = lang;
-      langBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
-      document.documentElement.lang = lang === 'fr' ? 'fr' : 'en';
-      if (save) try { localStorage.setItem('vs-lang', lang); } catch {}
-    }
-    langBtns.forEach((b) => b.addEventListener('click', () => setLang(b.dataset.lang!)));
-    let saved: string | null = null;
-    try { saved = localStorage.getItem('vs-lang'); } catch {}
-    setLang(saved || (matchMedia('(max-width: 860px)').matches ? 'en' : 'both'), false);
-
-    // Readings progress (degree)
-    const fill = document.querySelector<HTMLElement>('.readings-fill');
-    if (fill) {
-      const s = +new Date(fill.dataset.start!), e = +new Date(fill.dataset.end!);
-      const now = Date.now();
-      const stages = [...document.querySelectorAll<HTMLElement>('.readings li')];
-      const n = stages.length;
-      // position along evenly spaced stages
-      let pos = 0;
-      for (let i = 0; i < n - 1; i++) {
-        const a = +new Date(stages[i].dataset.date!), b = +new Date(stages[i + 1].dataset.date!);
-        if (now >= b) { pos = i + 1; continue; }
-        if (now >= a) { pos = i + (now - a) / (b - a); }
-        break;
-      }
-      if (now >= e) pos = n - 1;
-      if (now < s) pos = 0;
-      fill.style.setProperty('--p', String(pos / (n - 1)));
-      stages.forEach((li, i) => li.classList.toggle('done', i <= Math.floor(pos)));
-    }
+    import '../scripts/act.ts';
   </script>
 </Base>
 
 <style is:global>
-  /* ── Top bar ── */
-  .topbar {
-    position: sticky; top: 0; z-index: 20;
-    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
-    padding: 10px clamp(16px, 4vw, 40px);
-    background: color-mix(in srgb, var(--paper) 92%, transparent);
-    backdrop-filter: blur(8px);
-    border-bottom: 1px solid var(--rule);
-    font-family: var(--sans);
+  /* language: one at a time */
+  body:not([data-lang='fr']) [lang='fr']:not(html) { display: none !important; }
+  body[data-lang='fr'] [lang='en']:not(html) { display: none !important; }
+
+  /* ═════════ masthead: a running head, not an app bar ═════════ */
+  .masthead {
+    max-width: 1040px; margin: 0 auto; padding: 22px 24px 10px;
+    display: flex; justify-content: space-between; align-items: baseline; gap: 16px; flex-wrap: wrap;
+    border-bottom: 1px solid var(--ink);
+    font-family: var(--sans); font-size: 15px;
   }
-  .brand { font-weight: 700; letter-spacing: .02em; color: var(--ink); text-decoration: none; }
-  .controls { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
-  .seg { display: inline-flex; align-items: center; border: 1px solid var(--rule); border-radius: 999px; padding: 2px; background: var(--paper-2); }
-  .seg-label { font-size: 12px; color: var(--ink-3); padding: 0 8px 0 10px; text-transform: uppercase; letter-spacing: .08em; }
-  .seg button {
-    border: 0; background: transparent; color: var(--ink-2); padding: 5px 11px; border-radius: 999px; cursor: pointer;
-    font-size: 14px; font-weight: 500;
-  }
-  .seg button[aria-pressed='true'] { background: var(--commons); color: var(--paper); }
-  .office-btn {
-    font-weight: 600; font-size: 14px; text-decoration: none; color: #fff; background: var(--night);
-    padding: 7px 14px; border-radius: 999px; box-shadow: 0 0 0 1px var(--lamp) inset;
-  }
-  .office-btn:hover { color: var(--lamp); }
-  @media (max-width: 860px) {
-    .topbar { position: static; padding: 10px 16px; }
-    .seg button { padding: 4px 9px; font-size: 13px; }
-    .brand { display: none; }
-    .both-btn { display: none; }
-    .seg-label { display: none; }
-    .controls { width: 100%; justify-content: space-between; }
-    .office-btn { display: none; }
-  }
+  .mh-name { font-family: var(--serif); font-weight: 700; font-size: 19px; text-decoration: none; letter-spacing: -.005em; }
+  .mh-nav { display: flex; gap: 22px; flex-wrap: wrap; align-items: baseline; color: var(--ink-2); }
+  .mh-nav a { text-decoration: none; }
+  .mh-nav a:hover { text-decoration: underline; }
+  .mh-lang { color: var(--ink-3); }
+  .mh-lang a[aria-current] { color: var(--ink); font-weight: 600; }
 
-  /* ── Page ── */
-  .bill { max-width: 1180px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 40px) 40px; }
-  [lang='fr'] { hyphens: auto; }
+  /* ═════════ document ═════════ */
+  .doc { max-width: 1040px; margin: 0 auto; padding: 0 24px 40px; }
+  .label { margin: 0 0 10px; font-family: var(--sans); font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ink); }
 
-  /* language visibility */
-  body[data-lang='en'] [lang='fr']:not(html),
-  body[data-lang='fr'] .t-en,
-  body[data-lang='fr'] .r-en,
-  body[data-lang='fr'] .s-en,
-  body[data-lang='fr'] .st-en { display: none; }
-  body[data-lang='fr'] .col.en,
-  body[data-lang='fr'] .note-en { display: none; }
-  body[data-lang='en'] .sep,
-  body[data-lang='fr'] .sep { display: none; }
-  body[data-lang='fr'] .session [lang='en'],
-  body[data-lang='fr'] .house [lang='en'],
-  body[data-lang='fr'] .billno [lang='en'],
-  body[data-lang='fr'] .sponsor-k [lang='en'],
-  body[data-lang='fr'] .summary h2 [lang='en'],
-  body[data-lang='fr'] .schedule [lang='en'],
-  body[data-lang='fr'] .foot [lang='en'] { display: none; }
-  body[data-lang='fr'] .session [lang='en']:only-child { display: inline; }
-
-  /* ── Cover ── */
-  .cover { text-align: center; padding: 48px 0 32px; border-bottom: 3px double var(--rule); }
-  .session { margin: 0; font-family: var(--sans); font-size: 13px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); }
-  .session .sep, .summary .sep, .schedule .sep { margin: 0 .6em; color: var(--rule); }
-  .crest-wrap { display: flex; justify-content: center; margin: 22px 0 14px; }
-  .house { margin: 0; font-family: var(--sans); font-weight: 700; letter-spacing: .14em; font-size: 14px; display: flex; flex-direction: column; gap: 2px; }
-  .billno { margin: 18px 0 4px; font-family: var(--sans); font-weight: 700; font-size: 22px; letter-spacing: .06em; color: var(--commons); display: flex; justify-content: center; gap: 28px; flex-wrap: wrap; }
-  h1 { margin: 8px auto 0; font-weight: 700; font-size: clamp(30px, 5.2vw, 54px); line-height: 1.12; letter-spacing: -.01em; max-width: 18ch; display: flex; flex-direction: column; gap: 6px; }
-  .t-fr { font-weight: 400; font-style: italic; color: var(--ink-2); font-size: .62em; }
-  body[data-lang='fr'] .t-fr { font-size: 1em; font-style: normal; font-weight: 700; color: var(--ink); }
-
-  .sponsor { display: inline-flex; gap: 16px; align-items: center; text-align: left; margin: 30px auto 0; padding: 14px 20px 14px 14px; border: 1px solid var(--rule); border-radius: 14px; background: var(--paper-2); }
-  .sponsor img { width: 96px; height: 96px; border-radius: 10px; object-fit: cover; filter: saturate(.9) contrast(1.02); }
-  .sponsor p { margin: 0; }
-  .sponsor-k { font-family: var(--sans); font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); }
-  .sponsor-n { font-size: 22px; font-weight: 700; line-height: 1.2; }
-  .sponsor-d { color: var(--ink-2); font-size: 15px; }
-  .status { margin-top: 6px !important; font-family: var(--sans); font-size: 14px; font-weight: 600; color: var(--commons); display: flex; align-items: center; gap: 7px; }
-  .status [lang='fr'] { display: none; }
-  body[data-lang='fr'] .status [lang='fr'] { display: inline; }
-  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--commons); box-shadow: 0 0 0 0 var(--commons); animation: pulse 2.2s infinite; }
-  @keyframes pulse { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--commons) 60%, transparent); } 100% { box-shadow: 0 0 0 10px transparent; } }
-  @media (prefers-reduced-motion: reduce) { .dot { animation: none; } }
-
-  .readings { position: relative; list-style: none; padding: 0; margin: 40px auto 6px; max-width: 760px; display: flex; justify-content: space-between; font-family: var(--sans); font-size: 13px; }
-  .readings li { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; width: 20%; color: var(--ink-3); }
-  .readings li .r-fr { font-size: 11px; color: var(--ink-3); }
-  body[data-lang='en'] .readings li .r-fr { display: none; }
-  .readings li.done { color: var(--ink); font-weight: 600; }
-  .r-dot { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--rule); background: var(--paper); }
-  .readings li.done .r-dot { border-color: var(--commons); background: var(--commons); }
-  .readings-bar { position: absolute; top: 6px; left: 10%; right: 10%; height: 2px; background: var(--rule); }
-  .readings-fill { position: absolute; inset: 0 auto 0 0; width: calc(var(--p, 0) * 100%); background: var(--commons); }
-  .readings-cap { margin: 4px 0 0; font-family: var(--sans); font-size: 12px; color: var(--ink-3); }
-
-  .cta { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 26px; }
-  .btn { font-family: var(--sans); font-weight: 600; font-size: 15px; text-decoration: none; padding: 10px 18px; border-radius: 10px; border: 1px solid var(--rule); color: var(--ink); background: var(--paper); }
-  .btn:hover { border-color: var(--commons); color: var(--commons); }
-  .btn.primary { background: var(--commons); border-color: var(--commons); color: var(--paper); }
-  .btn.primary:hover { filter: brightness(1.1); color: var(--paper); }
-  .btn.ghost { background: var(--night); color: #fff; border-color: var(--night); }
-
-  /* ── Summary ── */
-  .summary { margin: 36px 0; border: 1px solid var(--ink); }
-  .summary-head { border-bottom: 1px solid var(--ink); padding: 8px 16px; }
-  .summary h2 { margin: 0; font-family: var(--sans); font-size: 14px; letter-spacing: .14em; text-align: center; }
-  .stats { display: grid; grid-template-columns: repeat(4, 1fr); margin: 0; }
-  .stat { padding: 18px 16px; border-right: 1px solid var(--rule); }
-  .stat:last-child { border-right: 0; }
-  .stat dt { font-size: 34px; font-weight: 700; color: var(--commons); line-height: 1; }
-  .stat dd { margin: 6px 0 0; font-size: 14px; color: var(--ink-2); line-height: 1.4; }
-  .stat dd [lang='fr'] { display: block; font-style: italic; color: var(--ink-3); margin-top: 4px; }
-  body[data-lang='fr'] .stat dd [lang='fr'] { font-style: normal; color: var(--ink-2); margin: 0; }
-  @media (max-width: 760px) {
-    .stats { grid-template-columns: 1fr 1fr; }
-    .stat:nth-child(2) { border-right: 0; }
-    .stat:nth-child(-n + 2) { border-bottom: 1px solid var(--rule); }
+  .front { padding: 40px 0 0; }
+  .kicker { margin: 0 0 10px; font-size: 17px; color: var(--ink-2); }
+  .kicker .sc { color: var(--ink); font-weight: 600; }
+  .front-grid { display: grid; grid-template-columns: minmax(0, 1fr) 200px; gap: 40px; align-items: start; }
+  h1 { margin: 0; font-size: clamp(44px, 6.4vw, 72px); line-height: 1; font-weight: 700; letter-spacing: -.02em; }
+  .standfirst { margin: 18px 0 0; font-size: 21px; line-height: 1.45; color: var(--ink-2); max-width: 36em; }
+  .avail { margin: 16px 0 0; font-size: 19px; }
+  .avail strong { font-weight: 700; color: var(--commons); }
+  .contact { margin: 14px 0 0; font-family: var(--sans); font-size: 16px; color: var(--ink-2); display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: baseline; }
+  .contact a { color: var(--ink); }
+  .dot { color: var(--ink-3); }
+  .textbtn { background: none; border: 0; padding: 0; cursor: pointer; font-family: var(--sans); font-size: 14px; color: var(--ink-3); text-decoration: underline; text-underline-offset: .18em; }
+  .textbtn:hover { color: var(--ink); }
+  .portrait { margin: 6px 0 0; position: relative; }
+  .portrait img { width: 200px; height: 220px; object-fit: cover; object-position: 50% 22%; filter: grayscale(.15) contrast(1.03); }
+  .portrait-stamp { position: absolute; width: 128px; left: -46px; bottom: -78px; pointer-events: none; }
+  @media (max-width: 720px) {
+    .front-grid { grid-template-columns: 1fr; gap: 26px; }
+    .portrait { width: 120px; margin: 0; }
+    .portrait img { width: 120px; height: 132px; }
+    .portrait-stamp { width: 104px; left: auto; right: -112px; bottom: 8px; }
+    .front { padding-top: 26px; }
+    .kicker { font-size: 15px; }
+    .standfirst { font-size: 18px; margin-top: 12px; }
+    .avail { font-size: 18px; }
+    .summary { margin-top: 36px; }
   }
 
-  /* ── Body rows (EN | FR with marginal notes) ── */
-  .body { margin-top: 12px; }
-  .body .row {
-    display: grid;
-    grid-template-columns: 120px 1fr 1fr 120px;
-    column-gap: 28px;
-    padding: 6px 0;
-    transition: opacity .25s var(--ease), background .25s var(--ease);
-    border-radius: 6px;
-    scroll-margin-top: 80px;
+  .summary { margin-top: 48px; padding-top: 14px; border-top: 2px solid var(--ink); max-width: 760px; }
+  .summary > p { margin: 0 0 16px; }
+  .figures { width: 100%; border-collapse: collapse; font-variant-numeric: lining-nums tabular-nums; }
+  .figures th { text-align: left; width: 5.2em; padding: 8px 14px 8px 0; font-weight: 700; font-size: 22px; vertical-align: baseline; }
+  .figures td { padding: 8px 0; border-top: 1px solid var(--rule-2); vertical-align: baseline; color: var(--ink-2); }
+  .figures th { border-top: 1px solid var(--rule-2); }
+  .figures tr:first-child th, .figures tr:first-child td { border-top: 1px solid var(--rule); }
+  .figures .ref { width: 1.5em; text-align: right; font-family: var(--sans); }
+  .figures .ref a { text-decoration: none; color: var(--ink-3); }
+
+  .contents { margin-top: 48px; padding-top: 14px; border-top: 1px solid var(--rule); }
+  .contents ol { list-style: none; margin: 0; padding: 0; columns: 2 260px; column-gap: 40px; font-family: var(--sans); font-size: 15.5px; }
+  .contents li { break-inside: avoid; }
+  .contents a { display: flex; gap: 10px; padding: 3px 0; text-decoration: none; color: var(--ink-2); }
+  .contents a:hover { color: var(--ink); text-decoration: underline; }
+  .toc-n { min-width: 2.2em; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+
+  /* ═════════ the Act ═════════ */
+  .act { margin-top: 40px; max-width: 760px; }
+  .part { margin: 52px 0 18px; text-align: center; font-family: var(--serif); font-size: 21px; font-weight: 700; line-height: 1.3; }
+  .part .sc { display: block; font-weight: 600; font-size: 17px; letter-spacing: .08em; margin-bottom: 2px; }
+  .preamble p { margin: 0 0 12px; }
+  .preamble .enacts { margin-top: 18px; }
+  .prov { margin: 0 0 22px; scroll-margin-top: 16px; }
+  .note { margin: 0 0 4px 3.2rem; font-family: var(--sans); font-size: 15.5px; font-weight: 700; line-height: 1.3; }
+  .prov-body { display: grid; grid-template-columns: 3.2rem minmax(0, 1fr); }
+  .num { font-weight: 700; text-decoration: none; padding-top: 0; }
+  .num:hover { text-decoration: underline; }
+  .prov-text { grid-column: 2; }
+  .prov-text p { margin: 0 0 10px; }
+  .def { padding-left: 1.6em; text-indent: -1.6em; }
+  .sub { padding-left: 2.2em; text-indent: -2.2em; }
+  .subn { display: inline-block; width: 2.2em; text-indent: 0; }
+  .paras { list-style: none; counter-reset: para; margin: 0 0 10px; padding: 0; }
+  .paras li { counter-increment: para; position: relative; padding-left: 2.2em; margin: 0 0 6px; }
+  .paras li::before { content: '(' counter(para, lower-alpha) ')'; position: absolute; left: 0; }
+  .langs { border-collapse: collapse; margin: 4px 0 0; font-size: 17px; }
+  .langs td { padding: 3px 22px 3px 0; vertical-align: baseline; }
+  .langs .hello { font-weight: 700; }
+  .langs .lvl { font-style: italic; color: var(--ink-3); }
+  @media (max-width: 560px) { .note { margin-left: 2.4rem; } .prov-body { grid-template-columns: 2.4rem minmax(0, 1fr); } }
+
+  .schedule { margin-top: 64px; }
+  .schedule .part { margin-bottom: 2px; }
+  .sched-ref { text-align: center; margin: 0 0 18px; font-style: italic; color: var(--ink-2); }
+  .amend { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  .amend th { text-align: left; font-family: var(--sans); font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; padding: 0 14px 6px 0; border-bottom: 1px solid var(--ink); }
+  .amend td { padding: 8px 14px 8px 0; border-bottom: 1px solid var(--rule-2); vertical-align: baseline; }
+  .amend .yr { width: 4em; }
+  .amend .cite { width: 10em; white-space: nowrap; font-family: var(--sans); font-size: 15px; }
+  .amend .cite a { text-decoration: none; }
+  @media (max-width: 560px) { .amend .yr { display: none; } }
+
+  /* ═════════ Office note ═════════ */
+  .office-note { margin-top: 72px; padding-top: 18px; border-top: 1px solid var(--rule); display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 24px; max-width: 760px; }
+  .office-note h2 { margin: 0 0 6px; font-size: 21px; }
+  .office-note p { margin: 0 0 8px; color: var(--ink-2); }
+  .office-note a { color: var(--ink); font-family: var(--sans); font-weight: 600; }
+  .oi-art { width: 96px; height: auto; image-rendering: pixelated; }
+
+  /* ═════════ footer ═════════ */
+  .colophon { max-width: 1040px; margin: 40px auto 0; padding: 18px 24px 56px; border-top: 1px solid var(--ink); font-family: var(--sans); font-size: 14px; color: var(--ink-3); }
+  .disclaimer { margin: 0 0 10px; max-width: 70ch; color: var(--ink-2); }
+  .colophon .meta { margin: 0; display: flex; gap: 6px; flex-wrap: wrap; }
+  .colophon .meta > span { margin-right: 10px; }
+  .colophon a { color: var(--ink-2); }
+
+  /* ═════════ hidden extras ═════════ */
+  .pal { position: fixed; inset: 0; z-index: 200; display: grid; place-items: start center; padding: 12vh 16px 16px; }
+  .pal-scrim { position: absolute; inset: 0; background: rgba(20, 20, 20, .35); }
+  .pal-box { position: relative; width: min(560px, 100%); background: var(--paper); border: 1px solid var(--ink); box-shadow: 6px 6px 0 rgba(0,0,0,.12); font-family: var(--sans); }
+  .pal-in { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-bottom: 1px solid var(--rule); }
+  .pal-prompt { font-family: var(--serif); font-weight: 700; font-size: 20px; }
+  .pal-in input { flex: 1; border: 0; outline: none; background: none; font: 17px var(--serif); color: var(--ink); }
+  .pal-list { list-style: none; margin: 0; padding: 4px 0; max-height: min(52vh, 420px); overflow: auto; }
+  .pal-list li[role='option'] { display: flex; justify-content: space-between; padding: 7px 14px; cursor: pointer; font-size: 15.5px; }
+  .pal-list li[aria-selected='true'] { background: var(--ink); color: var(--paper); }
+  .pal-list em { font-style: normal; opacity: .6; font-size: 13px; }
+  .pal-g { padding: 10px 14px 2px; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
+  .pal-empty { padding: 14px; color: var(--ink-3); }
+  .pal-foot { display: flex; gap: 14px; padding: 8px 14px; border-top: 1px solid var(--rule); font-size: 12.5px; color: var(--ink-3); }
+  #toast { position: fixed; left: 50%; bottom: 20px; z-index: 300; transform: translateX(-50%); opacity: 0; pointer-events: none; padding: 8px 14px; background: var(--ink); color: var(--paper); font-family: var(--sans); font-size: 14px; transition: opacity .2s; }
+  #toast.on { opacity: 1; }
+  #keys { border: 1px solid var(--ink); padding: 20px 22px; background: var(--paper); color: var(--ink); box-shadow: 6px 6px 0 rgba(0,0,0,.12); font-family: var(--sans); }
+  #keys::backdrop { background: rgba(20, 20, 20, .35); }
+  #keys h2 { margin: 0 0 12px; font-family: var(--serif); font-size: 20px; }
+  #keys th { text-align: left; padding: 4px 18px 4px 0; font-weight: 400; white-space: nowrap; }
+  #keys td { padding: 4px 0; color: var(--ink-2); }
+  #keys form { margin-top: 12px; }
+
+  /* ═════════ print: a one-column résumé ═════════ */
+  @media print {
+    @page { margin: 16mm 16mm; }
+    body { background: #fff; color: #000; font-size: 10.5pt; }
+    .mh-nav, .textbtn, .office-note, .contents, .portrait-stamp, #toast, .pal, .colophon .meta { display: none !important; }
+    .masthead, .colophon { border-color: #000; }
+    .prov, .figures tr, .amend tr { break-inside: avoid; }
+    a { text-decoration: none; }
   }
-  .body .col { position: relative; padding-left: 30px; }
-  .body .col p { margin: 0 0 .5em; }
-  .body .col.fr { border-left: 1px solid var(--rule); padding-left: 44px; }
-  .body .num { position: absolute; left: 0; top: 0; font-weight: 700; }
-  .body .col.fr .num { left: 14px; }
-  .body .note { font-family: var(--sans); font-size: 12.5px; font-weight: 600; line-height: 1.3; color: var(--ink-2); padding-top: 3px; }
-  .body .note-en { text-align: right; }
-  .body .row.heading { padding: 26px 0 6px; }
-  .body .row.heading .col { font-family: var(--sans); font-weight: 700; font-size: 15px; letter-spacing: .1em; text-transform: uppercase; text-align: center; padding-left: 0; }
-  .body .row.preamble .col { padding-left: 0; }
-  .body .row.preamble .col.fr { padding-left: 28px; }
-  .body .row.preamble p { font-style: normal; }
-  .body .enacts { font-weight: 600; }
-
-  .body .row.dim { opacity: .28; }
-  .body .row.lit { background: var(--highlight); }
-  .body .chips li.dim { opacity: .3; }
-  .body .chips li.lit { border-color: var(--commons); color: var(--commons); }
-
-  .body .paras { list-style: none; counter-reset: para; padding: 0; margin: 0 0 .5em; }
-  .body .paras li { counter-increment: para; padding-left: 2em; position: relative; margin: .15em 0; }
-  .body .paras li::before { content: '(' counter(para, lower-alpha) ')'; position: absolute; left: 0; color: var(--ink-2); }
-  .body .sub { color: var(--ink-2); margin-right: .3em; }
-  .body .defs { margin: .4em 0 0; }
-  .body .defs div { margin: 0 0 .5em; }
-  .body .defs dt { display: inline; font-weight: 700; }
-  .body .defs dt::before { content: '“'; }
-  .body .defs dt::after { content: '” '; }
-  .body .col.fr .defs dt::before { content: '« '; }
-  .body .col.fr .defs dt::after { content: ' » '; }
-  .body .defs dd { display: inline; margin: 0; }
-  .body .logo { float: right; margin: 2px 0 8px 12px; }
-  .body .chips { list-style: none; padding: 0; margin: .3em 0 .6em; display: flex; flex-wrap: wrap; gap: 6px; }
-  .body .chips li { font-family: var(--sans); font-size: 14px; border: 1px solid var(--rule); border-radius: 999px; padding: 2px 10px; transition: opacity .2s, color .2s, border-color .2s; }
-  .body .langs { list-style: none; padding: 0; margin: .4em 0; display: grid; gap: 4px; }
-  .body .langs li { display: flex; gap: 10px; align-items: baseline; }
-  .body .hello { font-weight: 700; min-width: 7.5em; }
-  .body .aside { font-family: var(--sans); font-size: 14px; color: var(--ink-2); }
-
-  body[data-lang='en'] .body .row,
-  body[data-lang='fr'] .body .row { grid-template-columns: 150px minmax(0, 720px); }
-  body[data-lang='en'] .body .note-fr,
-  body[data-lang='fr'] .body .note-en { display: none; }
-  body[data-lang='fr'] .body .note-fr { grid-column: 1; grid-row: 1; text-align: right; }
-  body[data-lang='fr'] .body .col.fr { border-left: 0; padding-left: 30px; grid-column: 2; }
-  body[data-lang='fr'] .body .col.fr .num { left: 0; }
-  body[data-lang='fr'] .body .row.preamble .col.fr { padding-left: 0; }
-  body[data-lang='en'] .body .row.heading .col,
-  body[data-lang='fr'] .body .row.heading .col { text-align: left; }
-
-  @media (max-width: 860px) {
-    .body .row,
-    body[data-lang] .body .row { grid-template-columns: 1fr; }
-    .body .note { text-align: left !important; padding: 8px 0 0 30px; color: var(--commons); }
-    .body .row.heading .note,
-    .body .row.preamble .note { display: none; }
-  }
-
-  /* ── Schedule ── */
-  .schedule { margin: 48px 0 0; padding-top: 28px; border-top: 3px double var(--rule); }
-  .schedule h2 { margin: 0; text-align: center; font-family: var(--sans); font-size: 15px; letter-spacing: .14em; }
-  .sched-sub { text-align: center; margin: 4px 0 16px; color: var(--ink-2); font-style: italic; }
-  table { width: 100%; border-collapse: collapse; font-size: 15px; }
-  th { text-align: left; font-family: var(--sans); font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); border-bottom: 1px solid var(--ink); padding: 6px 10px; }
-  td { padding: 9px 10px; border-bottom: 1px solid var(--rule); vertical-align: top; }
-  td.cite { font-family: var(--sans); font-weight: 600; white-space: nowrap; }
-  body[data-lang='en'] .fr-col { display: none; }
-  body[data-lang='fr'] td[lang='en'], body[data-lang='fr'] th[lang='en'] { display: none; }
-  body[data-lang='fr'] .fr-col { display: table-cell; }
-  @media (max-width: 640px) { .fr-col { display: none; } }
-
-  /* ── Office invite ── */
-  .office-invite {
-    margin: 56px 0 0; padding: 28px clamp(20px, 4vw, 40px); border-radius: 18px;
-    display: flex; gap: 20px; align-items: center; justify-content: space-between; flex-wrap: wrap;
-    color: #ece7db;
-    background:
-      radial-gradient(420px 220px at 85% 30%, rgba(255, 196, 107, .28), transparent 70%),
-      linear-gradient(160deg, var(--night-2), var(--night));
-  }
-  .office-invite h2 { margin: 2px 0 6px; font-size: 28px; }
-  .office-invite p { margin: 0; max-width: 56ch; color: #c9c3b4; }
-  .office-invite .kicker { font-family: var(--sans); font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--lamp); }
-  .office-invite .btn.primary { background: var(--lamp); border-color: var(--lamp); color: var(--night); }
-
-  .foot { text-align: center; font-family: var(--sans); font-size: 13px; color: var(--ink-3); padding: 28px 16px 48px; }
-  .foot p { margin: 2px 0; }
-  .foot .fine { font-style: italic; }
 </style>

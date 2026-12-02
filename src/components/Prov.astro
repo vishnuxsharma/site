@@ -1,0 +1,15 @@
+---
+// A provision of the Act. As in current federal legislation, the marginal note sits
+// in bold directly above the provision. English and French are both in the page;
+// the language switch shows one at a time.
+interface Props { id?: string; num?: string | number; noteEn?: string; noteFr?: string }
+const { id, num, noteEn, noteFr } = Astro.props;
+---
+<section class="prov" id={id} data-num={num} data-title={noteEn}>
+  {noteEn && <h3 class="note"><span lang="en">{noteEn}</span><span lang="fr">{noteFr || noteEn}</span></h3>}
+  <div class="prov-body">
+    {num !== undefined && <a class="num" href={id ? `#${id}` : undefined}>{num}</a>}
+    <div class="prov-text" lang="en"><slot name="en" /></div>
+    <div class="prov-text" lang="fr"><slot name="fr" /></div>
+  </div>
+</section>

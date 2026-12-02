@@ -12,11 +12,11 @@ import p from '../../../content/profile.json';
   <script id="profile-data" type="application/json" set:html={JSON.stringify(p)} />
 
   <header class="hud">
-    <a class="back" href={url("/")}>← The Act</a>
+    <a class="back" href={url("/")}><span class="vs">VS</span> ← The Act</a>
     <p class="place">Office of the Prime Minister <span>· after hours</span></p>
     <div class="hud-r">
-      <button id="sound" type="button" aria-pressed="true">🔊 Sound</button>
-      <button id="menu-toggle" type="button" aria-expanded="false" aria-controls="directory">Room <span id="seen-count">0/12</span></button>
+      <button id="sound" type="button" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="w" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg><span>Sound on</span></button>
+      <button id="menu-toggle" type="button" aria-expanded="false" aria-controls="directory">Room <span id="seen-count">0/13</span></button>
     </div>
     <nav id="directory" aria-label="Things in this room"></nav>
   </header>
@@ -26,9 +26,9 @@ import p from '../../../content/profile.json';
 
     <div id="intro">
       <div class="intro-card">
-        <p class="kicker">Parliament Hill · 11:47 p.m.</p>
+        <p class="kicker">Parliament Hill · 23:47 · after hours</p>
         <h1>The Office is open late.</h1>
-        <p>Make yourself at home. Everything in here says something about Vishnu, and there’s a bill on the desk that needs your signature.</p>
+        <p>Make yourself at home. Everything in here says something about Vishnu. The cat is called Hansard, and there’s a bill on the desk that needs your signature.</p>
         <ul class="howto">
           <li><kbd>WASD</kbd> / <kbd>←↑→↓</kbd> walk, <kbd>E</kbd> interact</li>
           <li class="touch">Tap anywhere to walk; tap furniture to use it</li>
@@ -64,6 +64,7 @@ import p from '../../../content/profile.json';
 </Base>
 
 <style is:global>
+  body.office::before { display: none; }
   body.office {
     background: #070b16;
     color: #ece7db;
@@ -78,17 +79,20 @@ import p from '../../../content/profile.json';
   .office .btn.primary { background: #ffc46b; border-color: #ffc46b; color: #0f1a2e; }
   .office .btn.primary:hover { background: #ffd48f; color: #0f1a2e; }
   .office .btn.ghost { background: transparent; }
-  .office kbd { font-family: var(--sans); font-size: .85em; border: 1px solid #4a5370; border-bottom-width: 2px; border-radius: 4px; padding: 0 5px; background: #121a2c; }
-  .office .kicker { margin: 0; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: #ffc46b; }
+  .office kbd { font-family: var(--mono); font-size: .85em; border: 1px solid #4a5370; border-bottom-width: 2px; border-radius: 4px; padding: 0 5px; background: #121a2c; }
+  .office .kicker { margin: 0; font-family: var(--mono); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: #ffc46b; }
 
   /* HUD */
   .hud { position: relative; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 16px; border-bottom: 1px solid #1c2440; background: #0b1020; }
-  .hud .back { color: #ece7db; text-decoration: none; font-weight: 600; }
+  .hud .back { display: inline-flex; align-items: center; gap: 10px; color: #ece7db; text-decoration: none; font-weight: 650; view-transition-name: office-door; }
+  .hud .vs { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 8px; background: #0b5a40; font-family: var(--serif); font-weight: 900; font-size: 13px; letter-spacing: -.04em; }
   .hud .back:hover { color: #ffc46b; }
-  .hud .place { margin: 0; font-weight: 600; letter-spacing: .04em; font-size: 14px; text-align: center; }
+  .hud .place { margin: 0; font-family: var(--mono); font-weight: 500; letter-spacing: .1em; text-transform: uppercase; font-size: 11.5px; text-align: center; }
   .hud .place span { color: #8b93ab; font-weight: 400; }
   .hud-r { display: flex; gap: 8px; }
-  .hud-r button { border: 1px solid #2c3554; background: #121a2c; color: #ece7db; border-radius: 999px; padding: 5px 12px; font-size: 14px; cursor: pointer; }
+  .hud-r button { display: inline-flex; align-items: center; gap: 6px; border: 1px solid #2c3554; background: #121a2c; color: #ece7db; border-radius: 10px; padding: 6px 11px; font-family: var(--mono); font-size: 12px; cursor: pointer; }
+  .hud-r svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
+  #sound[aria-pressed='false'] .w { opacity: .15; }
   .hud-r button:hover { border-color: #ffc46b; }
   #seen-count { color: #ffc46b; margin-left: 4px; font-variant-numeric: tabular-nums; }
   #directory { position: absolute; right: 12px; top: calc(100% + 6px); display: none; flex-direction: column; min-width: 220px; background: #0f1628; border: 1px solid #2c3554; border-radius: 12px; padding: 6px; box-shadow: 0 16px 40px rgba(0,0,0,.5); }
@@ -117,7 +121,7 @@ import p from '../../../content/profile.json';
   #intro { position: absolute; inset: 0; display: grid; place-items: center; padding: 16px; background: radial-gradient(600px 300px at 50% 40%, rgba(255,196,107,.12), transparent 70%), rgba(5,8,18,.72); }
   #intro[hidden] { display: none; }
   .intro-card { max-width: 460px; background: #0f1628; border: 1px solid #2c3554; border-radius: 16px; padding: 24px; box-shadow: 0 20px 60px rgba(0,0,0,.5); }
-  .intro-card h1 { font-family: var(--serif); margin: 6px 0 8px; font-size: 30px; line-height: 1.15; }
+  .intro-card h1 { font-family: var(--serif); margin: 8px 0 10px; font-size: 38px; line-height: 1; letter-spacing: -.03em; font-weight: 800; font-variation-settings: 'SOFT' 100, 'WONK' 1; }
   .intro-card p { color: #c3bdaf; margin: 0 0 12px; }
   .howto { margin: 0 0 18px; padding-left: 18px; color: #c3bdaf; font-size: 15px; }
   .howto li { margin: 4px 0; }
@@ -132,7 +136,7 @@ import p from '../../../content/profile.json';
   #panel::backdrop { background: rgba(3,6,14,.6); backdrop-filter: blur(2px); }
   .panel-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 18px 20px 12px; border-bottom: 1px solid #d9d2c1; background: #f3eee2; }
   .panel-head .kicker { color: #0e5c3c; }
-  .panel-head h2 { margin: 4px 0 0; font-size: 24px; line-height: 1.2; }
+  .panel-head h2 { margin: 4px 0 0; font-size: 30px; line-height: 1.05; letter-spacing: -.025em; font-weight: 800; font-variation-settings: 'SOFT' 100, 'WONK' 1; }
   #panel-close { border: 1px solid #d9d2c1; background: #fff; border-radius: 50%; width: 34px; height: 34px; cursor: pointer; font-size: 15px; flex: none; color: #1b1b1a; }
   #panel-body { padding: 16px 20px 22px; overflow-y: auto; font-size: 16px; line-height: 1.55; }
   #panel-body a { color: #0e5c3c; }

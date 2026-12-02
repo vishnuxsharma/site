@@ -148,6 +148,21 @@ export function panel(id: string, p: Profile): Panel {
           <p class="actions"><a class="btn" href="${url('/')}">← Back to the Act</a> <a class="btn primary" href="mailto:${esc(p.email)}">Email Vishnu</a></p>`,
       };
 
+    case 'cat':
+      return {
+        kicker: 'Office cat · paid in treats',
+        title: 'Hansard',
+        html: `
+          <p class="lede">Records everything said in this room, word for word. Answers to “Hansard”, “buddy”, and the sound of a can opening.</p>
+          <dl class="kv">
+            <div><dt>Breed</dt><dd>Tuxedo, unaffiliated</dd></div>
+            <div><dt>Committees</dt><dd>Naps (chair), Snacks (vice-chair)</dd></div>
+            <div><dt>Voting record</dt><dd>Abstains, then knocks the ballot off the desk</dd></div>
+          </dl>
+          <p class="fine">Real history: Parliament Hill had its own cat sanctuary, run by volunteers from the 1970s until 2013.</p>
+          <p class="actions"><button class="btn primary" type="button" data-action="pet">Pet again ♥</button></p>`,
+      };
+
     case 'bill':
       return {
         kicker: 'The desk · a blank bill and a fountain pen',
