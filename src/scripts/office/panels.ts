@@ -129,11 +129,10 @@ export function panel(id: string, p: Profile): Panel {
         kicker: 'Record player',
         title: 'The late-night crate',
         html: `
-          <p class="lede">Pick a record. It plays right here.</p>
-          <div class="deck" aria-live="polite"><p class="fine">Nothing on the platter yet. Choose one below, or <button class="textbtn" type="button" data-action="music">play the house loop</button> (an original instrumental made for this office).</p></div>
-          <ol class="crate">${p.personal.records.map((r) => `
-            <li><button type="button" data-play="${esc(r.spotify)}" aria-label="Play ${esc(r.track)} by ${esc(r.artist)}"><span class="vinyl" style="--c:${esc(r.color)}"></span><span class="t"><strong>${esc(r.track)}</strong><span>${esc(r.artist)}</span></span><span class="go">Play</span></button></li>`).join('')}</ol>
-          <p class="fine">Players are Spotify’s official embeds; Spotify sets its own cookies when one loads.</p>`,
+          <p class="lede">Nine records that get played in here. Press play on any of them.</p>
+          <ol class="crate covers">${p.personal.records.map((r) => `
+            <li><iframe title="${esc(r.track)} by ${esc(r.artist)} on Spotify" src="https://open.spotify.com/embed/track/${esc(r.spotify)}?utm_source=generator&theme=0" width="100%" height="80" frameborder="0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe></li>`).join('')}</ol>
+          <p class="fine">Players are Spotify’s official embeds (Spotify sets its own cookies). Prefer silence with ambience? <button class="textbtn" type="button" data-action="music">Play the house loop</button>, an original instrumental made for this office.</p>`,
       };
 
     case 'kitchen':
