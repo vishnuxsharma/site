@@ -49,3 +49,10 @@ test('section numbers are unique and in order', () => {
   assert.deepEqual(nums, [...nums].sort((a, b) => a - b));
   assert.equal(new Set(nums).size, nums.length);
 });
+
+test('the Re-Fill definition cites the right section', () => {
+  const refill = profile.ventures.find((v) => v.id === 'refill');
+  const def = profile.definitions.find((d) => d.term.en === 'Re-Fill');
+  assert.match(def.en, new RegExp(`section ${refill.section}\\.`));
+  assert.match(def.fr, new RegExp(`article ${refill.section}\\.`));
+});

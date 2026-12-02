@@ -11,7 +11,8 @@ const lensLabel = {
   founder: { en: 'Founder', fr: 'Fondateur' },
   policy: { en: 'Policy', fr: 'Politiques' },
 };
-const roman = ['I', 'II', 'III', 'IV', 'V', 'VI'];
+const lastSec = Math.max(...p.experience.map((x) => x.section), ...p.ventures.map((x) => x.section));
+const skillsSec = lastSec + 1, langSec = lastSec + 2, forceSec = lastSec + 3;
 const allSkills = p.skills;
 const skillLenses = [...new Set(allSkills.flatMap((s) => s.lenses))];
 ---
@@ -133,7 +134,7 @@ const skillLenses = [...new Set(allSkills.flatMap((s) => s.lenses))];
           <ol class="paras">
             <li>set out the qualifications of Vishnu Sharma in a form that can be read in under two minutes;</li>
             <li>demonstrate an interest in law and public policy by actually writing some; and</li>
-            <li>provide a means, in section 12, by which the Employer may bring this Act into force.</li>
+            <li>provide a means, in section {forceSec}, by which the Employer may bring this Act into force.</li>
           </ol>
         </div>
         <div slot="fr">
@@ -141,7 +142,7 @@ const skillLenses = [...new Set(allSkills.flatMap((s) => s.lenses))];
           <ol class="paras">
             <li>d’énoncer les compétences de Vishnu Sharma sous une forme lisible en moins de deux minutes;</li>
             <li>de démontrer un intérêt pour le droit et les politiques publiques en en rédigeant;</li>
-            <li>de prévoir, à l’article 12, le moyen par lequel l’employeur peut faire entrer en vigueur la présente loi.</li>
+            <li>de prévoir, à l’article {forceSec}, le moyen par lequel l’employeur peut faire entrer en vigueur la présente loi.</li>
           </ol>
         </div>
       </Clause>
@@ -195,7 +196,7 @@ const skillLenses = [...new Set(allSkills.flatMap((s) => s.lenses))];
 
       <!-- Part IV: Competencies -->
       <Clause kind="heading"><span slot="en">Part IV · Competencies</span><span slot="fr">Partie IV · Compétences</span></Clause>
-      <Clause id="s10" num="10" noteEn="Skills" noteFr="Compétences" lenses={skillLenses}>
+      <Clause id="skills" num={skillsSec} noteEn="Skills" noteFr="Compétences" lenses={skillLenses}>
         <div slot="en">
           <p>Vishnu is hereby deemed competent in the following:</p>
           <ul class="chips">{allSkills.map((s) => <li data-lenses={s.lenses.join(' ')}>{s.en}</li>)}</ul>
@@ -205,7 +206,7 @@ const skillLenses = [...new Set(allSkills.flatMap((s) => s.lenses))];
           <ul class="chips">{allSkills.map((s) => <li data-lenses={s.lenses.join(' ')}>{s.fr}</li>)}</ul>
         </div>
       </Clause>
-      <Clause id="languages" num="11" noteEn="Official and other languages" noteFr="Langues officielles et autres" lenses={['recruiter', 'policy']}>
+      <Clause id="languages" num={langSec} noteEn="Official and other languages" noteFr="Langues officielles et autres" lenses={['recruiter', 'policy']}>
         <div slot="en">
           <p>Vishnu may be addressed in either official language, and also in</p>
           <ul class="langs">{p.languages.map((l) => <li><span class="hello">{l.hello}</span><span>{l.en}, {l.level.en}</span></li>)}</ul>
@@ -218,7 +219,7 @@ const skillLenses = [...new Set(allSkills.flatMap((s) => s.lenses))];
 
       <!-- Part V: Coming into Force -->
       <Clause kind="heading"><span slot="en">Part V · Coming into Force</span><span slot="fr">Partie V · Entrée en vigueur</span></Clause>
-      <Clause id="s12" num="12" noteEn="Order in council… or an email" noteFr="Décret… ou courriel" lenses={['recruiter', 'founder', 'policy']}>
+      <Clause id="in-force" num={forceSec} noteEn="Order in council… or an email" noteFr="Décret… ou courriel" lenses={['recruiter', 'founder', 'policy']}>
         <div slot="en">
           <p>This Act comes into force on the day on which the Employer writes to <a href={`mailto:${p.email}`}>{p.email}</a> or sends a message on <a href={p.linkedin} rel="noopener">LinkedIn</a>.</p>
           <p class="aside">Status: {p.status.en}. Currently: {p.status.now.en}.</p>
