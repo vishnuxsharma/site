@@ -1,0 +1,35 @@
+---
+import Base from '../../layouts/Base.astro';
+import { url } from '../../scripts/url';
+import credits from '../../../content/credits.json';
+---
+<Base title="Photo credits · Vishnu Sharma" description="Credits for the photographs used on this site.">
+  <main class="cr">
+    <p class="back"><a href={url('/')}>Vishnu Sharma</a></p>
+    <h1>Photo credits</h1>
+    <p>Photographs of Parliament Hill come from Wikimedia Commons and are used under the licences shown. They have been resized and re-encoded; no other changes were made. Music players are Spotify’s official embeds.</p>
+    <table>
+      <thead><tr><th>Photo</th><th>Author</th><th>Licence</th><th>Used for</th></tr></thead>
+      <tbody>
+        {credits.map((c) => (
+          <tr>
+            <td><a href={c.source} rel="noopener">{c.file}</a></td>
+            <td>{c.author}</td>
+            <td>{c.licenseUrl ? <a href={c.licenseUrl} rel="noopener">{c.license}</a> : c.license}</td>
+            <td>{c.used}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+    <p class="fine">Portrait and Re-Fill logo: Vishnu Sharma. Pixel art, typeface “Commons 3×5” and music loop: made for this site.</p>
+  </main>
+</Base>
+<style>
+  .cr { max-width: 860px; margin: 0 auto; padding: 32px 20px 64px; }
+  .back { font-family: var(--sans); margin: 0 0 24px; }
+  h1 { margin: 0 0 12px; font-size: 34px; }
+  table { width: 100%; border-collapse: collapse; margin: 20px 0; font-size: 15px; }
+  th { text-align: left; font-family: var(--sans); font-size: 13px; text-transform: uppercase; letter-spacing: .06em; border-bottom: 1px solid var(--ink); padding: 0 10px 6px 0; }
+  td { padding: 8px 10px 8px 0; border-bottom: 1px solid var(--rule-2); vertical-align: top; }
+  .fine { font-family: var(--sans); font-size: 14px; color: var(--ink-3); }
+</style>

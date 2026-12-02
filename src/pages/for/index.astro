@@ -1,0 +1,56 @@
+---
+// Private-bill link maker. Not linked from the site. Type an employer's name, check the
+// preview, copy the link into that application.
+import Base from '../../layouts/Base.astro';
+import { url } from '../../scripts/url';
+---
+<Base title="Private bill links" description="Make a personalised link for one application.">
+  <meta slot="head" name="robots" content="noindex" />
+  <main class="mk">
+    <h1>Private bill links</h1>
+    <p>Type the employer exactly as it should appear. Check the preview before you paste the link into an application.</p>
+    <label for="co">Employer name</label>
+    <input id="co" maxlength="60" autocomplete="off" placeholder="e.g. Shopify" />
+    <p class="out" hidden>
+      <code id="link"></code>
+      <button type="button" id="copy">Copy link</button>
+      <a id="open" target="_blank" rel="noopener">Open preview</a>
+    </p>
+    <iframe id="pv" title="Preview" hidden></iframe>
+    <p class="fine">Only letters, numbers, spaces and &amp; . , ' ( ) - are kept. Each link opens an ordinary page; nothing is stored, and no list of employers exists anywhere on the site.</p>
+  </main>
+  <script define:vars={{ base: url('/') }}>
+    const co = document.getElementById('co');
+    const out = document.querySelector('.out');
+    const link = document.getElementById('link');
+    const pv = document.getElementById('pv');
+    const open = document.getElementById('open');
+    let t = 0;
+    function make() {
+      const v = co.value.replace(/[^\p{L}\p{N} &.,'’()\-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 60);
+      if (v.length < 2) { out.hidden = true; pv.hidden = true; return; }
+      const u = new URL(base, location.origin);
+      u.searchParams.set('for', v);
+      link.textContent = u.toString();
+      open.href = u.toString();
+      out.hidden = false;
+      clearTimeout(t);
+      t = setTimeout(() => { pv.src = u.toString(); pv.hidden = false; }, 400);
+    }
+    co.addEventListener('input', make);
+    document.getElementById('copy').addEventListener('click', async (e) => {
+      try { await navigator.clipboard.writeText(link.textContent); e.target.textContent = 'Copied'; setTimeout(() => (e.target.textContent = 'Copy link'), 1500); } catch {}
+    });
+  </script>
+</Base>
+<style>
+  .mk { max-width: 900px; margin: 0 auto; padding: 32px 20px 64px; font-family: var(--sans); }
+  h1 { font-family: var(--serif); margin: 0 0 8px; }
+  label { display: block; font-weight: 600; margin: 18px 0 6px; }
+  input { font: 18px var(--serif); padding: 8px 10px; width: min(420px, 100%); border: 1px solid var(--ink); background: var(--card); color: var(--ink); }
+  .out { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; margin: 16px 0; }
+  code { font-family: var(--mono); font-size: 13px; background: var(--paper-2); padding: 4px 6px; word-break: break-all; }
+  button { font: inherit; border: 1px solid var(--ink); background: var(--ink); color: var(--paper); padding: 6px 12px; cursor: pointer; }
+  iframe { width: 100%; height: 520px; border: 1px solid var(--rule); background: #fff; }
+  .fine { font-size: 14px; color: var(--ink-3); }
+</style>

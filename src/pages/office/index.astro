@@ -189,6 +189,22 @@ import p from '../../../content/profile.json';
   .langs { list-style: none; padding: 0; margin: 0 0 8px; }
   .langs li { display: flex; gap: 12px; padding: 4px 0; }
   .langs .hello { font-weight: 700; min-width: 8em; }
+  .pphoto { margin: 0 0 14px; }
+  .pphoto img { width: 100%; max-height: 260px; object-fit: cover; }
+  .pphoto figcaption { margin-top: 4px; font-family: var(--sans); font-size: 12px; color: #7d7a72; }
+  .pphoto figcaption a { color: #7d7a72; }
+  .deck { min-height: 152px; display: grid; align-items: center; margin: 6px 0 12px; border: 1px dashed #cfc7b4; padding: 0; }
+  .deck .fine { padding: 14px; margin: 0; }
+  .deck iframe { display: block; border: 0; }
+  .textbtn { background: none; border: 0; padding: 0; font: inherit; color: #0e5c3c; text-decoration: underline; cursor: pointer; }
+  .crate li { display: block !important; padding: 0 !important; }
+  .crate button { all: unset; box-sizing: border-box; width: 100%; display: grid; grid-template-columns: 34px 1fr auto; gap: 12px; align-items: center; padding: 6px 8px; cursor: pointer; }
+  .crate button:hover, .crate button:focus-visible { background: #f3eee2; }
+  .crate button[aria-current] { background: #e3efe8; }
+  .crate .go { font-family: var(--sans); font-size: 13px; font-weight: 600; color: #0e5c3c; }
+  .crate button[aria-current] .vinyl { animation: spin 2.4s linear infinite; }
+  .file.annex { border-style: dashed; border-color: #1b1b1a; background: #fbf4e2; }
+  .file.annex .tab { background: #1b1b1a; color: #fbf4e2; }
   .billform { display: grid; gap: 12px; font-family: var(--sans); }
   .billform label { display: grid; gap: 4px; font-weight: 600; font-size: 14px; }
   .billform .opt { font-weight: 400; color: #7d7a72; }

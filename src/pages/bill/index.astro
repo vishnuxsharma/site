@@ -87,7 +87,7 @@ const rows: Row[] = [
       <div class="pair session"><p>{p.bill.session.en}, {p.bill.regnal}</p><p>{p.bill.session.fr}, {regnalFr}</p></div>
       <div class="pair house"><p>HOUSE OF COMMONS OF CANADA</p><p>CHAMBRE DES COMMUNES DU CANADA</p></div>
       <div class="pair billno"><p>BILL {p.bill.number}</p><p>PROJET DE LOI {p.bill.number}</p></div>
-      <div class="pair ltitle"><p>An Act respecting Vishnu Sharma</p><p>Loi concernant Vishnu Sharma</p></div>
+      <div class="pair ltitle"><p>An Act respecting Vishnu Sharma<span data-for-show hidden> and a Summer 2027 co-op placement with <span data-for-name></span></span></p><p>Loi concernant Vishnu Sharma<span data-for-show hidden> et un stage coopératif à l’été 2027 chez <span data-for-name></span></span></p></div>
       <div class="pair reading"><p>{readEn}</p><p>{readFr}</p></div>
       <div class="pair sponsor"><p>VISHNU SHARMA</p><p>VISHNU SHARMA</p></div>
       <p class="cover-code">{BUILD.sha}</p>
@@ -163,6 +163,10 @@ const rows: Row[] = [
     </section>
   </main>
 
+  <script>
+    import { applyPrivateBill } from '../../scripts/forbill';
+    applyPrivateBill();
+  </script>
   <script>
     // Line numbers every five lines in the outer margins, as on a printed bill.
     function number() {

@@ -2,6 +2,11 @@
 // things that stay out of sight until someone goes looking (⌘K palette, shortcuts).
 import { mountPalette, type Action } from './palette';
 import { url } from './url';
+import { applyPrivateBill } from './forbill';
+import { wireTracking } from './track';
+
+applyPrivateBill();
+wireTracking();
 
 const $ = <E extends Element = HTMLElement>(s: string, r: ParentNode = document) => r.querySelector<E>(s);
 const $$ = <E extends Element = HTMLElement>(s: string, r: ParentNode = document) => [...r.querySelectorAll<E>(s)];
