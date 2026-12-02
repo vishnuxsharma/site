@@ -216,3 +216,45 @@ export function meow() {
   o.connect(f).connect(g).connect(a.destination);
   o.start(t); o.stop(t + 0.55);
 }
+
+/** A short, friendly double bark. */
+export function woof() {
+  const a = ensure();
+  a.resume();
+  [0, 0.2].forEach((d, i) => {
+    const t = a.currentTime + d;
+    const o = a.createOscillator();
+    const f = a.createBiquadFilter();
+    const g = a.createGain();
+    o.type = 'sawtooth';
+    o.frequency.setValueAtTime(i ? 300 : 340, t);
+    o.frequency.exponentialRampToValueAtTime(150, t + 0.14);
+    f.type = 'bandpass'; f.frequency.value = 700; f.Q.value = 2;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.12, t + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
+    o.connect(f).connect(g).connect(a.destination);
+    o.start(t); o.stop(t + 0.2);
+  });
+}
+
+/** Happy panting: short breathy noise bursts. */
+export function pant(dur = 1.4) {
+  const a = ensure();
+  a.resume();
+  const n = Math.floor(dur / 0.22);
+  for (let i = 0; i < n; i++) {
+    const t = a.currentTime + 0.3 + i * 0.22;
+    const src = a.createBufferSource();
+    const b = a.createBuffer(1, Math.floor(a.sampleRate * 0.12), a.sampleRate);
+    const d = b.getChannelData(0);
+    for (let j = 0; j < d.length; j++) d[j] = (Math.random() * 2 - 1) * Math.sin((Math.PI * j) / d.length);
+    src.buffer = b;
+    const f = a.createBiquadFilter();
+    f.type = 'bandpass'; f.frequency.value = i % 2 ? 1400 : 1100; f.Q.value = 0.8;
+    const g = a.createGain();
+    g.gain.value = 0.05;
+    src.connect(f).connect(g).connect(a.destination);
+    src.start(t);
+  }
+}

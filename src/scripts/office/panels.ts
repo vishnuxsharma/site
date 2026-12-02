@@ -156,18 +156,18 @@ export function panel(id: string, p: Profile): Panel {
           <p class="actions"><a class="btn" href="${url('/')}">← Back to the Act</a> <a class="btn primary" href="mailto:${esc(p.email)}">Email Vishnu</a></p>`,
       };
 
-    case 'cat':
+    case 'dog':
       return {
-        kicker: 'Office cat · paid in treats',
-        title: 'Hansard',
+        kicker: 'Office dog · head of security',
+        title: 'Rambo',
         html: `
-          <p class="lede">Records everything said in this room, word for word. Answers to “Hansard”, “buddy”, and the sound of a can opening.</p>
+          <figure class="pphoto"><img src="${url('/media/rambo.webp')}" alt="Rambo, a tri-coloured Australian Shepherd, lying on the floor in a black bow tie" loading="lazy"/><figcaption>The real Rambo, dressed for a formal sitting.</figcaption></figure>
+          <p class="lede">A tri-coloured Australian Shepherd. Owns one bow tie and wears it to every sitting of the House.</p>
           <dl class="kv">
-            <div><dt>Breed</dt><dd>Tuxedo, unaffiliated</dd></div>
-            <div><dt>Committees</dt><dd>Naps (chair), Snacks (vice-chair)</dd></div>
-            <div><dt>Voting record</dt><dd>Abstains, then knocks the ballot off the desk</dd></div>
+            <div><dt>Breed</dt><dd>Australian Shepherd, black tri</dd></div>
+            <div><dt>Committees</dt><dd>Couch (chair), Snacks (vice-chair)</dd></div>
+            <div><dt>Duties</dt><dd>Herds visitors toward the desk; the bill will not sign itself</dd></div>
           </dl>
-          <p class="fine">Real history: Parliament Hill had its own cat sanctuary, run by volunteers from the 1970s until 2013.</p>
           <p class="actions"><button class="btn primary" type="button" data-action="pet">Pet again ♥</button></p>`,
       };
 

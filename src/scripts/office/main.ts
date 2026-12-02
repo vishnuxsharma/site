@@ -5,7 +5,7 @@ import { W, H, T, THINGS, START, buildSolid, findPath, nearestOpen, type Thing, 
 import { buildBackground, buildSprites, buildLighting, buildGlow, canvas, rect, type Sprite } from './art';
 import { buildPlayer } from './sprite';
 import { panel, type Profile } from './panels';
-import { Cat } from './cat';
+import { Dog } from './dog';
 import { drawText, label, measure } from './pixelfont';
 import * as music from './music';
 import { url } from '../url';
@@ -31,7 +31,7 @@ try { soundOn = localStorage.getItem('vs-sound') !== 'off'; } catch {}
 // ───────────── World state ─────────────
 const solid = buildSolid();
 const frames = buildPlayer();
-const cat = new Cat(solid);
+const dog = new Dog(solid);
 let bg: HTMLCanvasElement;
 let sprites: Sprite[] = [];
 let darkness: HTMLCanvasElement;
@@ -48,7 +48,7 @@ const player = {
   dustT: 0,
 };
 
-type Target = { kind: 'thing'; t: Thing } | { kind: 'cat' };
+type Target = { kind: 'thing'; t: Thing } | { kind: 'dog' };
 const keys = new Set<string>();
 let near: Target | null = null;
 let hover: Target | null = null;
@@ -91,7 +91,7 @@ async function init() {
   requestAnimationFrame(loop);
 
   const hash = location.hash.slice(1);
-  if (hash === 'cat') { hideIntro(); openCat(); return; }
+  if (hash === 'dog') { hideIntro(); openDog(); return; }
   const t = THINGS.find((x) => x.id === hash || x.panel === hash);
   if (t) { hideIntro(); teleportTo(t); openThing(t); }
 }
@@ -140,9 +140,9 @@ function blocked(x: number, y: number) {
 function walkTo(target: Target | null, tile?: [number, number]) {
   let goal: [number, number];
   if (target?.kind === 'thing') goal = target.t.spot;
-  else if (target?.kind === 'cat') {
-    const [cx, cy] = cat.tile;
-    goal = [[cx - 1, cy], [cx + 1, cy], [cx, cy + 1], [cx, cy - 1]].find(([x, y]) => solid[y]?.[x] === false) as [number, number] || cat.tile;
+  else if (target?.kind === 'dog') {
+    const [cx, cy] = dog.tile;
+    goal = [[cx - 1, cy], [cx + 1, cy], [cx, cy + 1], [cx, cy - 1]].find(([x, y]) => solid[y]?.[x] === false) as [number, number] || dog.tile;
   } else goal = tile!;
   const path = findPath(solid, tileOf(player.x, player.y), goal);
   if (!path) return;
@@ -163,7 +163,7 @@ function arrive() {
   player.pending = null;
   if (!t) return;
   if (t.kind === 'thing') { player.dir = t.t.face; openThing(t.t); }
-  else openCat();
+  else openDog();
 }
 
 function say(text: string) {
@@ -171,7 +171,7 @@ function say(text: string) {
 }
 
 function update(dt: number) {
-  cat.update(dt, player, reduced);
+  dog.update(dt, player, reduced);
   dust.forEach((d) => (d.t += dt));
   while (dust.length && dust[0].t > 0.5) dust.shift();
   if (bubble) { bubble.t += dt; if (bubble.t > 2.6) bubble = null; }
@@ -217,24 +217,24 @@ function update(dt: number) {
     if (player.dustT > 0.22 && !reduced) { player.dustT = 0; dust.push({ x: player.x + (Math.random() * 4 - 2), y: player.y - 1, t: 0 }); }
   }
 
-  // nearest interactable (furniture or the cat)
+  // nearest interactable (furniture or the dog)
   let best: Target | null = null, bd = 22;
   for (const t of THINGS) {
     const d = Math.hypot(t.spot[0] * T + 8 - player.x, t.spot[1] * T + 12 - player.y);
     if (d < bd) { bd = d; best = { kind: 'thing', t }; }
   }
-  if (Math.hypot(cat.x - player.x, cat.y - player.y) < 20) best = { kind: 'cat' };
+  if (Math.hypot(dog.x - player.x, dog.y - player.y) < 20) best = { kind: 'dog' };
   if (key(best) !== key(near)) {
     near = best;
     if (near) {
       prompt.hidden = false;
-      prompt.querySelector('.p-label')!.textContent = near.kind === 'cat' ? 'Pet Hansard' : near.t.label;
+      prompt.querySelector('.p-label')!.textContent = near.kind === 'dog' ? 'Pet Rambo' : near.t.label;
       if (soundOn) music.blip(880, 0.04);
       if (near.kind === 'thing' && !said.has(near.t.id)) { said.add(near.t.id); say(near.t.quip); }
     } else prompt.hidden = true;
   }
 }
-const key = (t: Target | null) => (t ? (t.kind === 'cat' ? 'cat' : t.t.id) : '');
+const key = (t: Target | null) => (t ? (t.kind === 'dog' ? 'dog' : t.t.id) : '');
 
 // ───────────── Rendering ─────────────
 let time = 0;
@@ -313,15 +313,15 @@ function brackets(r: { x: number; y: number; w: number; h: number }, col: string
     c.fillRect(cx - (sx > 0 ? 1 : 0), sy > 0 ? cy - 1 : cy - k + 1, 1, k);
   }
 }
-const catRect = () => ({ x: Math.round(cat.x - 7), y: Math.round(cat.y - 9), w: 14, h: 11 });
-const rectOf = (t: Target) => (t.kind === 'cat' ? catRect() : t.t.hit);
+const dogRect = () => ({ x: Math.round(dog.x - 8), y: Math.round(dog.y - 12), w: 16, h: 14 });
+const rectOf = (t: Target) => (t.kind === 'dog' ? dogRect() : t.t.hit);
 
 function render() {
   c.drawImage(bg, 0, 0);
   animated();
   const list: { base: number; draw: () => void }[] = sprites.map((s) => ({ base: s.base, draw: () => c.drawImage(s.cv, s.x, s.y) }));
   list.push({ base: player.y, draw: drawPlayer });
-  list.push({ base: cat.base, draw: () => cat.draw(c, time, (t, x, y, col) => drawText(c, t, x, y, col)) });
+  list.push({ base: dog.base, draw: () => dog.draw(c, time, (t, x, y, col) => drawText(c, t, x, y, col)) });
   list.sort((a, b) => a.base - b.base).forEach((d) => d.draw());
   animatedOnSprites();
 
@@ -337,7 +337,7 @@ function render() {
   if (near) {
     const r = rectOf(near);
     brackets(r, '#ffc46b');
-    const text = near.kind === 'cat' ? 'HANSARD ♥' : near.t.label;
+    const text = near.kind === 'dog' ? 'RAMBO ♥' : near.t.label;
     const top = Math.max(12, r.y - 2);
     const cx = Math.max(measure(text) / 2 + 4, Math.min(W - measure(text) / 2 - 4, r.x + r.w / 2));
     label(c, text, cx, top);
@@ -378,7 +378,7 @@ addEventListener('keydown', (e) => {
   if (MOVE.includes(k)) { keys.add(k); e.preventDefault(); }
   else if ((k === 'e' || k === 'E' || k === 'Enter' || k === ' ') && near && !paused) {
     e.preventDefault();
-    if (near.kind === 'cat') openCat(); else { player.dir = near.t.face; openThing(near.t); }
+    if (near.kind === 'dog') openDog(); else { player.dir = near.t.face; openThing(near.t); }
   }
 });
 addEventListener('keyup', (e) => keys.delete(KEYMAP[e.key] || e.key));
@@ -389,8 +389,8 @@ function toBase(e: PointerEvent): [number, number] {
   return [((e.clientX - r.left) / r.width) * cam.w + cam.x, ((e.clientY - r.top) / r.height) * cam.h + cam.y];
 }
 function targetAt(x: number, y: number): Target | null {
-  const cr = catRect();
-  if (x >= cr.x - 2 && x <= cr.x + cr.w + 2 && y >= cr.y - 2 && y <= cr.y + cr.h + 2) return { kind: 'cat' };
+  const cr = dogRect();
+  if (x >= cr.x - 2 && x <= cr.x + cr.w + 2 && y >= cr.y - 2 && y <= cr.y + cr.h + 2) return { kind: 'dog' };
   const hits = THINGS.filter((t) => x >= t.hit.x && x <= t.hit.x + t.hit.w && y >= t.hit.y && y <= t.hit.y + t.hit.h);
   const t = hits.sort((a, b) => a.hit.w * a.hit.h - b.hit.w * b.hit.h)[0];
   return t ? { kind: 'thing', t } : null;
@@ -416,7 +416,7 @@ stage.addEventListener('pointermove', (e) => {
 stage.addEventListener('pointerleave', () => { hover = null; });
 prompt.addEventListener('click', () => {
   if (!near) return;
-  if (near.kind === 'cat') openCat(); else { player.dir = near.t.face; openThing(near.t); }
+  if (near.kind === 'dog') openDog(); else { player.dir = near.t.face; openThing(near.t); }
 });
 
 // ───────────── Intro ─────────────
@@ -434,7 +434,7 @@ const dir = $<HTMLDivElement>('#directory');
 const seen = new Set<string>();
 const TOTAL = THINGS.length + 1;
 dir.innerHTML = THINGS.map((t) => `<button type="button" data-id="${t.id}"><span class="dot"></span>${t.label}</button>`).join('')
-  + `<button type="button" data-id="cat"><span class="dot"></span>Hansard (the cat)</button>`;
+  + `<button type="button" data-id="dog"><span class="dot"></span>Rambo (the dog)</button>`;
 $('#seen-count').textContent = `0/${TOTAL}`;
 dir.addEventListener('click', (e) => {
   const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-id]');
@@ -442,7 +442,7 @@ dir.addEventListener('click', (e) => {
   hideIntro();
   $('#menu-toggle').setAttribute('aria-expanded', 'false');
   dir.classList.remove('open');
-  if (b.dataset.id === 'cat') { if (reduced) openCat(); else walkTo({ kind: 'cat' }); return; }
+  if (b.dataset.id === 'dog') { if (reduced) openDog(); else walkTo({ kind: 'dog' }); return; }
   const t = THINGS.find((x) => x.id === b.dataset.id)!;
   if (reduced) { teleportTo(t); openThing(t); } else walkTo({ kind: 'thing', t });
 });
@@ -502,10 +502,10 @@ function showPanel(id: string, panelId: string) {
   if (panelId === 'records') syncMusic();
 }
 function openThing(t: Thing) { showPanel(t.id, t.panel); }
-function openCat() {
-  cat.pet();
-  if (soundOn) { music.meow(); setTimeout(() => music.purr(1.6), 380); }
-  setTimeout(() => showPanel('cat', 'cat'), reduced ? 0 : 650);
+function openDog() {
+  dog.pet();
+  if (soundOn) { music.woof(); setTimeout(() => music.pant(1.4), 420); }
+  setTimeout(() => showPanel('dog', 'dog'), reduced ? 0 : 650);
 }
 
 dlg.addEventListener('close', () => {
@@ -534,8 +534,8 @@ dlg.addEventListener('click', (e) => {
   }
   if (target.closest('[data-action="pet"]')) {
     dlg.close();
-    cat.pet();
-    if (soundOn) music.purr(1.6);
+    dog.pet();
+    if (soundOn) music.pant(1.4);
   }
 });
 
