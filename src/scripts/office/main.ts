@@ -8,6 +8,7 @@ import { panel, type Profile } from './panels';
 import { Dog } from './dog';
 import { drawText, label, measure } from './pixelfont';
 import * as music from './music';
+import { mountWhip } from './whip';
 import { url } from '../url';
 import { track } from '../track';
 import { ACT_TITLES, certificateHTML, certificatePNG, encode, newBillNumber, type Assent } from '../certificate';
@@ -98,17 +99,13 @@ async function init() {
 
 // ───────────── Layout + camera ─────────────
 function fit() {
-  const r = wrap.getBoundingClientRect();
-  const fitS = Math.min(r.width / W, r.height / H);
-  if (fitS >= 2) {
-    cam.s = Math.floor(fitS);
-    cam.w = W; cam.h = H;
-  } else {
-    // small screens: zoom in and follow the player
-    cam.s = Math.max(2, Math.min(3, Math.floor((r.height / H) * 4) / 4, Math.floor((r.width / 120) * 4) / 4));
-    cam.w = Math.min(W, Math.floor(r.width / cam.s));
-    cam.h = Math.min(H, Math.floor(r.height / cam.s));
-  }
+  // Fill the whole window: scale so the room covers the screen, and let the camera
+  // follow the player across whatever does not fit.
+  const vw = innerWidth, vh = innerHeight;
+  const cover = Math.max(vw / W, vh / H);
+  cam.s = Math.max(2, cover);
+  cam.w = Math.min(W, Math.ceil(vw / cam.s));
+  cam.h = Math.min(H, Math.ceil(vh / cam.s));
   stage.width = cam.w;
   stage.height = cam.h;
   ctx.imageSmoothingEnabled = false;
@@ -472,6 +469,17 @@ function syncMusic() {
 }
 $('#np-stop').addEventListener('click', () => { music.stop(); syncMusic(); });
 
+// ───────────── True full screen ─────────────
+const fsBtn = document.querySelector<HTMLButtonElement>('#fullscreen');
+function toggleFullscreen() {
+  if (document.fullscreenElement) document.exitFullscreen?.();
+  else document.documentElement.requestFullscreen?.().catch(() => {});
+}
+fsBtn?.addEventListener('click', toggleFullscreen);
+if (!document.documentElement.requestFullscreen && fsBtn) fsBtn.hidden = true;
+addEventListener('keydown', (e) => { if ((e.key === 'f' || e.key === 'F') && !dlg.open && !(e.target as HTMLElement).closest('input, textarea')) toggleFullscreen(); });
+document.addEventListener('fullscreenchange', () => { fsBtn?.setAttribute('aria-pressed', String(!!document.fullscreenElement)); setTimeout(fit, 50); });
+
 // ───────────── Panels ─────────────
 const dlgBody = $<HTMLDivElement>('#panel-body');
 const dlgTitle = $<HTMLHeadingElement>('#panel-title');
@@ -500,6 +508,10 @@ function showPanel(id: string, panelId: string) {
   history.replaceState(null, '', `#${id}`);
   if (panelId === 'bill') wireBill();
   if (panelId === 'records') syncMusic();
+  if (panelId === 'screen') {
+    const host = dlgBody.querySelector<HTMLElement>('[data-game="whip"]');
+    if (host) unmountGame = mountWhip(host, { blip: (f, d) => music.blip(f, d), on: () => soundOn });
+  }
 }
 function openThing(t: Thing) { showPanel(t.id, t.panel); }
 function openDog() {
@@ -508,7 +520,9 @@ function openDog() {
   setTimeout(() => showPanel('dog', 'dog'), reduced ? 0 : 650);
 }
 
+let unmountGame: (() => void) | null = null;
 dlg.addEventListener('close', () => {
+  unmountGame?.(); unmountGame = null;
   paused = false;
   history.replaceState(null, '', location.pathname);
   stage.focus({ preventScroll: true });
@@ -528,8 +542,12 @@ dlg.addEventListener('click', (e) => {
     if (!/^[A-Za-z0-9]{22}$/.test(id)) return;
     music.stop(); syncMusic();
     const deck = dlgBody.querySelector<HTMLElement>('.deck')!;
-    deck.innerHTML = `<iframe title="Spotify player" src="https://open.spotify.com/embed/track/${id}?utm_source=generator&theme=0" width="100%" height="152" frameborder="0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>`;
+    deck.innerHTML = `<iframe title="Spotify player" src="https://open.spotify.com/embed/track/${id}?utm_source=generator&theme=0" width="100%" height="80" frameborder="0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>`;
     dlgBody.querySelectorAll('[data-play]').forEach((b) => b.toggleAttribute('aria-current', b === play));
+    const label = dlgBody.querySelector<HTMLElement>('.disc-label');
+    const cover = play.dataset.cover;
+    if (label) label.style.backgroundImage = cover && /^https:\/\/[a-z0-9.-]+\.spotifycdn\.com\//.test(cover) ? `url("${cover}")` : '';
+    dlgBody.querySelector('.turntable')?.classList.add('spinning');
     track(`spotify/${id}`);
   }
   if (target.closest('[data-action="pet"]')) {

@@ -13,7 +13,7 @@ export interface Profile {
   languages: { en: string; level: L; hello: string }[];
   redacted?: { num: string; en: string; fr: string };
   personal: {
-    records: { artist: string; track: string; color: string; spotify: string }[];
+    records: { artist: string; track: string; color: string; spotify: string; cover?: string }[];
     books: { title: string; by: string; note: string }[];
     shows: { title: string; note: string }[];
     games: { title: string; note: string }[];
@@ -32,42 +32,37 @@ export function panel(id: string, p: Profile): Panel {
   switch (id) {
     case 'files':
       return {
-        kicker: 'Filing cabinet · Drawer 2: Professional Service',
-        title: 'Employment records',
-        html: p.experience.map((x) => `
-          <section class="file">
-            <header><span class="tab">${esc(x.org)}</span><span class="when">${esc(x.dates.en)}</span></header>
-            <h3>${esc(x.role.en)}</h3>
-            <p class="where">${esc(x.place)}</p>
+        kicker: 'Filing cabinet · drawer 2',
+        title: 'Professional Service',
+        html: `<div class="folder"><div class="folder-tab">SHARMA, V. · EMPLOYMENT</div>
+          ${p.experience.map((x) => `
+          <section class="card">
+            <p class="card-h"><span>${esc(x.org.toUpperCase())}</span><span>${esc(x.dates.en)}</span></p>
+            <p class="card-role">${esc(x.role.en)} · ${esc(x.place)}</p>
             <ul>${x.points.map((pt) => `<li>${esc(cap(pt.en))}</li>`).join('')}</ul>
-          </section>`).join('') + (p.redacted ? `
-          <section class="file annex">
-            <header><span class="tab">Bottom drawer · Classified</span><span class="when">Clause ${esc(p.redacted.num)}, unredacted</span></header>
+          </section>`).join('')}
+          ${p.redacted ? `
+          <section class="card annex">
+            <p class="card-h"><span>BOTTOM DRAWER · CLASSIFIED</span><span>CL. ${esc(p.redacted.num)}</span></p>
             <p>${esc(p.redacted.en)}</p>
-          </section>` : '') + `<p class="more"><a href="${url('/')}#${p.experience[0].id}">Read the full Act</a></p>`,
+            <span class="stamp-mini" aria-hidden="true">DECLASSIFIED</span>
+          </section>` : ''}
+          <p class="more"><a href="${url('/')}#${p.experience[0].id}">Read it in the Act</a></p></div>`,
       };
 
     case 'frames': {
       const refill = p.ventures.find((v) => v.id === 'refill')!;
       const flow = p.ventures.find((v) => v.id === 'flowboat')!;
       return {
-        kicker: 'Wall of frames',
+        kicker: 'The wall',
         title: 'Things worth hanging up',
-        html: `
-          <div class="frames">
-            <figure class="photo"><img src="${url('/media/mirror.webp')}" alt="Vishnu in a vintage shop mirror: black cap, brown work jacket, silver chain" loading="lazy" width="300" height="400"/><figcaption>Field research, vintage division.</figcaption></figure>
-            <div>
-              ${p.education.map((e) => `<section class="file"><header><span class="tab">${esc(e.school)}</span>${e.dates ? `<span class="when">${esc(e.dates)}</span>` : ''}</header><p>${esc(e.credential.en)}</p></section>`).join('')}
-              <section class="file refill">
-                <header><span class="tab">${esc(refill.org)}</span><span class="when">${esc(refill.dates.en)}</span></header>
-                <div class="refill-row">${refill.logo ? `<img src="${url(refill.logo)}" alt="Re-Fill logo" width="56" height="57"/>` : ''}<p><strong>${esc(refill.role.en)}.</strong> A customizable snack-subscription service, started at 15. Fifty-plus customer interviews, a business plan, and a <strong>$1,000 pitch-competition grant</strong> framed on this wall. Development is paused. The logo is not.</p></div>
-              </section>
-              <section class="file">
-                <header><span class="tab">${esc(flow.org)}</span><span class="when">${esc(flow.dates.en)}</span></header>
-                <p><strong>${esc(flow.role.en)}.</strong> ${flow.points.map((x) => esc(cap(x.en))).join(' ')}</p>
-              </section>
-            </div>
-          </div>`,
+        html: `<div class="wall">
+          <figure class="fr fr-photo"><img src="${url('/media/mirror.webp')}" alt="Vishnu in a vintage shop mirror" loading="lazy"/><figcaption>Field research, vintage division</figcaption></figure>
+          ${p.education.map((e) => `<figure class="fr fr-diploma"><div class="dip"><p class="dip-k">${esc(e.school)}</p><p class="dip-t">${esc(e.credential.en)}</p>${e.dates ? `<p class="dip-d">${esc(e.dates)}</p>` : ''}</div></figure>`).join('')}
+          <figure class="fr fr-cheque"><div class="cheque"><p class="cq-k">PAY TO THE ORDER OF <b>RE-FILL</b></p><p class="cq-amt">$1,000.00</p><p class="cq-m">Pitch competition grant · founded at 15</p></div></figure>
+          <figure class="fr fr-logo">${refill.logo ? `<img src="${url(refill.logo)}" alt="Re-Fill logo" loading="lazy"/>` : ''}<figcaption>${esc(refill.org)}: ${esc(refill.role.en)}. A snack-subscription service. Paused; the logo is not.</figcaption></figure>
+          <figure class="fr fr-pennant"><div class="pennant">FLOWBOAT</div><figcaption>${esc(flow.role.en)}, ${esc(flow.dates.en)}</figcaption></figure>
+        </div>`,
       };
     }
 
@@ -75,107 +70,106 @@ export function panel(id: string, p: Profile): Panel {
       return {
         kicker: 'The window · Wellington Street',
         title: 'Ottawa, after hours',
-        html: `
-          ${photo('peace-tower-twilight', 'The Peace Tower on Parliament Hill at twilight', 'Peace Tower at twilight. Photo: Leafsfan67, CC BY-SA 3.0')}
-          <p class="lede">The Peace Tower clock says it’s late. The lights in here say someone’s still working.</p>
-          <dl class="kv">
-            <div><dt>Status</dt><dd>${esc(p.status.en)}</dd></div>
-            <div><dt>Currently</dt><dd>${esc(p.status.now.en)}</dd></div>
-            <div><dt>Based in</dt><dd>${esc(p.location)}</dd></div>
-          </dl>
-          <p class="actions"><a class="btn primary" href="mailto:${esc(p.email)}">Email Vishnu</a> <a class="btn" href="${esc(p.linkedin)}" rel="noopener">LinkedIn</a></p>`,
+        html: `<div class="pane">${photo('peace-tower-twilight', 'The Peace Tower on Parliament Hill at twilight', 'Peace Tower at twilight. Photo: Leafsfan67, CC BY-SA 3.0')}</div>
+          <div class="note-card">
+            <p>The Peace Tower clock says it’s late. The lights in here say someone’s still working.</p>
+            <p><b>Status:</b> ${esc(p.status.en)}<br/><b>Currently:</b> ${esc(p.status.now.en)}<br/><b>Based in:</b> ${esc(p.location)}</p>
+            <p class="actions"><a class="ink-btn" href="mailto:${esc(p.email)}">Write to Vishnu</a> <a class="ink-btn ghost" href="${esc(p.linkedin)}" rel="noopener">LinkedIn</a></p>
+          </div>`,
       };
 
     case 'poster':
       return {
-        kicker: 'A poster by the window',
-        title: 'BIG BROTHER IS WATCHING',
-        html: `<p class="lede">…your application. And honestly, it looks good.</p>
-          <p>Orwell’s <em>1984</em> is on the shelf for a reason: anyone studying political science should read what happens when institutions stop answering to people. Also, a strong argument for checking your privacy settings.</p>`,
+        kicker: 'Poster by the window',
+        title: 'Big Brother is watching',
+        html: `<div class="poster"><div class="poster-eye" aria-hidden="true"></div><p class="poster-t">BIG BROTHER<br/>IS WATCHING</p><p class="poster-s">…your application. And honestly, it looks good.</p></div>
+          <p class="aside-note">Orwell’s <i>1984</i> is on the shelf for a reason: anyone studying political science should read what happens when institutions stop answering to people.</p>`,
       };
 
     case 'spidey':
       return {
         kicker: 'Framed above the shelf · and a web nobody will clean',
-        title: '“With great power comes great responsibility.”',
-        html: `<p class="lede">Arguably the best summary of public office ever written, and it came from a comic book.</p>
-          <p>${esc(p.personal.spidey)} The red-and-blue mug on the desk is not a coincidence. Neither is the spider plant by the door, or the web in the corner, which is staying.</p>`,
+        title: 'With great power…',
+        html: `<blockquote class="framed-quote"><p>“With great power comes great responsibility.”</p></blockquote>
+          <p class="aside-note">Arguably the best summary of public office ever written, and it came from a comic book. ${esc(p.personal.spidey)} The red-and-blue mug on the desk is not a coincidence, and the web in the corner is staying.</p>`,
       };
 
     case 'books':
       return {
         kicker: 'Bookshelf',
         title: 'On the shelf',
-        html: `${photo('library-interior', 'The reading room of the Library of Parliament', 'Library of Parliament. Photo: DavidWEnstrom, CC BY-SA 4.0')}
-          <p class="lede">The good stuff is down the hall in the Library. These are the ones that stay on the desk.</p>
-          <div class="shelf">${p.personal.books.map((b) => `
-          <section class="book"><h3>${esc(b.title)}</h3><p class="by">${esc(b.by)}</p><p>${esc(b.note)}</p></section>`).join('')}
-          <section class="book comic"><h3>Spider-Man</h3><p class="by">Anything, any era</p><p>Filed under “required reading.”</p></section></div>`,
+        html: `<div class="pane">${photo('library-interior', 'The reading room of the Library of Parliament', 'Library of Parliament. Photo: DavidWEnstrom, CC BY-SA 4.0')}</div>
+          <div class="shelfrow">${p.personal.books.map((b, i) => `
+            <div class="bk bk-${i}"><span class="bk-t">${esc(b.title)}</span><span class="bk-a">${esc(b.by)}</span><p>${esc(b.note)}</p></div>`).join('')}
+            <div class="bk bk-spidey"><span class="bk-t">Spider-Man</span><span class="bk-a">any era</span><p>Filed under “required reading.”</p></div>
+          </div>`,
       };
 
     case 'screen':
       return {
         kicker: 'TV & console',
-        title: 'Off-duty viewing',
-        html: `
-          <h4>Watching</h4>
-          <ul class="list">${p.personal.shows.map((s) => `<li><strong>${esc(s.title)}</strong>: ${esc(s.note)}</li>`).join('')}</ul>
-          <h4>Playing</h4>
-          <ul class="list">${p.personal.games.map((g) => `<li><strong>${esc(g.title)}</strong>: ${esc(g.note)}</li>`).join('')}</ul>`,
+        title: 'Whip the Vote',
+        html: `<div class="crt"><div class="crt-screen" data-game="whip"></div><div class="crt-chin"><span>CH 3 · PARL-TV</span><span class="crt-led"></span></div></div>
+          <p class="hint">Click the screen, then use the arrow keys (or point and tap) to move Rambo. Herd every MP into the Aye lobby before the division bell.</p>
+          <div class="guide"><p class="guide-h">TV GUIDE · tonight</p>
+            <ul>${p.personal.shows.map((s) => `<li><b>${esc(s.title)}</b> ${esc(s.note)}</li>`).join('')}${p.personal.games.map((g) => `<li><b>${esc(g.title)}</b> ${esc(g.note)}</li>`).join('')}</ul>
+          </div>`,
       };
 
     case 'records':
       return {
-        kicker: 'Record player',
+        kicker: 'Milk crate · by the turntable',
         title: 'The late-night crate',
         html: `
-          <p class="lede">Nine records that get played in here. Press play on any of them.</p>
-          <ol class="crate covers">${p.personal.records.map((r) => `
-            <li><iframe title="${esc(r.track)} by ${esc(r.artist)} on Spotify" src="https://open.spotify.com/embed/track/${esc(r.spotify)}?utm_source=generator&theme=0" width="100%" height="80" frameborder="0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe></li>`).join('')}</ol>
-          <p class="fine">Players are Spotify’s official embeds (Spotify sets its own cookies). Prefer silence with ambience? <button class="textbtn" type="button" data-action="music">Play the house loop</button>, an original instrumental made for this office.</p>`,
+          <div class="turntable">
+            <div class="platter"><div class="disc"><div class="disc-label"></div></div><div class="tonearm"></div></div>
+            <div class="deck" aria-live="polite"><p class="deck-idle">Pull a record from the crate.</p></div>
+          </div>
+          <div class="milkcrate">
+            <div class="sleeves">${p.personal.records.map((r) => `
+              <button type="button" class="sleeve" data-play="${esc(r.spotify)}" data-cover="${esc(r.cover || '')}" style="--c:${esc(r.color)}" aria-label="Play ${esc(r.track)} by ${esc(r.artist)}">
+                ${r.cover ? `<img src="${esc(r.cover)}" alt="" loading="lazy" referrerpolicy="no-referrer"/>` : ''}
+                <span class="sleeve-t"><b>${esc(r.track)}</b>${esc(r.artist)}</span>
+              </button>`).join('')}
+            </div>
+            <div class="crate-front" aria-hidden="true"><span>DAIRY · LAITERIE · 16 QT</span></div>
+          </div>
+          <p class="fine">Cover art and players from Spotify. Spotify sets its own cookies when a player loads. Rather have quiet? <button class="textbtn" type="button" data-action="music">Play the house loop</button>, an original instrumental made for this office.</p>`,
       };
 
     case 'kitchen':
       return {
         kicker: 'Kitchenette',
-        title: 'State dinner menu',
-        html: `
-          <p class="lede">Taste: a little of everything. Cooking: two dishes done properly.</p>
-          <ul class="menu">${p.personal.cooking.map((c) => `<li><strong>${esc(c.dish)}</strong><span>${esc(c.note)}</span></li>`).join('')}</ul>
-          <h4>When nobody’s cooking</h4>
-          <p>${p.personal.restaurants.map(esc).join(' · ')}</p>`,
+        title: 'From the recipe box',
+        html: `<div class="recipe">${p.personal.cooking.map((c) => `
+          <div class="rcard"><p class="rc-h">${esc(c.dish)}</p><p class="rc-b">${esc(c.note)}</p><p class="rc-f">serves: whoever is still in the office</p></div>`).join('')}</div>
+          <div class="takeout"><p class="to-h">Takeout menus on the fridge</p><p>${p.personal.restaurants.map(esc).join(' · ')}</p></div>`,
       };
 
     case 'door':
       return {
-        kicker: 'The door · plaque reads',
-        title: p.languages.map((l) => esc(l.hello)).join(' · '),
-        html: `
-          <p class="lede">Welcome in. You can address the occupant in any of the following:</p>
-          <ul class="langs">${p.languages.map((l) => `<li><span class="hello">${esc(l.hello)}</span>${esc(l.en)} (${esc(l.level.en)})</li>`).join('')}</ul>
-          <p class="actions"><a class="btn" href="${url('/')}">← Back to the Act</a> <a class="btn primary" href="mailto:${esc(p.email)}">Email Vishnu</a></p>`,
+        kicker: 'The door',
+        title: 'The plaque reads',
+        html: `<div class="plaque"><p class="pl-hellos">${p.languages.map((l) => `<span>${esc(l.hello)}</span>`).join('')}</p><p class="pl-name">OFFICE OF V. SHARMA</p></div>
+          <p class="aside-note">The occupant can be addressed in ${p.languages.map((l) => `${esc(l.en)} (${esc(l.level.en)})`).join(', ')}.</p>
+          <p class="actions"><a class="ink-btn ghost" href="${url('/')}">Back to the Act</a> <a class="ink-btn" href="mailto:${esc(p.email)}">Write to Vishnu</a></p>`,
       };
 
     case 'dog':
       return {
         kicker: 'Office dog · head of security',
         title: 'Rambo',
-        html: `
-          <figure class="pphoto"><img src="${url('/media/rambo.webp')}" alt="Rambo, a tri-coloured Australian Shepherd, lying on the floor in a black bow tie" loading="lazy"/><figcaption>The real Rambo, dressed for a formal sitting.</figcaption></figure>
-          <p class="lede">A tri-coloured Australian Shepherd. Owns one bow tie and wears it to every sitting of the House.</p>
-          <dl class="kv">
-            <div><dt>Breed</dt><dd>Australian Shepherd, black tri</dd></div>
-            <div><dt>Committees</dt><dd>Couch (chair), Snacks (vice-chair)</dd></div>
-            <div><dt>Duties</dt><dd>Herds visitors toward the desk; the bill will not sign itself</dd></div>
-          </dl>
-          <p class="actions"><button class="btn primary" type="button" data-action="pet">Pet again ♥</button></p>`,
+        html: `<div class="polaroid"><img src="${url('/media/rambo.webp')}" alt="Rambo, a tri-coloured Australian Shepherd, lying on the floor in a black bow tie" loading="lazy"/><p>Rambo, formal sitting</p></div>
+          <div class="dogtag"><p class="dt-name">RAMBO</p><p>Australian Shepherd · black tri</p><p>Committees: Couch (chair), Snacks (vice-chair)</p><p>Duty: herds visitors toward the desk</p></div>
+          <p class="actions"><button class="ink-btn" type="button" data-action="pet">Pet again ♥</button></p>`,
       };
 
     case 'bill':
       return {
         kicker: 'The desk · a blank bill and a fountain pen',
         title: 'Sign the Bill',
-        html: `
+        html: `<div class="blank-bill">
+          <p class="bb-h">BILL C-____</p>
           <p class="lede">Draft an Act, sign it, and Vishnu grants Royal Assent. You get a certificate to keep or send.</p>
           <form class="billform" autocomplete="off">
             <label><span>Title of the Act</span>
@@ -187,9 +181,9 @@ export function panel(id: string, p: Profile): Panel {
               <label><span>Organization <span class="opt">(optional)</span></span> <input name="o" maxlength="80" placeholder="Company or school" /></label>
             </div>
             <label><span>Clause 1 <span class="opt">(optional)</span></span> <textarea name="m" maxlength="280" rows="2" placeholder="e.g. The interview shall take place on Thursday."></textarea></label>
-            <button class="btn primary" type="submit">Grant Royal Assent ✒</button>
+            <button class="ink-btn" type="submit">Grant Royal Assent</button>
           </form>
-          <div class="assent" hidden></div>`,
+          <div class="assent" hidden></div></div>`,
       };
   }
   return { kicker: '', title: id, html: '' };
