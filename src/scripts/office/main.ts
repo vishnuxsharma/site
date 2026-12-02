@@ -9,6 +9,7 @@ import { Dog } from './dog';
 import { drawText, label, measure } from './pixelfont';
 import * as music from './music';
 import { mountBox } from './box';
+import { mountVenue } from './concert';
 import { url } from '../url';
 import { track } from '../track';
 import { ACT_TITLES, certificateHTML, certificatePNG, encode, newBillNumber, type Assent } from '../certificate';
@@ -93,6 +94,7 @@ async function init() {
 
   const hash = location.hash.slice(1);
   if (hash === 'dog') { hideIntro(); openDog(); return; }
+  if (hash === 'venue') { hideIntro(); enterVenue(); return; }
   const t = THINGS.find((x) => x.id === hash || x.panel === hash);
   if (t) { hideIntro(); teleportTo(t); openThing(t); }
 }
@@ -368,7 +370,7 @@ function loop(now: number) {
 const KEYMAP: Record<string, string> = { W: 'w', A: 'a', S: 's', D: 'd' };
 const MOVE = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'w', 'a', 's', 'd'];
 addEventListener('keydown', (e) => {
-  if (dlg.open) return;
+  if (dlg.open || venue) return;
   const k = KEYMAP[e.key] || e.key;
   if (!intro.hidden && (['Enter', ' '].includes(k) || MOVE.includes(k))) hideIntro();
   if ((e.target as HTMLElement).closest('input, textarea, select, button, a')) return;
@@ -513,7 +515,35 @@ function showPanel(id: string, panelId: string) {
     if (host) unmountGame = mountBox(host, { blip: (f, d) => music.blip(f, d), on: () => soundOn });
   }
 }
-function openThing(t: Thing) { showPanel(t.id, t.panel); }
+function openThing(t: Thing) { if (t.id === 'door') enterVenue(); else showPanel(t.id, t.panel); }
+
+// ───────────── Out the door: the venue ─────────────
+let venue: ReturnType<typeof mountVenue> | null = null;
+function enterVenue() {
+  if (venue) return;
+  paused = true; keys.clear(); prompt.hidden = true; near = null;
+  music.stop(); syncMusic();
+  document.body.classList.add('in-venue');
+  venue = mountVenue(document.body, {
+    frames, reduced, sound: () => soundOn,
+    onExit: exitVenue,
+    onPass: () => showPanel('door', 'door'),
+  });
+  markSeen('door');
+  track('office/venue');
+  history.replaceState(null, '', '#venue');
+}
+function exitVenue() {
+  if (!venue) return;
+  venue.destroy(); venue = null;
+  document.body.classList.remove('in-venue');
+  const door = THINGS.find((x) => x.id === 'door')!;
+  teleportTo(door); player.dir = 'up';
+  paused = false;
+  history.replaceState(null, '', location.pathname);
+  stage.focus({ preventScroll: true });
+  setTimeout(() => say('WHAT A NIGHT.'), 300);
+}
 function openDog() {
   dog.pet();
   if (soundOn) { music.woof(); setTimeout(() => music.pant(1.4), 420); }
@@ -523,9 +553,9 @@ function openDog() {
 let unmountGame: (() => void) | null = null;
 dlg.addEventListener('close', () => {
   unmountGame?.(); unmountGame = null;
-  paused = false;
-  history.replaceState(null, '', location.pathname);
-  stage.focus({ preventScroll: true });
+  paused = !!venue;
+  history.replaceState(null, '', venue ? '#venue' : location.pathname);
+  if (venue) venue.focus(); else stage.focus({ preventScroll: true });
 });
 $('#panel-close').addEventListener('click', () => dlg.close());
 dlg.addEventListener('click', (e) => {

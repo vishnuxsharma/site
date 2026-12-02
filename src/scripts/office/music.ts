@@ -258,3 +258,106 @@ export function pant(dur = 1.4) {
     src.start(t);
   }
 }
+
+// ───────────── The stage: a live band loop for the concert venue ─────────────
+// Punchier than the turntable loop: four-bar R&B/hip-hop groove with claps, a sub bass and
+// chord stabs. Each song in the set changes key and tempo. beat() lets the visuals lock to it.
+let sBus: GainNode | null = null;
+let sTimer: number | null = null;
+let sNext = 0, sStep = 0, sStart = 0, sBpm = 96, sKey = 0, sOn = false;
+const S_CHORDS = [
+  [57, 60, 64, 67], // Am7
+  [53, 57, 60, 64], // Fmaj7
+  [48, 52, 55, 59], // Cmaj7
+  [55, 59, 62, 65], // G7
+];
+const S_BASS = [33, 29, 36, 31];
+
+function clap(t: number) {
+  const a = ctx!;
+  for (const d of [0, 0.012, 0.024]) {
+    const s = a.createBufferSource(); s.buffer = noiseBuf(0.12);
+    const f = a.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 1500; f.Q.value = 0.9;
+    const g = a.createGain();
+    g.gain.setValueAtTime(0.18, t + d); g.gain.exponentialRampToValueAtTime(0.0001, t + d + 0.11);
+    s.connect(f).connect(g).connect(sBus!); s.start(t + d);
+  }
+}
+function stab(t: number, notes: number[], dur: number) {
+  const a = ctx!;
+  notes.forEach((n) => {
+    const o = a.createOscillator(); o.type = 'sawtooth'; o.frequency.value = hz(n + sKey);
+    const f = a.createBiquadFilter(); f.type = 'lowpass'; f.frequency.setValueAtTime(2400, t); f.frequency.exponentialRampToValueAtTime(500, t + dur);
+    const g = a.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.035, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(f).connect(g).connect(sBus!); o.start(t); o.stop(t + dur + 0.05);
+  });
+}
+function sub(t: number, n: number, dur: number) {
+  const a = ctx!;
+  const o = a.createOscillator(); o.type = 'triangle'; o.frequency.value = hz(n + sKey);
+  const g = a.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.3, t + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g).connect(sBus!); o.start(t); o.stop(t + dur + 0.05);
+}
+function bigKick(t: number) {
+  const a = ctx!;
+  const o = a.createOscillator(); const g = a.createGain();
+  o.frequency.setValueAtTime(140, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.14);
+  g.gain.setValueAtTime(0.5, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.32);
+  o.connect(g).connect(sBus!); o.start(t); o.stop(t + 0.35);
+}
+function sHat(t: number, v: number) {
+  const a = ctx!;
+  const s = a.createBufferSource(); s.buffer = noiseBuf(0.05);
+  const f = a.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = 8000;
+  const g = a.createGain(); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.04);
+  s.connect(f).connect(g).connect(sBus!); s.start(t);
+}
+function sSchedule() {
+  const a = ctx!;
+  const st = 60 / sBpm / 4; // sixteenths
+  while (sNext < a.currentTime + 0.2) {
+    const bar = Math.floor(sStep / 16) % 4, s = sStep % 16;
+    if (s === 0 || s === 7 || s === 10) bigKick(sNext);
+    if (s === 4 || s === 12) clap(sNext);
+    if (s % 2 === 0) sHat(sNext, s % 4 === 2 ? 0.05 : 0.025);
+    if (s === 0) sub(sNext, S_BASS[bar], st * 5);
+    if (s === 6) sub(sNext, S_BASS[bar] + 12, st * 2);
+    if (s === 10) sub(sNext, S_BASS[bar] + 7, st * 4);
+    if (s === 0 || s === 3 || s === 8 || s === 14) stab(sNext, S_CHORDS[bar], st * (s === 0 ? 3 : 1.6));
+    sNext += st; sStep++;
+  }
+}
+export function stagePlay(song = 0) {
+  const a = ensure(); a.resume();
+  if (!sBus) { sBus = a.createGain(); sBus.connect(a.destination); }
+  sBpm = [96, 102, 88, 108, 92, 112][song % 6]; sKey = [0, 3, -2, 5, 2, 7][song % 6];
+  sBus.gain.cancelScheduledValues(a.currentTime);
+  sBus.gain.setValueAtTime(0.0001, a.currentTime);
+  sBus.gain.exponentialRampToValueAtTime(0.55, a.currentTime + 0.6);
+  sNext = a.currentTime + 0.08; sStart = sNext; sStep = 0; sOn = true;
+  if (sTimer) clearInterval(sTimer);
+  sTimer = window.setInterval(sSchedule, 50); sSchedule();
+}
+export function stageStop() {
+  if (!ctx || !sBus) return;
+  sOn = false;
+  if (sTimer) clearInterval(sTimer); sTimer = null;
+  sBus.gain.cancelScheduledValues(ctx.currentTime);
+  sBus.gain.setValueAtTime(Math.max(0.0001, sBus.gain.value), ctx.currentTime);
+  sBus.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.5);
+}
+/** Beats since the song started (fractional), and its tempo. Null when the band isn't playing. */
+export function stageBeat(): { beat: number; bpm: number } | null {
+  if (!ctx || !sOn) return null;
+  return { beat: Math.max(0, (ctx.currentTime - sStart) * sBpm / 60), bpm: sBpm };
+}
+/** Crowd noise: a swell of filtered noise, louder with more hype (0..1). */
+export function cheer(level = 0.5, dur = 1.6) {
+  const a = ensure(); a.resume();
+  const src = a.createBufferSource(); src.buffer = noiseBuf(dur);
+  const f = a.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 1200; f.Q.value = 0.5;
+  const f2 = a.createBiquadFilter(); f2.type = 'peaking'; f2.frequency.value = 2600; f2.gain.value = 6;
+  const g = a.createGain(); const t = a.currentTime, v = 0.04 + level * 0.12;
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + 0.25); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  src.connect(f).connect(f2).connect(g).connect(a.destination); src.start(t);
+}

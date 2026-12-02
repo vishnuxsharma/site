@@ -149,11 +149,17 @@ export function panel(id: string, p: Profile): Panel {
 
     case 'door':
       return {
-        kicker: 'The door',
-        title: 'The plaque reads',
-        html: `<div class="plaque"><p class="pl-hellos">${p.languages.map((l) => `<span>${esc(l.hello)}</span>`).join('')}</p><p class="pl-name">OFFICE OF V. SHARMA</p></div>
-          <p class="aside-note">The occupant can be addressed in ${p.languages.map((l) => `${esc(l.en)} (${esc(l.level.en)})`).join(', ')}.</p>
-          <p class="actions"><a class="ink-btn ghost" href="${url('/')}">Back to the Act</a> <a class="ink-btn" href="mailto:${esc(p.email)}">Write to Vishnu</a></p>`,
+        kicker: 'Backstage pass · on a lanyard',
+        title: 'All access',
+        html: `<div class="pass"><div class="pass-clip" aria-hidden="true"></div>
+            <p class="pass-top">THE LATE NIGHT TOUR</p>
+            <p class="pass-aa">ALL ACCESS</p>
+            <div class="pass-id"><img src="${url('/media/mirror.webp')}" alt="Vishnu, mirror selfie" loading="lazy"/>
+              <div><p class="pass-name">${esc(p.name)}</p><p class="pass-role">Artist (in the making)</p>
+              <p class="pass-hellos">${p.languages.map((l) => `<span>${esc(l.hello)}</span>`).join('')}</p></div></div>
+            <p class="pass-note">Favourite place on earth: somewhere in the crowd at a show. Speaks ${p.languages.map((l) => `${esc(l.en)} (${esc(l.level.en)})`).join(', ')}.</p>
+            <p class="pass-bar" aria-hidden="true"></p></div>
+          <p class="actions"><a class="ink-btn" href="mailto:${esc(p.email)}">Book Vishnu (for a co-op)</a> <a class="ink-btn ghost" href="${url('/')}">Back to the Act</a></p>`,
       };
 
     case 'dog':

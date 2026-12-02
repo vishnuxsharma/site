@@ -19,7 +19,7 @@ import p from '../../../content/profile.json';
       <div class="intro-card">
         <p class="ic-k">Parliament Hill · 23:47</p>
         <h1>The Office is open late.</h1>
-        <p>Make yourself at home. Everything in here says something about Vishnu. The dog is called Rambo, the TV has a game on it, and there’s a bill on the desk that needs your signature.</p>
+        <p>Make yourself at home. Everything in here says something about Vishnu. The dog is called Rambo, the TV has a game on it, there’s a bill on the desk that needs your signature, and the door leads somewhere much louder.</p>
         <ul class="howto">
           <li><kbd>WASD</kbd> / <kbd>←↑→↓</kbd> walk · <kbd>E</kbd> use · <kbd>F</kbd> full screen</li>
           <li class="touch">Tap anywhere to walk; tap furniture to use it</li>
@@ -199,6 +199,69 @@ import p from '../../../content/profile.json';
   .box-pads button:active { transform: translateY(2px); border-bottom-width: 1px; }
   .box-pads button:focus-visible { outline: 2px solid #ffc46b; outline-offset: 2px; }
   .box-pads kbd { display: block; font: inherit; opacity: .7; }
+
+  /* ───── the venue ───── */
+  body.in-venue #menu-toggle, body.in-venue #directory, body.in-venue #prompt, body.in-venue #now-playing { display: none !important; }
+  .venue { position: fixed; inset: 0; z-index: 4; background: #07060b; }
+  .venue-canvas { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; touch-action: manipulation; cursor: pointer; }
+  .venue-ui { position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: space-between; align-items: flex-end; gap: 10px; padding: 14px; pointer-events: none; }
+  .venue-ui > * { pointer-events: auto; }
+  .venue-ui button { font: 15px 'IM Fell English SC', Georgia, serif; color: #f3e6c8; background: rgba(12, 10, 18, .82); border: 1px solid #5a4f6a; padding: 8px 12px; cursor: pointer; }
+  .venue-ui button:hover { border-color: #ffd890; color: #ffd890; }
+  .venue-ui .v-hype { display: grid; justify-items: center; gap: 1px; padding: 10px 22px; background: linear-gradient(180deg, #ff5c8c, #c22d63); color: #fff; border: 0; border-bottom: 4px solid #7d1440; border-radius: 999px; box-shadow: 0 0 24px rgba(255, 92, 140, .45); touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+  .venue-ui .v-hype b { font: 400 22px/1 'IM Fell English SC', Georgia, serif; letter-spacing: .06em; }
+  .venue-ui .v-hype span { font: 11px 'JetBrains Mono', monospace; opacity: .85; }
+  .venue-ui .v-hype:hover { color: #fff; filter: brightness(1.08); }
+  .venue-ui .v-hype { box-shadow: 0 0 calc(10px + 22px * var(--pulse, 0)) rgba(255, 92, 140, calc(.25 + .5 * var(--pulse, 0))); }
+  .v-mid { display: grid; justify-items: center; gap: 8px; pointer-events: auto; }
+  .v-meter { position: relative; width: 220px; height: 16px; background: rgba(12, 10, 18, .85); border: 1px solid #5a4f6a; overflow: hidden; }
+  .v-fill { position: absolute; inset: 0 auto 0 0; width: 0; background: linear-gradient(90deg, #6c8cff, #ff5c8c); transition: width .15s; }
+  .v-meter b { position: relative; display: block; text-align: center; font: 400 11px/16px 'JetBrains Mono', monospace; letter-spacing: .2em; text-transform: uppercase; color: #fff; text-shadow: 0 1px 2px #000; }
+  .venue-ui .v-hype:active { transform: translateY(2px); border-bottom-width: 2px; }
+  .venue-ui button:focus-visible { outline: 2px solid #ffd890; outline-offset: 3px; }
+  @media (max-width: 560px) {
+    .venue-ui { display: grid; grid-template-columns: 1fr 1fr; }
+    .v-mid { grid-column: 1 / -1; grid-row: 1; } .venue-ui .v-hype { width: 100%; } .v-meter { width: 100%; }
+    .venue-ui .v-back { grid-row: 2; } .venue-ui .v-pass { grid-row: 2; }
+  }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  /* the ticket */
+  .ticket-wrap { position: absolute; inset: 0; z-index: 2; display: grid; place-items: center; padding: 16px; background: radial-gradient(500px 260px at 50% 45%, rgba(255, 92, 140, .18), transparent 70%), rgba(4, 3, 8, .86); transition: opacity .5s; }
+  .ticket-wrap.gone { opacity: 0; pointer-events: none; }
+  .ticket { display: flex; max-width: 560px; width: 100%; transform: rotate(-2deg); filter: drop-shadow(0 24px 40px rgba(0,0,0,.7)); animation: tk-in .6s cubic-bezier(.2,1.4,.4,1) both; }
+  @keyframes tk-in { from { transform: translateY(30px) rotate(-6deg); opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .ticket { animation: none; } .ticket-wrap { transition: none; } }
+  .tk-main { flex: 1; padding: 20px 22px 18px; color: #1d1424; background: #f4ead2; background-image: radial-gradient(circle at 0 50%, transparent 10px, #f4ead2 11px); border-radius: 6px 0 0 6px; position: relative; }
+  .tk-main::after { content: ''; position: absolute; top: 8px; bottom: 8px; right: 0; border-right: 2px dashed rgba(29, 20, 36, .35); }
+  .tk-k { margin: 0; font: 11px 'JetBrains Mono', monospace; letter-spacing: .12em; text-transform: uppercase; color: #8e1c3f; }
+  .tk-main h2 { margin: 4px 0 2px; font: 400 52px/1 'IM Fell English SC', Georgia, serif; letter-spacing: .04em; }
+  .tk-main h2 span { font: 400 30px 'Pinyon Script', cursive; color: #c22d63; letter-spacing: 0; text-transform: lowercase; }
+  .tk-tour { margin: 0 0 12px; font: 16px 'Special Elite', monospace; }
+  .tk-main dl { display: grid; grid-template-columns: repeat(4, auto); gap: 4px 16px; margin: 0 0 14px; }
+  .tk-main dt { font: 10px 'JetBrains Mono', monospace; text-transform: uppercase; letter-spacing: .1em; opacity: .6; }
+  .tk-main dd { margin: 0; font: 14px 'Special Elite', monospace; }
+  .tk-go { font: 17px 'IM Fell English SC', Georgia, serif; padding: 8px 16px; background: #1d1424; color: #f4ead2; border: 0; cursor: pointer; }
+  .tk-go:hover { background: #c22d63; }
+  .tk-stub { width: 92px; display: grid; align-content: space-between; justify-items: center; padding: 16px 8px; background: #e8dcc0; border-radius: 0 6px 6px 0; font: 11px 'JetBrains Mono', monospace; color: #1d1424; writing-mode: vertical-rl; text-orientation: mixed; letter-spacing: .14em; }
+  .tk-bar { width: 34px; height: 120px; background: repeating-linear-gradient(180deg, #1d1424 0 2px, transparent 2px 4px, #1d1424 4px 5px, transparent 5px 8px, #1d1424 8px 11px, transparent 11px 12px); }
+  @media (max-width: 520px) { .tk-main h2 { font-size: 40px; } .tk-main dl { grid-template-columns: repeat(2, auto); } .tk-stub { width: 64px; } }
+
+  /* backstage pass */
+  .pass { position: relative; max-width: 380px; margin: 22px auto 10px; padding: 26px 20px 18px; color: #15121c; background: linear-gradient(160deg, #fdfbf7, #ece6f3); border-radius: 14px; box-shadow: 0 18px 40px rgba(0,0,0,.55), inset 0 0 0 1px rgba(255,255,255,.6); transform: rotate(1.5deg); }
+  .pass::before { content: ''; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(115deg, transparent 35%, rgba(255,255,255,.55) 45%, transparent 55%); pointer-events: none; }
+  .pass-clip { position: absolute; top: -18px; left: 50%; width: 54px; height: 26px; margin-left: -27px; background: #2a2730; border-radius: 6px; box-shadow: 0 0 0 4px #c22d63; }
+  .pass-clip::after { content: ''; position: absolute; left: 50%; top: 9px; width: 22px; height: 6px; margin-left: -11px; background: #fdfbf7; border-radius: 3px; }
+  .pass-top { margin: 0; font: 11px 'JetBrains Mono', monospace; letter-spacing: .2em; color: #6b5f80; text-align: center; }
+  .pass-aa { margin: 2px -20px 14px; padding: 6px 0; font: 400 34px/1 'IM Fell English SC', Georgia, serif; letter-spacing: .12em; text-align: center; color: #fff; background: #c22d63; }
+  .pass-id { display: flex; gap: 14px; align-items: center; }
+  .pass-id img { width: 92px; height: 112px; object-fit: cover; object-position: 50% 30%; border-radius: 6px; border: 3px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,.25); }
+  .pass-name { margin: 0; font: 400 26px/1.05 'IM Fell English', Georgia, serif; }
+  .pass-role { margin: 4px 0 8px; font: 13px 'Special Elite', monospace; color: #c22d63; }
+  .pass-hellos { display: flex; flex-wrap: wrap; gap: 4px; margin: 0; }
+  .pass-hellos span { font-size: 12px; padding: 1px 6px; background: #1d1424; color: #f4ead2; border-radius: 99px; }
+  .pass-note { margin: 14px 0 10px; font: 14px/1.5 'Special Elite', monospace; }
+  .pass-bar { height: 28px; margin: 0; background: repeating-linear-gradient(90deg, #15121c 0 2px, transparent 2px 4px, #15121c 4px 5px, transparent 5px 8px, #15121c 8px 11px, transparent 11px 12px); }
   .crt-chin { display: flex; justify-content: space-between; align-items: center; padding: 8px 6px 0; font: 12px 'Special Elite', monospace; color: #a59c8a; }
   .crt-led { width: 8px; height: 8px; border-radius: 50%; background: #ff4a3a; box-shadow: 0 0 8px #ff4a3a; }
   .hint { font-size: 15px; color: #f0e2c3; margin-top: 10px !important; }
