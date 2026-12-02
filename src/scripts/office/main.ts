@@ -27,8 +27,9 @@ const ctx = stage.getContext('2d')!;
 const [world, wctx] = canvas(W, H);
 
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-let soundOn = true;
-try { soundOn = localStorage.getItem('vs-sound') !== 'off'; } catch {}
+// Sound starts off: nobody should get a surprise band in an open-plan office.
+let soundOn = false;
+try { soundOn = localStorage.getItem('vs-sound') === 'on'; } catch {}
 
 // ───────────── World state ─────────────
 const solid = buildSolid();
@@ -454,14 +455,15 @@ $('#menu-toggle').addEventListener('click', (e) => {
 const soundBtn = $<HTMLButtonElement>('#sound');
 function syncSound() {
   soundBtn.setAttribute('aria-pressed', String(soundOn));
-  soundBtn.querySelector('span')!.textContent = soundOn ? 'Sound on' : 'Muted';
+  soundBtn.querySelector('span')!.textContent = soundOn ? 'Sound on' : 'Sound off';
 }
-soundBtn.addEventListener('click', () => {
-  soundOn = !soundOn;
+function setSound(on: boolean) {
+  soundOn = on;
   try { localStorage.setItem('vs-sound', soundOn ? 'on' : 'off'); } catch {}
   if (!soundOn) { music.stop(); syncMusic(); }
   syncSound();
-});
+}
+soundBtn.addEventListener('click', () => setSound(!soundOn));
 syncSound();
 
 function syncMusic() {
@@ -525,7 +527,7 @@ function enterVenue() {
   music.stop(); syncMusic();
   document.body.classList.add('in-venue');
   venue = mountVenue(document.body, {
-    frames, reduced, sound: () => soundOn,
+    frames, reduced, sound: () => soundOn, setSound,
     onExit: exitVenue,
     onPass: () => showPanel('door', 'door'),
   });
@@ -561,6 +563,8 @@ $('#panel-close').addEventListener('click', () => dlg.close());
 dlg.addEventListener('click', (e) => {
   if (e.target === dlg) dlg.close();
   const target = e.target as HTMLElement;
+  const tr = target.closest<HTMLElement>('[data-track]');
+  if (tr) track(tr.dataset.track!);
   if (target.closest('[data-action="music"]')) {
     if (!soundOn) { soundOn = true; syncSound(); }
     music.toggle();
