@@ -58,10 +58,14 @@ The visitor drafts a bill at the desk (e.g. *"An Act to Hire Vishnu for Fall 202
 - Settings: sound on/off, reduced motion.
 - Tests check that every office object points at real content.
 
-## Open items / to collect from Vishnu
-- Re-Fill story details (snacks, logo, photos)
-- A headshot (for a framed portrait / pixel avatar)
-- Specific favourite dish + restaurant(s)
-- Favourite track per artist (for the record crate)
-- Confirm "Claire" → Clairo
-- Review the French text in the Act
+## Status
+- [x] The Act: bilingual bill, lens filter, degree tracker, amendments schedule
+- [x] The Office: room, sprite, lighting, 12 interactive objects, room directory
+- [x] Sign the Bill → Royal Assent certificate (share link, mailto, PNG)
+- [x] Record crate with Spotify links + original synth loop
+- [x] Tests + GitHub Pages workflow
+
+## Open items
+- Review the French text in the Act (written neutrally; adjust as you prefer)
+- Confirm status: the site still says "Seeking Fall 2026 co-op" and HubHead "to present"
+- Switch GitHub Pages source to GitHub Actions; set custom domain
