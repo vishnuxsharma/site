@@ -74,28 +74,29 @@ const rows: Row[] = [
 ];
 ---
 <Base title="Bill C-519 · Print edition" description="An Act respecting Vishnu Sharma, laid out as a first-reading bill. A parody résumé.">
-  <link slot="head" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tinos:ital,wght@0,400;0,700;1,400;1,700&display=swap" />
+  <link slot="head" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Arimo:ital,wght@0,400;0,700;1,400&family=Gelasio:ital,wght@0,400;0,700;1,400&display=swap" />
 
-  <div class="bill-bar">
+  <nav class="bill-bar" aria-label="Print edition">
     <a href={url('/')}>← Vishnu Sharma</a>
     <span>Print edition · <button type="button" class="textbtn" onclick="print()">Print or save as PDF</button></span>
-  </div>
+  </nav>
 
   <main class="desk" data-email={p.email} data-linkedin={p.linkedin} data-repo={BUILD.repo}>
+    <h1 class="sr-only">Bill C-519, An Act respecting Vishnu Sharma: print edition</h1>
     <!-- ═════════ cover ═════════ -->
     <section class="sheet cover" aria-label="Cover">
-      <div class="pair session"><p>{p.bill.session.en}, {p.bill.regnal}</p><p>{p.bill.session.fr}, {regnalFr}</p></div>
+      <div class="pair session"><p>{p.bill.session.en},<br />{p.bill.regnal}</p><p>{p.bill.session.fr},<br />{regnalFr}</p></div>
       <div class="pair house"><p>HOUSE OF COMMONS OF CANADA</p><p>CHAMBRE DES COMMUNES DU CANADA</p></div>
       <div class="pair billno"><p>BILL {p.bill.number}</p><p>PROJET DE LOI {p.bill.number}</p></div>
       <div class="pair ltitle"><p>An Act respecting Vishnu Sharma<span data-for-show hidden> and a Summer 2027 co-op placement with <span data-for-name></span></span></p><p>Loi concernant Vishnu Sharma<span data-for-show hidden> et un stage coopératif à l’été 2027 chez <span data-for-name></span></span></p></div>
       <div class="pair reading"><p>{readEn}</p><p>{readFr}</p></div>
-      <div class="pair sponsor"><p>VISHNU SHARMA</p><p>VISHNU SHARMA</p></div>
+      <div class="pair sponsor"><p>Vishnu Sharma</p><p>Vishnu Sharma</p></div>
       <p class="cover-code">{BUILD.sha}</p>
       <p class="cover-parody">Parody. This document is a personal résumé written in the form of a bill. It has not been introduced in Parliament and is not affiliated with the Parliament or Government of Canada. · Parodie. Ce document est un curriculum vitæ personnel rédigé sous forme de projet de loi; il n’a pas été présenté au Parlement et n’est pas affilié au Parlement ni au gouvernement du Canada.</p>
     </section>
 
     <!-- ═════════ summary ═════════ -->
-    <section class="sheet" aria-label="Summary">
+    <section class="sheet summary" aria-label="Summary">
       <div class="pair two">
         <div>
           <h2 class="sum-h">SUMMARY</h2>
@@ -112,14 +113,14 @@ const rows: Row[] = [
         <p>Published under the authority of the Author<br />Available at the following address: {(Astro.site?.href || '') + 'site/'}</p>
         <p>Publié avec l’autorisation de l’auteur<br />Disponible à l’adresse suivante : {(Astro.site?.href || '') + 'site/'}</p>
       </div>
+      <footer class="foot3"><span>{p.bill.year}</span><span>i</span><span>{p.bill.regnal.split(',')[0]}</span></footer>
     </section>
 
     <!-- ═════════ body ═════════ -->
     <section class="sheet body" aria-label="Text of the bill">
-      <header class="run"><span>{p.bill.number}</span><span>{p.bill.number}</span></header>
       <div class="pair two title2">
-        <div><p class="bt">BILL {p.bill.number}</p><p class="lt">An Act respecting Vishnu Sharma</p></div>
-        <div><p class="bt">PROJET DE LOI {p.bill.number}</p><p class="lt">Loi concernant Vishnu Sharma</p></div>
+        <div><p class="ss">{p.bill.session.en.replace('First Session, Forty-fifth Parliament', '1st Session, 45th Parliament')},<br />{p.bill.regnal}</p><p class="hh">HOUSE OF COMMONS OF CANADA</p><p class="bt">BILL {p.bill.number}</p><p class="lt">An Act respecting Vishnu Sharma</p></div>
+        <div><p class="ss">1<sup>re</sup> session, 45<sup>e</sup> législature,<br />{regnalFr}</p><p class="hh">CHAMBRE DES COMMUNES DU CANADA</p><p class="bt">PROJET DE LOI {p.bill.number}</p><p class="lt">Loi concernant Vishnu Sharma</p></div>
       </div>
       <div class="pair two pre">
         <div><p class="pre-h">Preamble</p>{p.preamble.map((w) => <p>{w.en}</p>)}<p>Now, therefore, His Majesty, by and with the advice and consent of the Senate and House of Commons of Canada, enacts as follows:</p></div>
@@ -145,12 +146,12 @@ const rows: Row[] = [
           </div>
         ))}
       </div>
-      <footer class="folio">1</footer>
+      <footer class="foot3"><span>{p.bill.year}</span><span>1</span><span>{p.bill.regnal.split(',')[0]}</span></footer>
     </section>
 
     <!-- ═════════ schedule ═════════ -->
     <section class="sheet" id="schedule" aria-label="Schedule">
-      <header class="run"><span>{p.bill.number}</span><span>{p.bill.number}</span></header>
+      <header class="run"><span><i>An Act respecting Vishnu Sharma</i><br />Schedule</span><span><i>Loi concernant Vishnu Sharma</i><br />Annexe</span></header>
       <div class="pair two sched-h">
         <div><p class="bt">SCHEDULE</p><p class="ref">(Sections 4 to {lastSec})</p></div>
         <div><p class="bt">ANNEXE</p><p class="ref">(articles 4 à {lastSec})</p></div>
@@ -159,7 +160,7 @@ const rows: Row[] = [
         <table><tbody>{p.amendments.slice().reverse().map((a) => <tr><td class="c">{a.cite}</td><td>{a.en}</td></tr>)}</tbody></table>
         <table><tbody>{p.amendments.slice().reverse().map((a) => <tr><td class="c">{a.cite.replace('S.C.', 'L.C.').replace('c.', 'ch.')}</td><td>{a.fr}</td></tr>)}</tbody></table>
       </div>
-      <footer class="folio">2</footer>
+      <footer class="foot3"><span>{p.bill.year}</span><span>2</span><span>{p.bill.regnal.split(',')[0]}</span></footer>
     </section>
   </main>
 
@@ -168,23 +169,28 @@ const rows: Row[] = [
     applyPrivateBill();
   </script>
   <script>
-    // Line numbers every five lines in the outer margins, as on a printed bill.
+    // Line numbers every five lines beside each column, counted per page, as on a printed bill.
     function number() {
       document.querySelectorAll('.ln').forEach((n) => n.remove());
       if (matchMedia('(max-width: 760px)').matches) return;
-      document.querySelectorAll<HTMLElement>('.sheet.body .text, .sheet.body .pre').forEach((block) => {
-        const lh = parseFloat(getComputedStyle(block).lineHeight) || 22;
-        const lines = Math.round(block.offsetHeight / lh);
-        for (let i = 5; i <= lines; i += 5) {
-          for (const side of ['l', 'r']) {
-            const n = document.createElement('span');
-            n.className = `ln ln-${side}`;
-            n.textContent = String(i);
-            n.style.top = `${(i - 1) * lh}px`;
-            n.setAttribute('aria-hidden', 'true');
-            block.appendChild(n);
+      document.querySelectorAll<HTMLElement>('.sheet.body').forEach((sheet) => {
+        let count = 0;
+        sheet.querySelectorAll<HTMLElement>('.pre, .text').forEach((block) => {
+          const lh = parseFloat(getComputedStyle(block).lineHeight) || 21;
+          const lines = Math.round(block.offsetHeight / lh);
+          for (let i = 1; i <= lines; i++) {
+            if ((count + i) % 5) continue;
+            for (const side of ['a', 'b']) {
+              const n = document.createElement('span');
+              n.className = `ln ln-${side}`;
+              n.textContent = String(count + i);
+              n.style.top = `${(i - 1) * lh}px`;
+              n.setAttribute('aria-hidden', 'true');
+              block.appendChild(n);
+            }
           }
-        }
+          count += lines;
+        });
       });
     }
     document.fonts?.ready.then(number);
@@ -201,76 +207,89 @@ const rows: Row[] = [
 
   .desk { padding: 0 16px 60px; display: grid; gap: 28px; justify-items: center; }
   .sheet {
-    --lh: 22px;
-    position: relative; width: min(816px, 100%); min-height: 1056px; padding: 72px 78px 64px;
+    --lh: 21px;
+    --bsans: 'Arimo', Arial, Helvetica, sans-serif;
+    --bserif: 'Gelasio', Georgia, serif;
+    position: relative; width: min(816px, 100%); min-height: 1056px; padding: 64px 72px 72px;
+    display: flex; flex-direction: column;
     background: #fff; color: #111;
     box-shadow: 0 1px 2px rgba(0,0,0,.12), 0 10px 30px -12px rgba(0,0,0,.25);
-    font-family: 'Tinos', 'Times New Roman', Times, serif; font-size: 15px; line-height: var(--lh);
+    font-family: var(--bserif); font-size: 14px; line-height: var(--lh);
   }
   .sheet p { margin: 0; }
-  .pair { display: grid; grid-template-columns: 1fr 1fr; column-gap: 36px; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; column-gap: 40px; }
   .pair > * { min-width: 0; }
 
-  /* cover */
-  .cover { display: flex; flex-direction: column; text-align: center; }
+  /* cover: all sans, as printed */
+  .cover { font-family: var(--bsans); text-align: center; }
   .cover .pair { text-align: center; }
-  .cover .session { font-size: 13.5px; }
-  .cover .house { margin-top: 120px; font-weight: 700; font-size: 15px; letter-spacing: .02em; }
-  .cover .billno { margin-top: 34px; font-weight: 700; font-size: 26px; line-height: 1.2; }
-  .cover .ltitle { margin-top: 34px; font-size: 19px; line-height: 1.35; }
-  .cover .reading { margin-top: 60px; font-size: 13.5px; }
-  .cover .sponsor { margin-top: 26px; font-size: 13.5px; font-weight: 700; }
-  .sheet .cover-code { margin-top: auto; font-size: 11px; text-align: left; color: #555; }
-  .sheet .cover-parody { margin-top: 12px; font-family: var(--sans); font-size: 11px; line-height: 1.45; color: #555; text-align: left; border-top: 1px solid #bbb; padding-top: 8px; }
+  .cover .session { margin-top: 70px; font-size: 12px; line-height: 1.5; }
+  .cover .house { margin-top: 36px; font-size: 15px; letter-spacing: .01em; }
+  .cover .billno { margin-top: 56px; font-size: 27px; font-weight: 400; letter-spacing: .04em; line-height: 1.2; white-space: nowrap; }
+  .cover .ltitle { margin-top: 30px; font-size: 14.5px; line-height: 1.45; }
+  .cover .reading { margin-top: 46px; padding: 9px 0; border-top: 1px solid #111; border-bottom: 1px solid #111; font-size: 12px; column-gap: 40px; }
+  .cover .sponsor { margin-top: auto; font-size: 13px; font-variant-caps: small-caps; letter-spacing: .03em; padding-bottom: 40px; }
+  .sheet .cover-code { font-size: 11px; text-align: left; }
+  .sheet .cover-parody { margin-top: 10px; font-size: 10px; line-height: 1.45; color: #555; text-align: left; border-top: 1px solid #bbb; padding-top: 6px; }
 
   /* summary */
-  .sum-h { margin: 0 0 var(--lh); font-size: 15px; font-weight: 700; text-align: center; letter-spacing: .02em; }
-  .sheet .pair.two p + p { margin-top: var(--lh); }
-  .avail-note { margin-top: var(--lh) !important; }
-  .auth { margin-top: 380px; font-size: 12.5px; line-height: 1.5; color: #333; }
+  .summary { font-family: var(--bsans); font-size: 12.5px; line-height: 1.55; border-top: 0; }
+  .summary::before { content: ''; display: block; border-top: 1.5px solid #111; margin-bottom: 18px; }
+  .sum-h { margin: 0 0 8px; font-size: 13px; font-weight: 700; text-align: left; letter-spacing: .02em; }
+  .summary .pair.two p + p { margin-top: 10px; }
+  .avail-note { margin-top: 10px !important; }
+  .auth { margin-top: auto; padding-bottom: 28px; text-align: center; font-size: 11px; line-height: 1.5; color: #222; }
+
+  /* running heads and folios */
+  .run { display: flex; justify-content: space-between; gap: 40px; margin: -36px 0 18px; font-family: var(--bsans); font-size: 10.5px; line-height: 1.35; color: #333; }
+  .run span:last-child { text-align: left; width: 50%; padding-left: 20px; }
+  .foot3 { position: absolute; left: 72px; right: 72px; bottom: 26px; display: flex; justify-content: space-between; font-family: var(--bsans); font-size: 10.5px; color: #333; }
 
   /* body */
-  .run { position: absolute; top: 34px; left: 78px; right: 78px; display: flex; justify-content: space-between; font-size: 12.5px; color: #333; }
-  .folio { position: absolute; bottom: 28px; left: 0; right: 0; text-align: center; font-size: 12.5px; color: #333; }
-  .title2 { text-align: center; margin-bottom: calc(var(--lh) * 2); }
-  .title2 .bt, .sched-h .bt { font-weight: 700; }
-  .title2 .lt { font-size: 16.5px; }
-  .pre { position: relative; margin-bottom: var(--lh); }
-  .pre-h { font-weight: 700; text-align: center; }
-  .pre p + p { margin-top: 0; text-indent: 1.5em; }
-  .pre .pre-h + p { text-indent: 0; }
+  .title2 { font-family: var(--bsans); text-align: center; padding-top: 14px; border-top: 1.5px solid #111; margin-bottom: calc(var(--lh) * 1.5); }
+  .title2 .ss { font-size: 11.5px; line-height: 1.45; }
+  .title2 .hh { margin-top: 8px !important; font-size: 12px; }
+  .title2 .bt, .sched-h .bt { font-family: var(--bsans); font-weight: 700; font-size: 21px; letter-spacing: .02em; margin-top: 18px !important; }
+  .title2 .lt { margin-top: 6px !important; font-size: 13px; }
+  .pre { position: relative; margin-bottom: var(--lh); font-family: var(--bsans); font-size: 12.5px; text-align: justify; hyphens: auto; }
+  .pre-h { font-weight: 700; text-align: left; margin-bottom: 4px !important; }
+  .pre p + p { margin-top: 6px; }
   .text { position: relative; }
-  .row { display: grid; grid-template-columns: 1fr 1fr; column-gap: 36px; }
-  .row.head { text-align: center; font-weight: 700; margin-top: var(--lh); }
-  .row.head .col p:first-child:not(:only-child) { font-weight: 700; letter-spacing: .04em; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; column-gap: 40px; }
+  .row.head { text-align: center; font-family: var(--bsans); margin-top: calc(var(--lh) * 1.2); }
+  .row.head .col p:first-child:not(:only-child) { font-size: 11.5px; letter-spacing: .06em; }
+  .row.head .col p:last-child { font-size: 17px; }
   .row.prov { margin-top: var(--lh); scroll-margin-top: 20px; }
-  .mn { font-family: var(--sans); font-weight: 700; font-size: 13.5px; }
+  .mn { font-family: var(--bsans); font-weight: 700; font-size: 12.5px; margin-bottom: 2px !important; }
   .pv { text-align: justify; hyphens: auto; }
-  .pv > p { text-indent: 0; }
-  .pv .sn { font-weight: 700; margin-right: .6em; float: left; }
+  .pv .sn { font-weight: 700; margin-right: .5em; float: left; }
+  .pv b { font-weight: 700; }
   .pv .def { padding-left: 1.2em; text-indent: -1.2em; clear: left; }
-  .pv .para { padding-left: 2.4em; position: relative; }
-  .pv .para .pl { position: absolute; left: .8em; }
-  .pv .sub { padding-left: 2.4em; position: relative; }
-  .pv .sub .sl { position: absolute; left: 0; }
+  .pv .para { padding-left: 2.6em; position: relative; margin-top: 4px !important; }
+  .pv .para .pl { position: absolute; left: .4em; font-weight: 700; }
+  .pv .sub { padding-left: 2.3em; position: relative; }
+  .pv .sub .sl { position: absolute; left: 0; font-weight: 700; }
   .pv .sub:first-of-type { padding-left: 0; }
   .pv .sub:first-of-type .sl { position: static; margin-right: .4em; }
-  .ln { position: absolute; font-size: 10.5px; color: #555; line-height: var(--lh); font-variant-numeric: tabular-nums; }
-  .ln-l { left: -44px; width: 24px; text-align: right; }
-  .ln-r { right: -44px; width: 24px; text-align: left; }
+  .ln { position: absolute; font-family: var(--bsans); font-size: 9.5px; color: #444; line-height: var(--lh); font-variant-numeric: tabular-nums; width: 22px; text-align: center; }
+  .ln-a { left: calc(50% - 20px); }
+  .ln-b { right: -30px; }
 
   /* schedule */
   .sched-h { text-align: center; margin-bottom: var(--lh); }
   .sched-h .ref { font-style: italic; }
-  .sheet table { border-collapse: collapse; width: 100%; font-size: 14px; }
-  .sheet td { padding: 0 8px var(--lh) 0; vertical-align: top; }
-  .sheet td.c { white-space: nowrap; width: 8.5em; }
+  .sheet table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+  .sheet td { padding: 0 8px 12px 0; vertical-align: top; }
+  .sheet td.c { white-space: nowrap; width: 8.5em; font-family: var(--bsans); font-size: 12px; }
 
   @media (max-width: 760px) {
     .sheet { padding: 48px 22px 48px; min-height: 0; font-size: 15.5px; }
-    .run { left: 22px; right: 22px; top: 16px; }
+    .run { margin-top: -28px; }
+    .foot3 { left: 22px; right: 22px; }
     .pair, .row { grid-template-columns: 1fr; row-gap: var(--lh); }
-    .cover .house { margin-top: 48px; }
+    .cover .session { margin-top: 20px; }
+    .cover .house { margin-top: 28px; }
+    .cover .sponsor { margin-top: 40px; }
     .auth { margin-top: 60px; }
   }
   @media (prefers-color-scheme: dark) { :root:not([data-theme='light']) .sheet { box-shadow: 0 10px 30px -12px rgba(0,0,0,.8); } }
