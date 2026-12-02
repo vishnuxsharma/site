@@ -520,47 +520,56 @@
       {
         "artist": "Frank Ocean",
         "track": "Self Control",
-        "color": "#f2a65a"
+        "color": "#f2a65a",
+        "spotify": "5GUYJTQap5F3RDQiCOJhrS"
       },
       {
         "artist": "Drake",
         "track": "Star67",
-        "color": "#c9a26b"
+        "color": "#c9a26b",
+        "spotify": "1crrtpW6HanJsSxRdiLICD"
       },
       {
         "artist": "Daniel Caesar",
         "track": "Who Hurt You?",
-        "color": "#d4553f"
+        "color": "#d4553f",
+        "spotify": "3fX3N9yUo3hNatc2BbJDLs"
       },
       {
         "artist": "Clairo",
         "track": "4EVER",
-        "color": "#8fb8de"
+        "color": "#8fb8de",
+        "spotify": "26yohWYLPKCCP7X7rwKedJ"
       },
       {
         "artist": "Men I Trust",
         "track": "You Deserve This",
-        "color": "#e9c46a"
+        "color": "#e9c46a",
+        "spotify": "294NusLyTV6cRxJVjCqxML"
       },
       {
         "artist": "Mac Miller",
         "track": "Woods",
-        "color": "#7fa37a"
+        "color": "#7fa37a",
+        "spotify": "3Qa944OTMZkg8DHjET8JQv"
       },
       {
         "artist": "Karan Aujla",
         "track": "Admirin' You",
-        "color": "#b56576"
+        "color": "#b56576",
+        "spotify": "4m6VYa8yw1a5DoDm2PmRG2"
       },
       {
         "artist": "Diljit Dosanjh",
         "track": "Ishq Di Baajiyaan",
-        "color": "#e07a5f"
+        "color": "#e07a5f",
+        "spotify": "6gHVMInOPMsA4ujf0nWHSt"
       },
       {
         "artist": "Hers",
         "track": "What Once Was",
-        "color": "#9d8bc4"
+        "color": "#9d8bc4",
+        "spotify": "1XrSjpNe49IiygZfzb74pk"
       }
     ],
     "books": [
@@ -628,5 +637,10 @@
   "summary": {
     "en": "This enactment sets out the qualifications of Vishnu Sharma, a student of Arts and Business at the University of Waterloo majoring in Political Science and Legal Studies, now completing a Sales and Marketing co-op term at Armodilo Display Solutions. It provides for a co-operative work term commencing in May 2027.",
     "fr": "Le texte énonce les compétences de Vishnu Sharma, aux études en arts et commerce à l’Université de Waterloo avec majeures en science politique et en études juridiques, qui termine actuellement un stage en ventes et marketing chez Armodilo Display Solutions. Il prévoit un stage coopératif débutant en mai 2027."
+  },
+  "redacted": {
+    "num": "8.1",
+    "en": "Vishnu considers Frank Ocean’s “Self Control” the finest four minutes of recorded music, makes a lasagna soup that is better than it has any right to be, and would, if asked, still pitch Re-Fill tomorrow.",
+    "fr": "Vishnu considère « Self Control » de Frank Ocean comme les quatre plus belles minutes de musique enregistrée, prépare une soupe lasagne meilleure qu’elle ne devrait l’être et, si on le lui demandait, présenterait encore Re-Fill demain."
   }
 }

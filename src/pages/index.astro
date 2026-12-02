@@ -5,6 +5,8 @@ import Prov from '../components/Prov.astro';
 import Stamp from '../components/Stamp.astro';
 import { BUILD } from '../lib/build';
 import p from '../../content/profile.json';
+const gc = p.analytics?.goatcounter;
+const R = p.redacted;
 
 const lastSec = Math.max(...p.experience.map((x) => x.section), ...p.ventures.map((x) => x.section));
 const skillsSec = lastSec + 1, langSec = lastSec + 2, forceSec = lastSec + 3;
@@ -30,8 +32,8 @@ const list = (xs: string[], and: string) => `${xs.slice(0, -1).join(', ')} ${and
   <header class="masthead">
     <a class="mh-name" href={url('/')}>Vishnu Sharma</a>
     <nav class="mh-nav" aria-label="Site">
-      <a href={url('/office/')}>The Office</a>
-      <a href={url('/bill/')}>Print edition</a>
+      <a href={url('/office/')} data-keep-for data-track="nav-office">The Office</a>
+      <a href={url('/bill/')} data-keep-for data-track="nav-bill">Print edition</a>
       <span class="mh-lang"><a href="#" data-lang="en" aria-current="true">English</a> | <a href="#" data-lang="fr">Français</a></span>
     </nav>
   </header>
@@ -43,6 +45,10 @@ const list = (xs: string[], and: string) => `${xs.slice(0, -1).join(', ')} ${and
         <span lang="en"><span class="sc">Bill {p.bill.number}</span> · An Act respecting Vishnu Sharma</span>
         <span lang="fr"><span class="sc">Projet de loi {p.bill.number}</span> · Loi concernant Vishnu Sharma</span>
       </p>
+      <p class="for-line" data-for-show hidden>
+        <span lang="en">Private bill · prepared for <b data-for-name></b></span>
+        <span lang="fr">Projet de loi d’intérêt privé · préparé pour <b data-for-name></b></span>
+      </p>
       <div class="front-grid">
         <div>
           <h1>{p.name}</h1>
@@ -50,10 +56,10 @@ const list = (xs: string[], and: string) => `${xs.slice(0, -1).join(', ')} ${and
           <p class="standfirst" lang="fr">Arts et commerce à l’Université de Waterloo, majeures en science politique et en études juridiques. Actuellement en stage en ventes et marketing chez Armodilo Display Solutions, à Kitchener.</p>
           <p class="avail"><span lang="en"><strong>Available for a Summer 2027 co-op</strong> (May to August).</span><span lang="fr"><strong>Disponible pour un stage à l’été 2027</strong> (mai à août).</span></p>
           <p class="contact">
-            <a href={`mailto:${p.email}`}>{p.email}</a>
+            <a href={`mailto:${p.email}`} data-track="email">{p.email}</a>
             <button class="textbtn" type="button" data-copy-email><span lang="en">copy</span><span lang="fr">copier</span></button>
             <span class="dot" aria-hidden="true">·</span>
-            <a href={p.linkedin} rel="noopener">LinkedIn</a>
+            <a href={p.linkedin} rel="noopener" data-track="linkedin">LinkedIn</a>
             {p.resumePdf && <><span class="dot" aria-hidden="true">·</span><a href={url(p.resumePdf)}>Résumé (PDF)</a></>}
             <span class="dot" aria-hidden="true">·</span>
             <span>English, Français, ਪੰਜਾਬੀ, हिन्दी</span>
@@ -93,6 +99,8 @@ const list = (xs: string[], and: string) => `${xs.slice(0, -1).join(', ')} ${and
       <h2 class="part"><span lang="en">Preamble</span><span lang="fr">Préambule</span></h2>
       <div class="preamble">
         {p.preamble.map((w) => (<><p lang="en">{w.en}</p><p lang="fr">{w.fr}</p></>))}
+        <p lang="en" data-for-show hidden>Whereas <span data-for-name></span> is looking for a co-operative education student for the Summer 2027 term, and the said Vishnu would like to be that student;</p>
+        <p lang="fr" data-for-show hidden>Attendu que <span data-for-name></span> cherche un ou une stagiaire en enseignement coopératif pour le trimestre d’été 2027, et que Vishnu aimerait être cette personne;</p>
         <p lang="en" class="enacts">Now, therefore, His Majesty, by and with the advice and consent of the Senate and House of Commons of Canada, enacts as follows:</p>
         <p lang="fr" class="enacts">Sa Majesté, sur l’avis et avec le consentement du Sénat et de la Chambre des communes du Canada, édicte :</p>
       </div>
@@ -154,6 +162,17 @@ const list = (xs: string[], and: string) => `${xs.slice(0, -1).join(', ')} ${and
           </div>
         </Prov>
       ))}
+
+      <Prov id="annex" num={R.num} noteEn="Redacted" noteFr="Caviardé">
+        <div slot="en">
+          <p><a class="redacted" href={url('/office/#cabinet')} data-keep-for data-track="redacted-click" title="Classified. The unredacted copy is in the Office."><span class="bar" aria-hidden="true">{R.en}</span><span class="sr-only">Redacted provision.</span></a></p>
+          <p class="redact-note">Withheld from this edition. The unredacted copy is held in <a href={url('/office/#cabinet')} data-keep-for data-track="redacted-note">the Office</a>, filing cabinet, bottom drawer.</p>
+        </div>
+        <div slot="fr">
+          <p><a class="redacted" href={url('/office/#cabinet')} data-keep-for data-track="redacted-click" title="Classifié. La version non caviardée se trouve dans le bureau."><span class="bar" aria-hidden="true">{R.fr}</span><span class="sr-only">Disposition caviardée.</span></a></p>
+          <p class="redact-note">Retenu dans la présente édition. La version non caviardée se trouve dans <a href={url('/office/#cabinet')} data-keep-for data-track="redacted-note">le bureau</a>, classeur, tiroir du bas.</p>
+        </div>
+      </Prov>
 
       <h2 class="part"><span lang="en"><span class="sc">Part 3</span>Ventures and Leadership</span><span lang="fr"><span class="sc">Partie 3</span>Entreprises et leadership</span></h2>
       {p.ventures.map((x) => (
@@ -223,7 +242,7 @@ const list = (xs: string[], and: string) => `${xs.slice(0, -1).join(', ')} ${and
         <h2 lang="fr">Le bureau</h2>
         <p lang="en">The same material, as a small pixel-art office on Parliament Hill after hours: the filing cabinet holds the experience, the record crate holds the music, and there is a bill on the desk you can sign. There is also a cat.</p>
         <p lang="fr">Le même contenu, sous forme d’un petit bureau en pixel art sur la Colline du Parlement, la nuit : le classeur contient l’expérience, la caisse de disques la musique, et un projet de loi attend votre signature sur le bureau. Il y a aussi un chat.</p>
-        <p><a href={url('/office/')}><span lang="en">Enter the Office</span><span lang="fr">Entrer dans le bureau</span></a></p>
+        <p><a href={url('/office/')} data-keep-for data-track="office-note"><span lang="en">Enter the Office</span><span lang="fr">Entrer dans le bureau</span></a></p>
       </div>
     </aside>
   </main>
@@ -231,9 +250,11 @@ const list = (xs: string[], and: string) => `${xs.slice(0, -1).join(', ')} ${and
   <footer class="colophon">
     <p class="disclaimer" lang="en"><b>This is a parody.</b> It is a personal résumé written in the form of a bill. It is not a bill of the House of Commons, has not been introduced in Parliament, and is not affiliated with or endorsed by the Parliament or Government of Canada.</p>
     <p class="disclaimer" lang="fr"><b>Ceci est une parodie.</b> Il s’agit d’un curriculum vitæ personnel rédigé sous forme de projet de loi. Ce n’est pas un projet de loi de la Chambre des communes, il n’a pas été présenté au Parlement et n’est ni affilié au Parlement ou au gouvernement du Canada ni approuvé par ceux-ci.</p>
+    {gc && <p class="meta"><span lang="en">Visits to this site are counted anonymously.</span><span lang="fr">Les visites sont comptées de façon anonyme.</span></p>}
     <p class="meta">
       <span lang="en">Published under the authority of the author.</span><span lang="fr">Publié avec l’autorisation de l’auteur.</span>
       <a href={url('/bill/')}><span lang="en">Print edition</span><span lang="fr">Version imprimée</span></a> ·
+      <a href={url('/credits/')}><span lang="en">Photo credits</span><span lang="fr">Crédits photo</span></a> ·
       <a href={url('/act.json')}>act.json</a> ·
       <a href={`${BUILD.repo}/commit/${BUILD.sha}`} rel="noopener">{BUILD.sha}</a>
     </p>
@@ -360,6 +381,14 @@ const list = (xs: string[], and: string) => `${xs.slice(0, -1).join(', ')} ${and
   .amend .cite { width: 10em; white-space: nowrap; font-family: var(--sans); font-size: 15px; }
   .amend .cite a { text-decoration: none; }
   @media (max-width: 560px) { .amend .yr { display: none; } }
+
+  .for-line { margin: 0 0 10px; padding: 6px 0 6px 12px; border-left: 3px solid var(--commons); font-family: var(--sans); font-size: 15px; color: var(--ink-2); }
+  .for-line b { color: var(--ink); }
+  .redacted { text-decoration: none; cursor: pointer; }
+  .redacted .bar { background: var(--ink); color: transparent; user-select: none; -webkit-user-select: none; box-decoration-break: clone; -webkit-box-decoration-break: clone; padding: 0 2px; line-height: 1.9; transition: background .2s; }
+  .redacted:hover .bar, .redacted:focus-visible .bar { background: var(--commons); }
+  .redact-note { font-family: var(--sans); font-size: 14.5px; font-style: italic; color: var(--ink-3); }
+  .redact-note a { color: var(--ink-2); }
 
   /* ═════════ Office note ═════════ */
   .office-note { margin-top: 72px; padding-top: 18px; border-top: 1px solid var(--rule); display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 24px; max-width: 760px; }

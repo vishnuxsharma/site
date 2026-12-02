@@ -9,6 +9,7 @@ import { Cat } from './cat';
 import { drawText, label, measure } from './pixelfont';
 import * as music from './music';
 import { url } from '../url';
+import { track } from '../track';
 import { ACT_TITLES, certificateHTML, certificatePNG, encode, newBillNumber, type Assent } from '../certificate';
 
 const profile: Profile = JSON.parse(document.getElementById('profile-data')!.textContent!);
@@ -495,6 +496,7 @@ function showPanel(id: string, panelId: string) {
   if (!dlg.open) dlg.showModal();
   dlgBody.scrollTop = 0;
   markSeen(id);
+  track(`office/${id}`);
   history.replaceState(null, '', `#${id}`);
   if (panelId === 'bill') wireBill();
   if (panelId === 'records') syncMusic();
@@ -519,6 +521,16 @@ dlg.addEventListener('click', (e) => {
     if (!soundOn) { soundOn = true; syncSound(); }
     music.toggle();
     syncMusic();
+  }
+  const play = target.closest<HTMLElement>('[data-play]');
+  if (play) {
+    const id = play.dataset.play!;
+    if (!/^[A-Za-z0-9]{22}$/.test(id)) return;
+    music.stop(); syncMusic();
+    const deck = dlgBody.querySelector<HTMLElement>('.deck')!;
+    deck.innerHTML = `<iframe title="Spotify player" src="https://open.spotify.com/embed/track/${id}?utm_source=generator&theme=0" width="100%" height="152" frameborder="0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>`;
+    dlgBody.querySelectorAll('[data-play]').forEach((b) => b.toggleAttribute('aria-current', b === play));
+    track(`spotify/${id}`);
   }
   if (target.closest('[data-action="pet"]')) {
     dlg.close();

@@ -11,8 +11,9 @@ export interface Profile {
   ventures: { id: string; org: string; role: L; place: string; dates: L; points: L[]; logo?: string }[];
   education: { id: string; school: string; credential: L; dates: string }[];
   languages: { en: string; level: L; hello: string }[];
+  redacted?: { num: string; en: string; fr: string };
   personal: {
-    records: { artist: string; track: string; color: string }[];
+    records: { artist: string; track: string; color: string; spotify: string }[];
     books: { title: string; by: string; note: string }[];
     shows: { title: string; note: string }[];
     games: { title: string; note: string }[];
@@ -24,7 +25,8 @@ export interface Profile {
 
 export interface Panel { kicker: string; title: string; html: string }
 
-const spotify = (q: string) => `https://open.spotify.com/search/${encodeURIComponent(q)}`;
+const photo = (file: string, alt: string, credit: string) =>
+  `<figure class="pphoto"><img src="${url(`/media/commons/${file}.webp`)}" alt="${esc(alt)}" loading="lazy"/><figcaption>${credit} · <a href="${url('/credits/')}">credits</a></figcaption></figure>`;
 
 export function panel(id: string, p: Profile): Panel {
   switch (id) {
@@ -38,7 +40,11 @@ export function panel(id: string, p: Profile): Panel {
             <h3>${esc(x.role.en)}</h3>
             <p class="where">${esc(x.place)}</p>
             <ul>${x.points.map((pt) => `<li>${esc(cap(pt.en))}</li>`).join('')}</ul>
-          </section>`).join('') + `<p class="more"><a href="${url('/')}#${p.experience[0].id}">Read the full Act →</a></p>`,
+          </section>`).join('') + (p.redacted ? `
+          <section class="file annex">
+            <header><span class="tab">Bottom drawer · Classified</span><span class="when">Clause ${esc(p.redacted.num)}, unredacted</span></header>
+            <p>${esc(p.redacted.en)}</p>
+          </section>` : '') + `<p class="more"><a href="${url('/')}#${p.experience[0].id}">Read the full Act</a></p>`,
       };
 
     case 'frames': {
@@ -70,6 +76,7 @@ export function panel(id: string, p: Profile): Panel {
         kicker: 'The window · Wellington Street',
         title: 'Ottawa, after hours',
         html: `
+          ${photo('peace-tower-twilight', 'The Peace Tower on Parliament Hill at twilight', 'Peace Tower at twilight. Photo: Leafsfan67, CC BY-SA 3.0')}
           <p class="lede">The Peace Tower clock says it’s late. The lights in here say someone’s still working.</p>
           <dl class="kv">
             <div><dt>Status</dt><dd>${esc(p.status.en)}</dd></div>
@@ -99,7 +106,9 @@ export function panel(id: string, p: Profile): Panel {
       return {
         kicker: 'Bookshelf',
         title: 'On the shelf',
-        html: `<div class="shelf">${p.personal.books.map((b) => `
+        html: `${photo('library-interior', 'The reading room of the Library of Parliament', 'Library of Parliament. Photo: DavidWEnstrom, CC BY-SA 4.0')}
+          <p class="lede">The good stuff is down the hall in the Library. These are the ones that stay on the desk.</p>
+          <div class="shelf">${p.personal.books.map((b) => `
           <section class="book"><h3>${esc(b.title)}</h3><p class="by">${esc(b.by)}</p><p>${esc(b.note)}</p></section>`).join('')}
           <section class="book comic"><h3>Spider-Man</h3><p class="by">Anything, any era</p><p>Filed under “required reading.”</p></section></div>`,
       };
@@ -120,11 +129,11 @@ export function panel(id: string, p: Profile): Panel {
         kicker: 'Record player',
         title: 'The late-night crate',
         html: `
-          <p class="lede">Put a record on. <button class="btn primary" type="button" data-action="music">▶ Play the house loop</button></p>
-          <p class="fine">The loop is an original instrumental made for this office. The real songs are one click away.</p>
+          <p class="lede">Pick a record. It plays right here.</p>
+          <div class="deck" aria-live="polite"><p class="fine">Nothing on the platter yet. Choose one below, or <button class="textbtn" type="button" data-action="music">play the house loop</button> (an original instrumental made for this office).</p></div>
           <ol class="crate">${p.personal.records.map((r) => `
-            <li><span class="vinyl" style="--c:${esc(r.color)}"></span><span class="t"><strong>${esc(r.track)}</strong><span>${esc(r.artist)}</span></span>
-            <a href="${spotify(`${r.track} ${r.artist}`)}" target="_blank" rel="noopener">Spotify ↗</a></li>`).join('')}</ol>`,
+            <li><button type="button" data-play="${esc(r.spotify)}" aria-label="Play ${esc(r.track)} by ${esc(r.artist)}"><span class="vinyl" style="--c:${esc(r.color)}"></span><span class="t"><strong>${esc(r.track)}</strong><span>${esc(r.artist)}</span></span><span class="go">Play</span></button></li>`).join('')}</ol>
+          <p class="fine">Players are Spotify’s official embeds; Spotify sets its own cookies when one loads.</p>`,
       };
 
     case 'kitchen':
@@ -188,6 +197,7 @@ export function panel(id: string, p: Profile): Panel {
 }
 
 function cap(s: string) {
-  const t = s.replace(/(;| and)?[;.]?\s*$/, '');
-  return t.charAt(0).toUpperCase() + t.slice(1) + '.';
+  let t = s.trim().replace(/;\s*(and)?\s*$/, '').replace(/\s+and$/, '');
+  if (!/[.!?]["”’»]?$/.test(t)) t += '.';
+  return t.charAt(0).toUpperCase() + t.slice(1);
 }
