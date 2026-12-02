@@ -1,0 +1,178 @@
+// An original, mellow late-night loop for the turntable, synthesised live with Web Audio:
+// soft electric-piano chords, a round bass, brushed hats and vinyl crackle. Plus tiny UI blips.
+
+let ctx: AudioContext | null = null;
+let master: GainNode | null = null;
+let playing = false;
+let timer: number | null = null;
+let nextTime = 0;
+let step = 0;
+let crackle: AudioBufferSourceNode | null = null;
+
+const BPM = 74;
+const STEP = 60 / BPM / 2; // eighth notes
+
+// Dmaj7 – Bm9 – Gmaj7 – A6sus  (MIDI numbers)
+const CHORDS = [
+  [50, 57, 61, 64, 66],
+  [47, 54, 57, 61, 62],
+  [43, 54, 59, 62, 66],
+  [45, 52, 57, 62, 64],
+];
+const BASS = [38, 35, 31, 33];
+
+const hz = (m: number) => 440 * Math.pow(2, (m - 69) / 12);
+
+function ensure() {
+  if (ctx) return ctx;
+  const AC = window.AudioContext || (window as any).webkitAudioContext;
+  ctx = new AC();
+  master = ctx.createGain();
+  master.gain.value = 0.0001;
+  const lp = ctx.createBiquadFilter();
+  lp.type = 'lowpass';
+  lp.frequency.value = 2200;
+  master.connect(lp).connect(ctx.destination);
+  return ctx;
+}
+
+function keys(t: number, notes: number[], dur: number) {
+  const a = ctx!;
+  notes.forEach((n, i) => {
+    const o = a.createOscillator();
+    const o2 = a.createOscillator();
+    const g = a.createGain();
+    o.type = 'sine';
+    o2.type = 'triangle';
+    o.frequency.value = hz(n + 12);
+    o2.frequency.value = hz(n + 12) * 1.003;
+    const st = t + i * 0.012; // slight strum
+    g.gain.setValueAtTime(0, st);
+    g.gain.linearRampToValueAtTime(0.05, st + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.018, st + 0.6);
+    g.gain.exponentialRampToValueAtTime(0.0001, st + dur);
+    o.connect(g); o2.connect(g); g.connect(master!);
+    o.start(st); o2.start(st);
+    o.stop(st + dur + 0.05); o2.stop(st + dur + 0.05);
+  });
+}
+
+function bass(t: number, n: number, dur: number) {
+  const a = ctx!;
+  const o = a.createOscillator();
+  const g = a.createGain();
+  o.type = 'sine';
+  o.frequency.value = hz(n);
+  g.gain.setValueAtTime(0, t);
+  g.gain.linearRampToValueAtTime(0.22, t + 0.02);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g).connect(master!);
+  o.start(t); o.stop(t + dur + 0.05);
+}
+
+function noiseBuf(len: number) {
+  const a = ctx!;
+  const b = a.createBuffer(1, a.sampleRate * len, a.sampleRate);
+  const d = b.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  return b;
+}
+
+function hat(t: number, v: number) {
+  const a = ctx!;
+  const s = a.createBufferSource();
+  s.buffer = noiseBuf(0.08);
+  const f = a.createBiquadFilter();
+  f.type = 'highpass'; f.frequency.value = 7000;
+  const g = a.createGain();
+  g.gain.setValueAtTime(v, t);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.06);
+  s.connect(f).connect(g).connect(master!);
+  s.start(t);
+}
+
+function kick(t: number) {
+  const a = ctx!;
+  const o = a.createOscillator();
+  const g = a.createGain();
+  o.frequency.setValueAtTime(110, t);
+  o.frequency.exponentialRampToValueAtTime(40, t + 0.18);
+  g.gain.setValueAtTime(0.35, t);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.25);
+  o.connect(g).connect(master!);
+  o.start(t); o.stop(t + 0.3);
+}
+
+function startCrackle() {
+  const a = ctx!;
+  const b = a.createBuffer(1, a.sampleRate * 2, a.sampleRate);
+  const d = b.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = Math.random() < 0.0009 ? (Math.random() * 2 - 1) * 0.6 : (Math.random() * 2 - 1) * 0.004;
+  crackle = a.createBufferSource();
+  crackle.buffer = b;
+  crackle.loop = true;
+  const g = a.createGain();
+  g.gain.value = 0.5;
+  crackle.connect(g).connect(master!);
+  crackle.start();
+}
+
+function schedule() {
+  const a = ctx!;
+  while (nextTime < a.currentTime + 0.25) {
+    const bar = Math.floor(step / 8) % CHORDS.length;
+    const s = step % 8;
+    if (s === 0) { keys(nextTime, CHORDS[bar], STEP * 7); bass(nextTime, BASS[bar], STEP * 3); }
+    if (s === 3) keys(nextTime, CHORDS[bar].slice(2), STEP * 3);
+    if (s === 5) bass(nextTime, BASS[bar] + 7, STEP * 2);
+    if (s === 0 || s === 5) kick(nextTime);
+    hat(nextTime + (s % 2 ? STEP * 0.12 : 0), s % 2 ? 0.025 : 0.04); // lazy swing
+    nextTime += STEP;
+    step++;
+  }
+}
+
+export function isPlaying() { return playing; }
+
+export function play() {
+  const a = ensure();
+  a.resume();
+  if (playing) return;
+  playing = true;
+  nextTime = a.currentTime + 0.1;
+  step = 0;
+  master!.gain.cancelScheduledValues(a.currentTime);
+  master!.gain.setValueAtTime(0.0001, a.currentTime);
+  master!.gain.exponentialRampToValueAtTime(0.7, a.currentTime + 1.2);
+  startCrackle();
+  timer = window.setInterval(schedule, 60);
+  schedule();
+}
+
+export function stop() {
+  if (!ctx || !playing) return;
+  playing = false;
+  master!.gain.cancelScheduledValues(ctx.currentTime);
+  master!.gain.setValueAtTime(master!.gain.value, ctx.currentTime);
+  master!.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.6);
+  if (timer) clearInterval(timer);
+  timer = null;
+  const c = crackle;
+  setTimeout(() => c?.stop(), 700);
+}
+
+export function toggle() { playing ? stop() : play(); return playing; }
+
+/** Short UI blip (respects the sound setting via the caller). */
+export function blip(freq = 660, dur = 0.07) {
+  const a = ensure();
+  a.resume();
+  const o = a.createOscillator();
+  const g = a.createGain();
+  o.type = 'square';
+  o.frequency.value = freq;
+  g.gain.setValueAtTime(0.03, a.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.0001, a.currentTime + dur);
+  o.connect(g).connect(a.destination);
+  o.start(); o.stop(a.currentTime + dur + 0.02);
+}
