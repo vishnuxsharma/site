@@ -8,7 +8,7 @@ import p from '../../content/profile.json';
 const gc = p.analytics?.goatcounter;
 const R = p.redacted;
 
-const lastSec = Math.max(...p.experience.map((x) => x.section), ...p.ventures.map((x) => x.section));
+const lastSec = Math.max(...p.experience.map((x) => x.section), ...p.research.map((x) => x.section), ...p.ventures.map((x) => x.section));
 const skillsSec = lastSec + 1, langSec = lastSec + 2, forceSec = lastSec + 3;
 const contents = [
   { id: 's1', num: 1, en: 'Short title', fr: 'Titre abrégé' },
@@ -16,6 +16,7 @@ const contents = [
   { id: 's3', num: 3, en: 'Purpose', fr: 'Objet' },
   { id: 's4', num: 4, en: 'Studies', fr: 'Études' },
   ...p.experience.map((x) => ({ id: x.id, num: x.section, en: x.org, fr: x.org })),
+  ...p.research.map((x) => ({ id: x.id, num: x.section, en: x.org, fr: x.org })),
   ...p.ventures.map((x) => ({ id: x.id, num: x.section, en: x.org, fr: x.org })),
   { id: 'skills', num: skillsSec, en: 'Competencies', fr: 'Compétences' },
   { id: 'languages', num: langSec, en: 'Languages', fr: 'Langues' },
@@ -29,13 +30,14 @@ const edge: string[] = [];
 for (let i = 0; i <= 50; i++) edge.push(`${(rnd() * 5).toFixed(1)}px ${(i * 2)}%`);
 for (let i = 50; i >= 0; i--) edge.push(`calc(100% - ${(rnd() * 5).toFixed(1)}px) ${(i * 2)}%`);
 const ragged = `polygon(${edge.join(', ')})`;
+const BRAND = /^(Microsoft|HubSpot|Google|Canva|Figma|B2B)/;
 const lc = (s: string) => (/^[A-ZÀ-Ý][a-zà-ÿ]/.test(s) ? s[0].toLowerCase() + s.slice(1) : s);
 const list = (xs: string[], and: string) => `${xs.slice(0, -1).join(', ')} ${and} ${xs.at(-1)}`;
 ---
 <Base
   bodyClass="desk"
   title="Vishnu Sharma · Bill C-519"
-  description="Vishnu Sharma: Arts & Business at the University of Waterloo (Political Science, Legal Studies), Sales & Marketing co-op. Available for a Summer 2027 co-op."
+  description="Vishnu Sharma: Honours Political Science and Arts & Business (Co-op) at the University of Waterloo, Sales & Marketing co-op. Available for a Summer 2027 co-op."
 >
   <link slot="head" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=Pinyon+Script&family=UnifrakturMaguntia&display=swap" />
   <header class="masthead">
@@ -65,8 +67,8 @@ const list = (xs: string[], and: string) => `${xs.slice(0, -1).join(', ')} ${and
         <div>
           <h1><span class="h1-pre" lang="en">An Act respecting</span><span class="h1-pre" lang="fr">Loi concernant</span><span class="h1-name">{p.name}</span></h1>
           <div class="flourish" aria-hidden="true"><span>❦</span></div>
-          <p class="standfirst" lang="en">Arts &amp; Business at the University of Waterloo, majoring in Political Science and Legal Studies. Currently a Sales &amp; Marketing co-op at Armodilo Display Solutions in Kitchener.</p>
-          <p class="standfirst" lang="fr">Arts et commerce à l’Université de Waterloo, majeures en science politique et en études juridiques. Actuellement en stage en ventes et marketing chez Armodilo Display Solutions, à Kitchener.</p>
+          <p class="standfirst" lang="en">Honours Political Science and Arts &amp; Business (Co-op) at the University of Waterloo. Currently a Sales &amp; Marketing co-op at Armodilo Display Solutions in Kitchener.</p>
+          <p class="standfirst" lang="fr">Science politique (spécialisation) et arts et commerce (régime coopératif) à l’Université de Waterloo. Actuellement en stage en ventes et marketing chez Armodilo Display Solutions, à Kitchener.</p>
           <p class="avail"><span lang="en"><strong>Available for a Summer 2027 co-op</strong> (May to August).</span><span lang="fr"><strong>Disponible pour un stage à l’été 2027</strong> (mai à août).</span></p>
           <p class="contact">
             <a href={`mailto:${p.email}`} data-track="email">{p.email}</a>
@@ -75,7 +77,7 @@ const list = (xs: string[], and: string) => `${xs.slice(0, -1).join(', ')} ${and
             <a href={p.linkedin} rel="noopener" data-track="linkedin">LinkedIn</a>
             {p.resumePdf && <><span class="dot" aria-hidden="true">·</span><a href={url(p.resumePdf)} data-track="resume"><span lang="en">Résumé (PDF)</span><span lang="fr">CV (PDF)</span></a></>}
             <span class="dot" aria-hidden="true">·</span>
-            <span>English, Français, ਪੰਜਾਬੀ, हिन्दी</span>
+            <span>English, Français, हिन्दी, ਪੰਜਾਬੀ, <span lang="ur" dir="rtl">اردو</span></span>
           </p>
           <p class="offrecord"><span lang="en">Off the record: <a href={url('/office/')} data-keep-for data-track="offrecord">walk around my office</a>. Optional, but there is a dog.</span><span lang="fr">Hors procès-verbal : <a href={url('/office/')} data-keep-for data-track="offrecord">visitez mon bureau</a>. Facultatif, mais il y a un chien.</span></p>
         </div>
@@ -160,7 +162,7 @@ const list = (xs: string[], and: string) => `${xs.slice(0, -1).join(', ')} ${and
       <h2 class="part"><span lang="en"><span class="sc">Part 1</span>Education</span><span lang="fr"><span class="sc">Partie 1</span>Études</span></h2>
       <Prov id="s4" num="4" noteEn="Studies" noteFr="Études">
         <div slot="en">{p.education.map((e, i) => (<p class="sub"><span class="subn">({i + 1})</span>{e.school}: {e.credential.en}{e.dates && `, ${e.dates}`}.</p>))}</div>
-        <div slot="fr">{p.education.map((e, i) => (<p class="sub"><span class="subn">({i + 1})</span>{e.school} : {e.credential.fr}{e.dates && `, ${e.dates.replace('to', 'à')}`}.</p>))}</div>
+        <div slot="fr">{p.education.map((e, i) => (<p class="sub"><span class="subn">({i + 1})</span>{e.school} : {e.credential.fr}{e.dates && `, ${e.dates.replace('to', 'à').replace('expected', 'diplôme prévu en')}`}.</p>))}</div>
       </Prov>
 
       <h2 class="part"><span lang="en"><span class="sc">Part 2</span>Professional Service</span><span lang="fr"><span class="sc">Partie 2</span>Expérience professionnelle</span></h2>
@@ -188,7 +190,23 @@ const list = (xs: string[], and: string) => `${xs.slice(0, -1).join(', ')} ${and
         </div>
       </Prov>
 
-      <h2 class="part"><span lang="en"><span class="sc">Part 3</span>Ventures and Leadership</span><span lang="fr"><span class="sc">Partie 3</span>Entreprises et leadership</span></h2>
+      <h2 class="part"><span lang="en"><span class="sc">Part 3</span>Policy Research</span><span lang="fr"><span class="sc">Partie 3</span>Recherche sur les politiques</span></h2>
+      {p.research.map((x) => (
+        <Prov id={x.id} num={x.section} noteEn={x.org} noteFr={x.org}>
+          <div slot="en">
+            <p><b>{x.role.en}</b>, {x.org}, <i>{x.title.en}</i>, {x.dates.en}. In this capacity, Vishnu</p>
+            <ol class="paras">{x.points.map((pt) => <li>{pt.en}</li>)}</ol>
+            <p class="paper"><a href={url(x.pdf)} data-track="essay">“{x.paper.en}”</a> <span class="paper-meta">(research essay, PDF)</span></p>
+          </div>
+          <div slot="fr">
+            <p><b>{x.role.fr}</b>, {x.org}, <i>{x.title.fr}</i>, {x.dates.fr}. À ce titre, Vishnu :</p>
+            <ol class="paras">{x.points.map((pt) => <li>{pt.fr}</li>)}</ol>
+            <p class="paper"><a href={url(x.pdf)} data-track="essay">« {x.paper.fr} »</a> <span class="paper-meta">(essai de recherche en anglais, PDF)</span></p>
+          </div>
+        </Prov>
+      ))}
+
+      <h2 class="part"><span lang="en"><span class="sc">Part 4</span>Ventures and Leadership</span><span lang="fr"><span class="sc">Partie 4</span>Entreprises et leadership</span></h2>
       {p.ventures.map((x) => (
         <Prov id={x.id} num={x.section} noteEn={x.org} noteFr={x.org}>
           <div slot="en">
@@ -202,23 +220,23 @@ const list = (xs: string[], and: string) => `${xs.slice(0, -1).join(', ')} ${and
         </Prov>
       ))}
 
-      <h2 class="part"><span lang="en"><span class="sc">Part 4</span>Competencies</span><span lang="fr"><span class="sc">Partie 4</span>Compétences</span></h2>
+      <h2 class="part"><span lang="en"><span class="sc">Part 5</span>Competencies</span><span lang="fr"><span class="sc">Partie 5</span>Compétences</span></h2>
       <Prov id="skills" num={skillsSec} noteEn="Competencies" noteFr="Compétences">
-        <p slot="en">Vishnu is deemed competent in {list(p.skills.map((s) => (s.en.startsWith('Microsoft') ? s.en : lc(s.en))), 'and')}.</p>
-        <p slot="fr">Vishnu est réputé·e compétent·e en {list(p.skills.map((s) => (s.fr.startsWith('Microsoft') ? s.fr : lc(s.fr))), 'et')}.</p>
+        <p slot="en">Vishnu is deemed competent in {list(p.skills.map((s) => (BRAND.test(s.en) ? s.en : lc(s.en))), 'and')}.</p>
+        <p slot="fr">Vishnu est réputé·e compétent·e en {list(p.skills.map((s) => (BRAND.test(s.fr) ? s.fr : lc(s.fr))), 'et')}.</p>
       </Prov>
       <Prov id="languages" num={langSec} noteEn="Languages" noteFr="Langues">
         <div slot="en">
-          <p>Vishnu may be addressed in either official language, and also in Punjabi or Hindi.</p>
+          <p>Vishnu may be addressed in either official language, and also in Hindi, Punjabi or Urdu.</p>
           <table class="langs"><tbody>{p.languages.map((l) => <tr><td class="hello">{l.hello}</td><td>{l.en}</td><td class="lvl">{l.level.en}</td></tr>)}</tbody></table>
         </div>
         <div slot="fr">
-          <p>On peut s’adresser à Vishnu dans l’une ou l’autre des langues officielles, ainsi qu’en pendjabi ou en hindi.</p>
+          <p>On peut s’adresser à Vishnu dans l’une ou l’autre des langues officielles, ainsi qu’en hindi, en pendjabi ou en ourdou.</p>
           <table class="langs"><tbody>{p.languages.map((l) => <tr><td class="hello">{l.hello}</td><td>{l.fr}</td><td class="lvl">{l.level.fr}</td></tr>)}</tbody></table>
         </div>
       </Prov>
 
-      <h2 class="part"><span lang="en"><span class="sc">Part 5</span>Coming into Force</span><span lang="fr"><span class="sc">Partie 5</span>Entrée en vigueur</span></h2>
+      <h2 class="part"><span lang="en"><span class="sc">Part 6</span>Coming into Force</span><span lang="fr"><span class="sc">Partie 6</span>Entrée en vigueur</span></h2>
       <Prov id="in-force" num={forceSec} noteEn="Email" noteFr="Courriel">
         <p slot="en">This Act comes into force on the day on which the Employer writes to <a href={`mailto:${p.email}`}>{p.email}</a> or sends a message on <a href={p.linkedin} rel="noopener">LinkedIn</a>.</p>
         <p slot="fr">La présente loi entre en vigueur le jour où l’employeur écrit à <a href={`mailto:${p.email}`}>{p.email}</a> ou envoie un message sur <a href={p.linkedin} rel="noopener">LinkedIn</a>.</p>
@@ -394,6 +412,8 @@ const list = (xs: string[], and: string) => `${xs.slice(0, -1).join(', ')} ${and
   .standfirst { margin: 10px 0 0; font-size: 21px; line-height: 1.45; color: var(--ink-2); max-width: 34em; }
   .avail { margin: 14px 0 0; font-size: 21px; }
   .avail strong { font-weight: 400; color: var(--rubric); font-family: 'IM Fell English SC', Georgia, serif; letter-spacing: .02em; font-size: 1.08em; }
+  .paper { margin: 6px 0 0; }
+  .paper-meta { color: var(--ink-2); font-size: .92em; }
   .offrecord { margin: 10px 0 0; font-style: italic; font-size: 16.5px; color: var(--ink-2); }
   .offrecord a { font-style: normal; }
   .contact { margin: 12px 0 0; display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: baseline; font-size: 18px; color: var(--ink-2); }

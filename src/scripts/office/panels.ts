@@ -9,6 +9,7 @@ export interface Profile {
   status: { en: string; fr: string; now: L };
   experience: { id: string; org: string; role: L; place: string; dates: L; points: L[] }[];
   ventures: { id: string; org: string; role: L; place: string; dates: L; points: L[]; logo?: string }[];
+  research: { id: string; org: string; title: L; role: L; dates: L; points: L[]; pdf: string; paper: L }[];
   education: { id: string; school: string; credential: L; dates: string }[];
   languages: { en: string; level: L; hello: string }[];
   redacted?: { num: string; en: string; fr: string };
@@ -60,7 +61,7 @@ export function panel(id: string, p: Profile): Panel {
         html: `<div class="wall">
           <figure class="fr fr-photo"><img src="${url('/media/mirror.webp')}" alt="Vishnu in a vintage shop mirror" loading="lazy"/><figcaption>Field research, vintage division</figcaption></figure>
           ${p.education.map((e) => `<figure class="fr fr-diploma"><div class="dip"><p class="dip-k">${esc(e.school)}</p><p class="dip-t">${esc(e.credential.en)}</p>${e.dates ? `<p class="dip-d">${esc(e.dates)}</p>` : ''}</div></figure>`).join('')}
-          <figure class="fr fr-cheque"><div class="cheque"><p class="cq-k">PAY TO THE ORDER OF <b>RE-FILL</b></p><p class="cq-amt">$1,000.00</p><p class="cq-m">Pitch competition grant · founded at 15</p></div></figure>
+          <figure class="fr fr-cheque"><div class="cheque"><p class="cq-k">PAY TO THE ORDER OF <b>RE-FILL</b></p><p class="cq-amt">$1,000.00</p><p class="cq-m">Grant · 50+ stakeholder interviews</p></div></figure>
           <figure class="fr fr-logo">${refill.logo ? `<img src="${url(refill.logo)}" alt="Re-Fill logo" loading="lazy"/>` : ''}<figcaption>${esc(refill.org)}: ${esc(refill.role.en)}. A snack-subscription service. Paused; the logo is not.</figcaption></figure>
           <figure class="fr fr-pennant"><div class="pennant">FLOWBOAT</div><figcaption>${esc(flow.role.en)}, ${esc(flow.dates.en)}</figcaption></figure>
         </div>`,
@@ -103,6 +104,7 @@ export function panel(id: string, p: Profile): Panel {
           <div class="shelfrow">${p.personal.books.map((b, i) => `
             <div class="bk bk-${i}"><span class="bk-t">${esc(b.title)}</span><span class="bk-a">${esc(b.by)}</span><p>${esc(b.note)}</p></div>`).join('')}
             <div class="bk bk-spidey"><span class="bk-t">Spider-Man</span><span class="bk-a">any era</span><p>Filed under “required reading.”</p></div>
+            ${p.research.map((r) => `<a class="bk bk-paper" href="${url(r.pdf)}" data-track="essay-office"><span class="bk-t">${esc(r.paper.en.split(':')[0])}</span><span class="bk-a">Vishnu Sharma · ${esc(r.org)}</span><p>${esc(r.paper.en.split(':').slice(1).join(':').trim())}. Read the paper (PDF) →</p></a>`).join('')}
           </div>`,
       };
 

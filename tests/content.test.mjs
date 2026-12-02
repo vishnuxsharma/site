@@ -23,6 +23,7 @@ test('every amendment points at a real section', () => {
   const ids = new Set([
     ...profile.experience.map((x) => x.id),
     ...profile.ventures.map((x) => x.id),
+    ...(profile.research || []).map((x) => x.id),
     ...profile.education.map((x) => x.id),
   ]);
   for (const a of profile.amendments) assert.ok(ids.has(a.ref), `amendment ${a.cite} → missing #${a.ref}`);

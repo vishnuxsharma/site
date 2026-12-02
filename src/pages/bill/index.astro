@@ -7,7 +7,7 @@ import Base from '../../layouts/Base.astro';
 import { BUILD } from '../../lib/build';
 import p from '../../../content/profile.json';
 
-const lastSec = Math.max(...p.experience.map((x) => x.section), ...p.ventures.map((x) => x.section));
+const lastSec = Math.max(...p.experience.map((x) => x.section), ...p.research.map((x) => x.section), ...p.ventures.map((x) => x.section));
 const skillsSec = lastSec + 1, langSec = lastSec + 2, forceSec = lastSec + 3;
 const d = new Date(p.bill.firstReading + 'T12:00:00');
 const readEn = `FIRST READING, ${d.toLocaleString('en-CA', { month: 'long' }).toUpperCase()} ${d.getDate()}, ${d.getFullYear()}`;
@@ -40,7 +40,7 @@ const rows: Row[] = [
   {
     id: 's4', num: 4, noteEn: 'Studies', noteFr: 'Études',
     en: p.education.map((e, i) => `<p class="sub"><span class="sl">(${i + 1})</span>${esc(e.school)}: ${esc(e.credential.en)}${e.dates ? `, ${e.dates}` : ''}.</p>`).join(''),
-    fr: p.education.map((e, i) => `<p class="sub"><span class="sl">(${i + 1})</span>${esc(e.school)} : ${esc(e.credential.fr)}${e.dates ? `, ${e.dates.replace('to', 'à')}` : ''}.</p>`).join(''),
+    fr: p.education.map((e, i) => `<p class="sub"><span class="sl">(${i + 1})</span>${esc(e.school)} : ${esc(e.credential.fr)}${e.dates ? `, ${e.dates.replace('to', 'à').replace('expected', 'diplôme prévu en')}` : ''}.</p>`).join(''),
   },
   { head: ['PART 2|Professional Service', 'PARTIE 2|Expérience professionnelle'], en: '', fr: '' },
   ...p.experience.map((x) => ({
@@ -48,24 +48,30 @@ const rows: Row[] = [
     en: `<p><b>${esc(x.role.en)}</b>, ${esc(x.org)}, ${x.place}, ${x.dates.en}. In this capacity, Vishnu</p>${paras(x.points, 'en')}`,
     fr: `<p><b>${esc(x.role.fr)}</b>, ${esc(x.org)}, ${x.place}, ${x.dates.fr}. À ce titre, Vishnu :</p>${paras(x.points, 'fr').replace(/\((\w)\)/g, '$1)')}`,
   })),
-  { head: ['PART 3|Ventures and Leadership', 'PARTIE 3|Entreprises et leadership'], en: '', fr: '' },
+  { head: ['PART 3|Policy Research', 'PARTIE 3|Recherche sur les politiques'], en: '', fr: '' },
+  ...p.research.map((x) => ({
+    id: x.id, num: x.section, noteEn: x.org, noteFr: x.org,
+    en: `<p><b>${esc(x.role.en)}</b>, ${esc(x.org)}, <i>${esc(x.title.en)}</i>, ${x.dates.en}. In this capacity, Vishnu</p>${paras(x.points, 'en')}<p>The paper, “${esc(x.paper.en)}”, is available at vishnuxsharma.github.io/site.</p>`,
+    fr: `<p><b>${esc(x.role.fr)}</b>, ${esc(x.org)}, <i>${esc(x.title.fr)}</i>, ${x.dates.fr}. À ce titre, Vishnu :</p>${paras(x.points, 'fr').replace(/\((\w)\)/g, '$1)')}<p>L’essai, « ${esc(x.paper.fr)} », est accessible à vishnuxsharma.github.io/site.</p>`,
+  })),
+  { head: ['PART 4|Ventures and Leadership', 'PARTIE 4|Entreprises et leadership'], en: '', fr: '' },
   ...p.ventures.map((x) => ({
     id: x.id, num: x.section, noteEn: x.org, noteFr: x.org,
     en: `<p><b>${esc(x.role.en)}</b>, ${esc(x.org)}, ${x.place}, ${x.dates.en}. In this capacity, Vishnu</p>${paras(x.points, 'en')}`,
     fr: `<p><b>${esc(x.role.fr)}</b>, ${esc(x.org)}, ${x.place}, ${x.dates.fr}. À ce titre, Vishnu :</p>${paras(x.points, 'fr').replace(/\((\w)\)/g, '$1)')}`,
   })),
-  { head: ['PART 4|Competencies', 'PARTIE 4|Compétences'], en: '', fr: '' },
+  { head: ['PART 5|Competencies', 'PARTIE 5|Compétences'], en: '', fr: '' },
   {
     id: 'skills', num: skillsSec, noteEn: 'Competencies', noteFr: 'Compétences',
-    en: `<p>Vishnu is deemed competent in ${esc(list(p.skills.map((s) => lc(s.en)), 'and'))}.</p>`,
-    fr: `<p>Vishnu est réputé·e compétent·e en ${esc(list(p.skills.map((s) => lc(s.fr)), 'et'))}.</p>`,
+    en: `<p>Vishnu is deemed competent in ${esc(list(p.skills.map((s) => (/^(Microsoft|HubSpot|Google|Canva|Figma|B2B)/.test(s.en) ? s.en : lc(s.en))), 'and'))}.</p>`,
+    fr: `<p>Vishnu est réputé·e compétent·e en ${esc(list(p.skills.map((s) => (/^(Microsoft|HubSpot|Google|Canva|Figma|B2B)/.test(s.fr) ? s.fr : lc(s.fr))), 'et'))}.</p>`,
   },
   {
     id: 'languages', num: langSec, noteEn: 'Languages', noteFr: 'Langues',
-    en: `<p>Vishnu may be addressed in either official language, and also in Punjabi (${p.languages[2].hello}) or Hindi (${p.languages[3].hello}).</p>`,
-    fr: `<p>On peut s’adresser à Vishnu dans l’une ou l’autre des langues officielles, ainsi qu’en pendjabi (${p.languages[2].hello}) ou en hindi (${p.languages[3].hello}).</p>`,
+    en: `<p>Vishnu may be addressed in either official language, and also in Hindi (${p.languages[2].hello}), Punjabi (${p.languages[3].hello}) or Urdu (<span lang="ur" dir="rtl">${p.languages[4].hello}</span>).</p>`,
+    fr: `<p>On peut s’adresser à Vishnu dans l’une ou l’autre des langues officielles, ainsi qu’en hindi (${p.languages[2].hello}), en pendjabi (${p.languages[3].hello}) ou en ourdou (<span lang="ur" dir="rtl">${p.languages[4].hello}</span>).</p>`,
   },
-  { head: ['PART 5|Coming into Force', 'PARTIE 5|Entrée en vigueur'], en: '', fr: '' },
+  { head: ['PART 6|Coming into Force', 'PARTIE 6|Entrée en vigueur'], en: '', fr: '' },
   {
     id: 'in-force', num: forceSec, noteEn: 'Email', noteFr: 'Courriel',
     en: `<p>This Act comes into force on the day on which the Employer writes to ${p.email}.</p>`,
