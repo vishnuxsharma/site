@@ -521,55 +521,64 @@
         "artist": "Frank Ocean",
         "track": "Self Control",
         "color": "#f2a65a",
-        "spotify": "5GUYJTQap5F3RDQiCOJhrS"
+        "spotify": "5GUYJTQap5F3RDQiCOJhrS",
+        "cover": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e02c5649add07ed3720be9d5526"
       },
       {
         "artist": "Drake",
         "track": "Star67",
         "color": "#c9a26b",
-        "spotify": "1crrtpW6HanJsSxRdiLICD"
+        "spotify": "1crrtpW6HanJsSxRdiLICD",
+        "cover": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e02999336f9d65444ba75ca9927"
       },
       {
         "artist": "Daniel Caesar",
         "track": "Who Hurt You?",
         "color": "#d4553f",
-        "spotify": "3fX3N9yUo3hNatc2BbJDLs"
+        "spotify": "3fX3N9yUo3hNatc2BbJDLs",
+        "cover": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e0213ab3821b8143ab08cab5021"
       },
       {
         "artist": "Clairo",
         "track": "4EVER",
         "color": "#8fb8de",
-        "spotify": "26yohWYLPKCCP7X7rwKedJ"
+        "spotify": "26yohWYLPKCCP7X7rwKedJ",
+        "cover": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e02bf94e27360806b5aa5025f93"
       },
       {
         "artist": "Men I Trust",
         "track": "You Deserve This",
         "color": "#e9c46a",
-        "spotify": "294NusLyTV6cRxJVjCqxML"
+        "spotify": "294NusLyTV6cRxJVjCqxML",
+        "cover": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e02186d5ab142e22ab70fbced5f"
       },
       {
         "artist": "Mac Miller",
         "track": "Woods",
         "color": "#7fa37a",
-        "spotify": "3Qa944OTMZkg8DHjET8JQv"
+        "spotify": "3Qa944OTMZkg8DHjET8JQv",
+        "cover": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e02d9d8f1a08476cd347fbea313"
       },
       {
         "artist": "Karan Aujla",
         "track": "Admirin' You",
         "color": "#b56576",
-        "spotify": "4m6VYa8yw1a5DoDm2PmRG2"
+        "spotify": "4m6VYa8yw1a5DoDm2PmRG2",
+        "cover": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e02bc0ea09896599d2d8c2417f2"
       },
       {
         "artist": "Diljit Dosanjh",
         "track": "Ishq Di Baajiyaan",
         "color": "#e07a5f",
-        "spotify": "6gHVMInOPMsA4ujf0nWHSt"
+        "spotify": "6gHVMInOPMsA4ujf0nWHSt",
+        "cover": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e02812487194156bd6146ffa6c9"
       },
       {
         "artist": "Hers",
         "track": "What Once Was",
         "color": "#9d8bc4",
-        "spotify": "1XrSjpNe49IiygZfzb74pk"
+        "spotify": "1XrSjpNe49IiygZfzb74pk",
+        "cover": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e02fc1bc1cf80c431c2bdbde601"
       }
     ],
     "books": [
@@ -623,7 +632,11 @@
       "Cactus Club",
       "JOEY",
       "Earls"
-    ]
+    ],
+    "boxing": {
+      "gym": "SydFit",
+      "note": "Amateur boxer. Hands up, chin down."
+    }
   },
   "availability": {
     "ring": "AVAILABLE FOR CO-OP · BILL C-519 · ",

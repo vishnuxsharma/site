@@ -21,7 +21,7 @@ Both read from one file: [`content/profile.json`](content/profile.json).
   - a camera that follows you on small screens
   - "Commons 3×5", a hand-drawn bitmap font
   - speech bubbles, footstep dust and blinking
-  - Hansard the cat, who wanders, naps and can be petted (with synthesized purrs)
+  - Rambo the dog, a tri-coloured Aussie in a bow tie who wanders, naps, herds you around and can be petted
 
 ## Run it locally
 
@@ -60,7 +60,7 @@ Linking straight to an object in the Office works too: `/office/#records`, `/off
 | Act interactions (lenses, rail, palette, shortcuts) | `src/scripts/act.ts`, `src/scripts/palette.ts` |
 | Press pass + rubber stamp | `src/components/PressPass.astro`, `src/components/Stamp.astro` |
 | Pixel font | `src/scripts/office/pixelfont.ts` |
-| Hansard the cat | `src/scripts/office/cat.ts` |
+| Rambo the dog | `src/scripts/office/dog.ts` |
 | Build metadata | `src/lib/build.ts` |
 | JSON edition | `src/pages/act.json.ts` |
 

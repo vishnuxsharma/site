@@ -96,10 +96,10 @@ export const THINGS: Thing[] = [
     spot: [19, 11], face: 'right', quip: "CHILI'S ON.",
   },
   {
-    id: 'door', label: 'The door', panel: 'door',
+    id: 'door', label: 'Exit to the show', panel: 'door',
     block: [],
     hit: { x: 152, y: 214, w: 48, h: 26 },
-    spot: [10, 13], face: 'down', quip: "LEAVING SO SOON?",
+    spot: [10, 13], face: 'down', quip: "IS THAT... MUSIC?",
   },
 ];
 

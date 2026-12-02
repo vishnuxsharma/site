@@ -5,9 +5,11 @@ import { W, H, T, THINGS, START, buildSolid, findPath, nearestOpen, type Thing, 
 import { buildBackground, buildSprites, buildLighting, buildGlow, canvas, rect, type Sprite } from './art';
 import { buildPlayer } from './sprite';
 import { panel, type Profile } from './panels';
-import { Cat } from './cat';
+import { Dog } from './dog';
 import { drawText, label, measure } from './pixelfont';
 import * as music from './music';
+import { mountBox } from './box';
+import { mountVenue } from './concert';
 import { url } from '../url';
 import { track } from '../track';
 import { ACT_TITLES, certificateHTML, certificatePNG, encode, newBillNumber, type Assent } from '../certificate';
@@ -31,7 +33,7 @@ try { soundOn = localStorage.getItem('vs-sound') !== 'off'; } catch {}
 // ───────────── World state ─────────────
 const solid = buildSolid();
 const frames = buildPlayer();
-const cat = new Cat(solid);
+const dog = new Dog(solid);
 let bg: HTMLCanvasElement;
 let sprites: Sprite[] = [];
 let darkness: HTMLCanvasElement;
@@ -48,7 +50,7 @@ const player = {
   dustT: 0,
 };
 
-type Target = { kind: 'thing'; t: Thing } | { kind: 'cat' };
+type Target = { kind: 'thing'; t: Thing } | { kind: 'dog' };
 const keys = new Set<string>();
 let near: Target | null = null;
 let hover: Target | null = null;
@@ -91,24 +93,21 @@ async function init() {
   requestAnimationFrame(loop);
 
   const hash = location.hash.slice(1);
-  if (hash === 'cat') { hideIntro(); openCat(); return; }
+  if (hash === 'dog') { hideIntro(); openDog(); return; }
+  if (hash === 'venue') { hideIntro(); enterVenue(); return; }
   const t = THINGS.find((x) => x.id === hash || x.panel === hash);
   if (t) { hideIntro(); teleportTo(t); openThing(t); }
 }
 
 // ───────────── Layout + camera ─────────────
 function fit() {
-  const r = wrap.getBoundingClientRect();
-  const fitS = Math.min(r.width / W, r.height / H);
-  if (fitS >= 2) {
-    cam.s = Math.floor(fitS);
-    cam.w = W; cam.h = H;
-  } else {
-    // small screens: zoom in and follow the player
-    cam.s = Math.max(2, Math.min(3, Math.floor((r.height / H) * 4) / 4, Math.floor((r.width / 120) * 4) / 4));
-    cam.w = Math.min(W, Math.floor(r.width / cam.s));
-    cam.h = Math.min(H, Math.floor(r.height / cam.s));
-  }
+  // Fill the whole window: scale so the room covers the screen, and let the camera
+  // follow the player across whatever does not fit.
+  const vw = innerWidth, vh = innerHeight;
+  const cover = Math.max(vw / W, vh / H);
+  cam.s = Math.max(2, cover);
+  cam.w = Math.min(W, Math.ceil(vw / cam.s));
+  cam.h = Math.min(H, Math.ceil(vh / cam.s));
   stage.width = cam.w;
   stage.height = cam.h;
   ctx.imageSmoothingEnabled = false;
@@ -140,9 +139,9 @@ function blocked(x: number, y: number) {
 function walkTo(target: Target | null, tile?: [number, number]) {
   let goal: [number, number];
   if (target?.kind === 'thing') goal = target.t.spot;
-  else if (target?.kind === 'cat') {
-    const [cx, cy] = cat.tile;
-    goal = [[cx - 1, cy], [cx + 1, cy], [cx, cy + 1], [cx, cy - 1]].find(([x, y]) => solid[y]?.[x] === false) as [number, number] || cat.tile;
+  else if (target?.kind === 'dog') {
+    const [cx, cy] = dog.tile;
+    goal = [[cx - 1, cy], [cx + 1, cy], [cx, cy + 1], [cx, cy - 1]].find(([x, y]) => solid[y]?.[x] === false) as [number, number] || dog.tile;
   } else goal = tile!;
   const path = findPath(solid, tileOf(player.x, player.y), goal);
   if (!path) return;
@@ -163,7 +162,7 @@ function arrive() {
   player.pending = null;
   if (!t) return;
   if (t.kind === 'thing') { player.dir = t.t.face; openThing(t.t); }
-  else openCat();
+  else openDog();
 }
 
 function say(text: string) {
@@ -171,7 +170,7 @@ function say(text: string) {
 }
 
 function update(dt: number) {
-  cat.update(dt, player, reduced);
+  dog.update(dt, player, reduced);
   dust.forEach((d) => (d.t += dt));
   while (dust.length && dust[0].t > 0.5) dust.shift();
   if (bubble) { bubble.t += dt; if (bubble.t > 2.6) bubble = null; }
@@ -217,24 +216,24 @@ function update(dt: number) {
     if (player.dustT > 0.22 && !reduced) { player.dustT = 0; dust.push({ x: player.x + (Math.random() * 4 - 2), y: player.y - 1, t: 0 }); }
   }
 
-  // nearest interactable (furniture or the cat)
+  // nearest interactable (furniture or the dog)
   let best: Target | null = null, bd = 22;
   for (const t of THINGS) {
     const d = Math.hypot(t.spot[0] * T + 8 - player.x, t.spot[1] * T + 12 - player.y);
     if (d < bd) { bd = d; best = { kind: 'thing', t }; }
   }
-  if (Math.hypot(cat.x - player.x, cat.y - player.y) < 20) best = { kind: 'cat' };
+  if (Math.hypot(dog.x - player.x, dog.y - player.y) < 20) best = { kind: 'dog' };
   if (key(best) !== key(near)) {
     near = best;
     if (near) {
       prompt.hidden = false;
-      prompt.querySelector('.p-label')!.textContent = near.kind === 'cat' ? 'Pet Hansard' : near.t.label;
+      prompt.querySelector('.p-label')!.textContent = near.kind === 'dog' ? 'Pet Rambo' : near.t.label;
       if (soundOn) music.blip(880, 0.04);
       if (near.kind === 'thing' && !said.has(near.t.id)) { said.add(near.t.id); say(near.t.quip); }
     } else prompt.hidden = true;
   }
 }
-const key = (t: Target | null) => (t ? (t.kind === 'cat' ? 'cat' : t.t.id) : '');
+const key = (t: Target | null) => (t ? (t.kind === 'dog' ? 'dog' : t.t.id) : '');
 
 // ───────────── Rendering ─────────────
 let time = 0;
@@ -313,15 +312,15 @@ function brackets(r: { x: number; y: number; w: number; h: number }, col: string
     c.fillRect(cx - (sx > 0 ? 1 : 0), sy > 0 ? cy - 1 : cy - k + 1, 1, k);
   }
 }
-const catRect = () => ({ x: Math.round(cat.x - 7), y: Math.round(cat.y - 9), w: 14, h: 11 });
-const rectOf = (t: Target) => (t.kind === 'cat' ? catRect() : t.t.hit);
+const dogRect = () => ({ x: Math.round(dog.x - 8), y: Math.round(dog.y - 12), w: 16, h: 14 });
+const rectOf = (t: Target) => (t.kind === 'dog' ? dogRect() : t.t.hit);
 
 function render() {
   c.drawImage(bg, 0, 0);
   animated();
   const list: { base: number; draw: () => void }[] = sprites.map((s) => ({ base: s.base, draw: () => c.drawImage(s.cv, s.x, s.y) }));
   list.push({ base: player.y, draw: drawPlayer });
-  list.push({ base: cat.base, draw: () => cat.draw(c, time, (t, x, y, col) => drawText(c, t, x, y, col)) });
+  list.push({ base: dog.base, draw: () => dog.draw(c, time, (t, x, y, col) => drawText(c, t, x, y, col)) });
   list.sort((a, b) => a.base - b.base).forEach((d) => d.draw());
   animatedOnSprites();
 
@@ -337,7 +336,7 @@ function render() {
   if (near) {
     const r = rectOf(near);
     brackets(r, '#ffc46b');
-    const text = near.kind === 'cat' ? 'HANSARD ♥' : near.t.label;
+    const text = near.kind === 'dog' ? 'RAMBO ♥' : near.t.label;
     const top = Math.max(12, r.y - 2);
     const cx = Math.max(measure(text) / 2 + 4, Math.min(W - measure(text) / 2 - 4, r.x + r.w / 2));
     label(c, text, cx, top);
@@ -371,14 +370,14 @@ function loop(now: number) {
 const KEYMAP: Record<string, string> = { W: 'w', A: 'a', S: 's', D: 'd' };
 const MOVE = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'w', 'a', 's', 'd'];
 addEventListener('keydown', (e) => {
-  if (dlg.open) return;
+  if (dlg.open || venue) return;
   const k = KEYMAP[e.key] || e.key;
   if (!intro.hidden && (['Enter', ' '].includes(k) || MOVE.includes(k))) hideIntro();
   if ((e.target as HTMLElement).closest('input, textarea, select, button, a')) return;
   if (MOVE.includes(k)) { keys.add(k); e.preventDefault(); }
   else if ((k === 'e' || k === 'E' || k === 'Enter' || k === ' ') && near && !paused) {
     e.preventDefault();
-    if (near.kind === 'cat') openCat(); else { player.dir = near.t.face; openThing(near.t); }
+    if (near.kind === 'dog') openDog(); else { player.dir = near.t.face; openThing(near.t); }
   }
 });
 addEventListener('keyup', (e) => keys.delete(KEYMAP[e.key] || e.key));
@@ -389,8 +388,8 @@ function toBase(e: PointerEvent): [number, number] {
   return [((e.clientX - r.left) / r.width) * cam.w + cam.x, ((e.clientY - r.top) / r.height) * cam.h + cam.y];
 }
 function targetAt(x: number, y: number): Target | null {
-  const cr = catRect();
-  if (x >= cr.x - 2 && x <= cr.x + cr.w + 2 && y >= cr.y - 2 && y <= cr.y + cr.h + 2) return { kind: 'cat' };
+  const cr = dogRect();
+  if (x >= cr.x - 2 && x <= cr.x + cr.w + 2 && y >= cr.y - 2 && y <= cr.y + cr.h + 2) return { kind: 'dog' };
   const hits = THINGS.filter((t) => x >= t.hit.x && x <= t.hit.x + t.hit.w && y >= t.hit.y && y <= t.hit.y + t.hit.h);
   const t = hits.sort((a, b) => a.hit.w * a.hit.h - b.hit.w * b.hit.h)[0];
   return t ? { kind: 'thing', t } : null;
@@ -416,7 +415,7 @@ stage.addEventListener('pointermove', (e) => {
 stage.addEventListener('pointerleave', () => { hover = null; });
 prompt.addEventListener('click', () => {
   if (!near) return;
-  if (near.kind === 'cat') openCat(); else { player.dir = near.t.face; openThing(near.t); }
+  if (near.kind === 'dog') openDog(); else { player.dir = near.t.face; openThing(near.t); }
 });
 
 // ───────────── Intro ─────────────
@@ -434,7 +433,7 @@ const dir = $<HTMLDivElement>('#directory');
 const seen = new Set<string>();
 const TOTAL = THINGS.length + 1;
 dir.innerHTML = THINGS.map((t) => `<button type="button" data-id="${t.id}"><span class="dot"></span>${t.label}</button>`).join('')
-  + `<button type="button" data-id="cat"><span class="dot"></span>Hansard (the cat)</button>`;
+  + `<button type="button" data-id="dog"><span class="dot"></span>Rambo (the dog)</button>`;
 $('#seen-count').textContent = `0/${TOTAL}`;
 dir.addEventListener('click', (e) => {
   const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-id]');
@@ -442,7 +441,7 @@ dir.addEventListener('click', (e) => {
   hideIntro();
   $('#menu-toggle').setAttribute('aria-expanded', 'false');
   dir.classList.remove('open');
-  if (b.dataset.id === 'cat') { if (reduced) openCat(); else walkTo({ kind: 'cat' }); return; }
+  if (b.dataset.id === 'dog') { if (reduced) openDog(); else walkTo({ kind: 'dog' }); return; }
   const t = THINGS.find((x) => x.id === b.dataset.id)!;
   if (reduced) { teleportTo(t); openThing(t); } else walkTo({ kind: 'thing', t });
 });
@@ -472,6 +471,17 @@ function syncMusic() {
 }
 $('#np-stop').addEventListener('click', () => { music.stop(); syncMusic(); });
 
+// ───────────── True full screen ─────────────
+const fsBtn = document.querySelector<HTMLButtonElement>('#fullscreen');
+function toggleFullscreen() {
+  if (document.fullscreenElement) document.exitFullscreen?.();
+  else document.documentElement.requestFullscreen?.().catch(() => {});
+}
+fsBtn?.addEventListener('click', toggleFullscreen);
+if (!document.documentElement.requestFullscreen && fsBtn) fsBtn.hidden = true;
+addEventListener('keydown', (e) => { if ((e.key === 'f' || e.key === 'F') && !dlg.open && !(e.target as HTMLElement).closest('input, textarea')) toggleFullscreen(); });
+document.addEventListener('fullscreenchange', () => { fsBtn?.setAttribute('aria-pressed', String(!!document.fullscreenElement)); setTimeout(fit, 50); });
+
 // ───────────── Panels ─────────────
 const dlgBody = $<HTMLDivElement>('#panel-body');
 const dlgTitle = $<HTMLHeadingElement>('#panel-title');
@@ -500,18 +510,52 @@ function showPanel(id: string, panelId: string) {
   history.replaceState(null, '', `#${id}`);
   if (panelId === 'bill') wireBill();
   if (panelId === 'records') syncMusic();
+  if (panelId === 'screen') {
+    const host = dlgBody.querySelector<HTMLElement>('[data-game="box"]');
+    if (host) unmountGame = mountBox(host, { blip: (f, d) => music.blip(f, d), on: () => soundOn });
+  }
 }
-function openThing(t: Thing) { showPanel(t.id, t.panel); }
-function openCat() {
-  cat.pet();
-  if (soundOn) { music.meow(); setTimeout(() => music.purr(1.6), 380); }
-  setTimeout(() => showPanel('cat', 'cat'), reduced ? 0 : 650);
-}
+function openThing(t: Thing) { if (t.id === 'door') enterVenue(); else showPanel(t.id, t.panel); }
 
-dlg.addEventListener('close', () => {
+// ───────────── Out the door: the venue ─────────────
+let venue: ReturnType<typeof mountVenue> | null = null;
+function enterVenue() {
+  if (venue) return;
+  paused = true; keys.clear(); prompt.hidden = true; near = null;
+  music.stop(); syncMusic();
+  document.body.classList.add('in-venue');
+  venue = mountVenue(document.body, {
+    frames, reduced, sound: () => soundOn,
+    onExit: exitVenue,
+    onPass: () => showPanel('door', 'door'),
+  });
+  markSeen('door');
+  track('office/venue');
+  history.replaceState(null, '', '#venue');
+}
+function exitVenue() {
+  if (!venue) return;
+  venue.destroy(); venue = null;
+  document.body.classList.remove('in-venue');
+  const door = THINGS.find((x) => x.id === 'door')!;
+  teleportTo(door); player.dir = 'up';
   paused = false;
   history.replaceState(null, '', location.pathname);
   stage.focus({ preventScroll: true });
+  setTimeout(() => say('WHAT A NIGHT.'), 300);
+}
+function openDog() {
+  dog.pet();
+  if (soundOn) { music.woof(); setTimeout(() => music.pant(1.4), 420); }
+  setTimeout(() => showPanel('dog', 'dog'), reduced ? 0 : 650);
+}
+
+let unmountGame: (() => void) | null = null;
+dlg.addEventListener('close', () => {
+  unmountGame?.(); unmountGame = null;
+  paused = !!venue;
+  history.replaceState(null, '', venue ? '#venue' : location.pathname);
+  if (venue) venue.focus(); else stage.focus({ preventScroll: true });
 });
 $('#panel-close').addEventListener('click', () => dlg.close());
 dlg.addEventListener('click', (e) => {
@@ -528,14 +572,18 @@ dlg.addEventListener('click', (e) => {
     if (!/^[A-Za-z0-9]{22}$/.test(id)) return;
     music.stop(); syncMusic();
     const deck = dlgBody.querySelector<HTMLElement>('.deck')!;
-    deck.innerHTML = `<iframe title="Spotify player" src="https://open.spotify.com/embed/track/${id}?utm_source=generator&theme=0" width="100%" height="152" frameborder="0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>`;
+    deck.innerHTML = `<iframe title="Spotify player" src="https://open.spotify.com/embed/track/${id}?utm_source=generator&theme=0" width="100%" height="80" frameborder="0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>`;
     dlgBody.querySelectorAll('[data-play]').forEach((b) => b.toggleAttribute('aria-current', b === play));
+    const label = dlgBody.querySelector<HTMLElement>('.disc-label');
+    const cover = play.dataset.cover;
+    if (label) label.style.backgroundImage = cover && /^https:\/\/[a-z0-9.-]+\.spotifycdn\.com\//.test(cover) ? `url("${cover}")` : '';
+    dlgBody.querySelector('.turntable')?.classList.add('spinning');
     track(`spotify/${id}`);
   }
   if (target.closest('[data-action="pet"]')) {
     dlg.close();
-    cat.pet();
-    if (soundOn) music.purr(1.6);
+    dog.pet();
+    if (soundOn) music.pant(1.4);
   }
 });
 
