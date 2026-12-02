@@ -75,8 +75,8 @@
     },
     {
       "value": "5",
-      "en": "languages: English, French, Hindi, Punjabi, Urdu",
-      "fr": "langues : anglais, français, hindi, pendjabi, ourdou",
+      "en": "languages: English, French, and spoken Hindi, Punjabi and Urdu",
+      "fr": "langues : anglais, français, et hindi, pendjabi et ourdou à l’oral",
       "ref": "languages"
     }
   ],
@@ -90,8 +90,8 @@
       "fr": "Attendu que Vishnu, depuis l’âge de quinze ans, considère le mot « non » comme l’ouverture des négociations;"
     },
     {
-      "en": "Whereas the said Vishnu speaks English, French, Hindi, Punjabi and Urdu, and listens to Frank Ocean at a volume that is reasonable in the circumstances;",
-      "fr": "Attendu que ledit Vishnu parle anglais, français, hindi, pendjabi et ourdou, et écoute Frank Ocean à un volume raisonnable dans les circonstances;"
+      "en": "Whereas the said Vishnu speaks English and French, converses in Hindi, Punjabi and Urdu like a local, and listens to Frank Ocean at a volume that is reasonable in the circumstances;",
+      "fr": "Attendu que ledit Vishnu parle anglais et français, converse en hindi, en pendjabi et en ourdou comme quelqu’un du pays, et écoute Frank Ocean à un volume raisonnable dans les circonstances;"
     },
     {
       "en": "And whereas it is desirable that the said Vishnu be engaged for a co-operative work term commencing in the Summer of 2027;",
@@ -409,8 +409,8 @@
       "en": "Hindi",
       "fr": "hindi",
       "level": {
-        "en": "fluent",
-        "fr": "courant"
+        "en": "fluent (spoken)",
+        "fr": "courant (à l’oral)"
       },
       "hello": "नमस्ते"
     },
@@ -418,8 +418,8 @@
       "en": "Punjabi",
       "fr": "pendjabi",
       "level": {
-        "en": "fluent",
-        "fr": "courant"
+        "en": "fluent (spoken)",
+        "fr": "courant (à l’oral)"
       },
       "hello": "ਸਤ ਸ੍ਰੀ ਅਕਾਲ"
     },
@@ -427,8 +427,8 @@
       "en": "Urdu",
       "fr": "ourdou",
       "level": {
-        "en": "fluent",
-        "fr": "courant"
+        "en": "fluent (spoken)",
+        "fr": "courant (à l’oral)"
       },
       "hello": "آداب"
     }

@@ -77,7 +77,7 @@ const list = (xs: string[], and: string) => `${xs.slice(0, -1).join(', ')} ${and
             <a href={p.linkedin} rel="noopener" data-track="linkedin">LinkedIn</a>
             {p.resumePdf && <><span class="dot" aria-hidden="true">·</span><a href={url(p.resumePdf)} data-track="resume"><span lang="en">Résumé (PDF)</span><span lang="fr">CV (PDF)</span></a></>}
             <span class="dot" aria-hidden="true">·</span>
-            <span>English, Français, हिन्दी, ਪੰਜਾਬੀ, <span lang="ur" dir="rtl">اردو</span></span>
+            <span><span lang="en">English, French, and spoken Hindi, Punjabi and Urdu</span><span lang="fr">anglais, français, et hindi, pendjabi et ourdou à l’oral</span></span>
           </p>
           <p class="offrecord"><span lang="en">Off the record: <a href={url('/office/')} data-keep-for data-track="offrecord">walk around my office</a>. Optional, but there is a dog.</span><span lang="fr">Hors procès-verbal : <a href={url('/office/')} data-keep-for data-track="offrecord">visitez mon bureau</a>. Facultatif, mais il y a un chien.</span></p>
         </div>
@@ -227,11 +227,11 @@ const list = (xs: string[], and: string) => `${xs.slice(0, -1).join(', ')} ${and
       </Prov>
       <Prov id="languages" num={langSec} noteEn="Languages" noteFr="Langues">
         <div slot="en">
-          <p>Vishnu may be addressed in either official language, and also in Hindi, Punjabi or Urdu.</p>
+          <p>Vishnu may be addressed in either official language, and also, in conversation, in Hindi, Punjabi or Urdu.</p>
           <table class="langs"><tbody>{p.languages.map((l) => <tr><td class="hello">{l.hello}</td><td>{l.en}</td><td class="lvl">{l.level.en}</td></tr>)}</tbody></table>
         </div>
         <div slot="fr">
-          <p>On peut s’adresser à Vishnu dans l’une ou l’autre des langues officielles, ainsi qu’en hindi, en pendjabi ou en ourdou.</p>
+          <p>On peut s’adresser à Vishnu dans l’une ou l’autre des langues officielles, ainsi que, de vive voix, en hindi, en pendjabi ou en ourdou.</p>
           <table class="langs"><tbody>{p.languages.map((l) => <tr><td class="hello">{l.hello}</td><td>{l.fr}</td><td class="lvl">{l.level.fr}</td></tr>)}</tbody></table>
         </div>
       </Prov>
