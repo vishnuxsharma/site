@@ -342,7 +342,7 @@ function render() {
     const cx = Math.max(measure(text) / 2 + 4, Math.min(W - measure(text) / 2 - 4, r.x + r.w / 2));
     label(c, text, cx, top);
   }
-  if (bubble) {
+  if (bubble && !dlg.open) {
     const pop = Math.min(1, bubble.t * 8);
     if (pop > 0.3) {
       const cx = Math.max(measure(bubble.text) / 2 + 4, Math.min(W - measure(bubble.text) / 2 - 4, player.x));
@@ -505,6 +505,7 @@ function showPanel(id: string, panelId: string) {
   paused = true;
   keys.clear();
   if (soundOn) music.blip(740, 0.06);
+  bubble = null;
   if (!dlg.open) dlg.showModal();
   dlgBody.scrollTop = 0;
   markSeen(id);

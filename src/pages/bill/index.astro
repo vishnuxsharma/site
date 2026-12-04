@@ -91,14 +91,13 @@ const rows: Row[] = [
     <h1 class="sr-only">Bill C-519, An Act respecting Vishnu Sharma: print edition</h1>
     <!-- ═════════ cover ═════════ -->
     <section class="sheet cover" aria-label="Cover">
+      <p class="cover-parody">Parody. This document is a personal résumé written in the form of a bill. It has not been introduced in Parliament and is not affiliated with the Parliament or Government of Canada. · Parodie. Ce document est un curriculum vitæ personnel rédigé sous forme de projet de loi; il n’a pas été présenté au Parlement et n’est pas affilié au Parlement ni au gouvernement du Canada.</p>
       <div class="pair session"><p>{p.bill.session.en},<br />{p.bill.regnal}</p><p>{p.bill.session.fr},<br />{regnalFr}</p></div>
       <div class="pair house"><p>HOUSE OF COMMONS OF CANADA</p><p>CHAMBRE DES COMMUNES DU CANADA</p></div>
       <div class="pair billno"><p>BILL {p.bill.number}</p><p>PROJET DE LOI {p.bill.number}</p></div>
       <div class="pair ltitle"><p>An Act respecting Vishnu Sharma<span data-for-show hidden> and a Summer 2027 co-op placement with <span data-for-name></span></span></p><p>Loi concernant Vishnu Sharma<span data-for-show hidden> et un stage coopératif à l’été 2027 chez <span data-for-name></span></span></p></div>
       <div class="pair reading"><p>{readEn}</p><p>{readFr}</p></div>
       <div class="pair sponsor"><p>Vishnu Sharma</p><p>Vishnu Sharma</p></div>
-      <p class="cover-code">{BUILD.sha}</p>
-      <p class="cover-parody">Parody. This document is a personal résumé written in the form of a bill. It has not been introduced in Parliament and is not affiliated with the Parliament or Government of Canada. · Parodie. Ce document est un curriculum vitæ personnel rédigé sous forme de projet de loi; il n’a pas été présenté au Parlement et n’est pas affilié au Parlement ni au gouvernement du Canada.</p>
     </section>
 
     <!-- ═════════ summary ═════════ -->
@@ -229,14 +228,14 @@ const rows: Row[] = [
   /* cover: all sans, as printed */
   .cover { font-family: var(--bsans); text-align: center; }
   .cover .pair { text-align: center; }
-  .cover .session { margin-top: 70px; font-size: 12px; line-height: 1.5; }
+  .cover .session { margin-top: 40px; font-size: 12px; line-height: 1.5; }
   .cover .house { margin-top: 36px; font-size: 15px; letter-spacing: .01em; }
   .cover .billno { margin-top: 56px; font-size: 27px; font-weight: 400; letter-spacing: .04em; line-height: 1.2; white-space: nowrap; }
   .cover .ltitle { margin-top: 30px; font-size: 14.5px; line-height: 1.45; }
   .cover .reading { margin-top: 46px; padding: 9px 0; border-top: 1px solid #111; border-bottom: 1px solid #111; font-size: 12px; column-gap: 40px; }
   .cover .sponsor { margin-top: auto; font-size: 13px; font-variant-caps: small-caps; letter-spacing: .03em; padding-bottom: 40px; }
   .sheet .cover-code { font-size: 11px; text-align: left; }
-  .sheet .cover-parody { margin-top: 10px; font-size: 10px; line-height: 1.45; color: #555; text-align: left; border-top: 1px solid #bbb; padding-top: 6px; }
+  .sheet .cover-parody { margin: 0; padding: 8px 10px; font-size: 12px; line-height: 1.45; color: #111; text-align: left; border: 1.5px solid #111; }
 
   /* summary */
   .summary { font-family: var(--bsans); font-size: 12.5px; line-height: 1.55; border-top: 0; }

@@ -37,7 +37,7 @@ const list = (xs: string[], and: string) => `${xs.slice(0, -1).join(', ')} ${and
 <Base
   bodyClass="desk"
   title="Vishnu Sharma · Bill C-519"
-  description="Vishnu Sharma: Honours Political Science and Arts & Business (Co-op) at the University of Waterloo, Sales & Marketing co-op. Available for a Summer 2027 co-op."
+  description="A résumé written as a (parody) bill. Vishnu Sharma: Honours Political Science and Arts & Business (Co-op), University of Waterloo. Sales & Marketing co-op. Available for a Summer 2027 co-op."
 >
   <link slot="head" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=Pinyon+Script&family=UnifrakturMaguntia&display=swap" />
   <header class="masthead">
@@ -56,8 +56,8 @@ const list = (xs: string[], and: string) => `${xs.slice(0, -1).join(', ')} ${and
     <div class="parch" style={`clip-path: ${ragged}`}>
     <section class="front">
       <p class="kicker">
-        <span lang="en">Bill {p.bill.number} · {p.bill.session.en}</span>
-        <span lang="fr">Projet de loi {p.bill.number} · {p.bill.session.fr}</span>
+        <span lang="en">Bill {p.bill.number} · A résumé in the form of a bill</span>
+        <span lang="fr">Projet de loi {p.bill.number} · Un CV sous forme de projet de loi</span>
       </p>
       <p class="for-line" data-for-show hidden>
         <span lang="en">Private bill · prepared for <b data-for-name></b></span>
@@ -67,18 +67,15 @@ const list = (xs: string[], and: string) => `${xs.slice(0, -1).join(', ')} ${and
         <div>
           <h1><span class="h1-pre" lang="en">An Act respecting</span><span class="h1-pre" lang="fr">Loi concernant</span><span class="h1-name">{p.name}</span></h1>
           <div class="flourish" aria-hidden="true"><span>❦</span></div>
-          <p class="standfirst" lang="en">Honours Political Science and Arts &amp; Business (Co-op) at the University of Waterloo. Currently a Sales &amp; Marketing co-op at Armodilo Display Solutions in Kitchener.</p>
-          <p class="standfirst" lang="fr">Science politique (spécialisation) et arts et commerce (régime coopératif) à l’Université de Waterloo. Actuellement en stage en ventes et marketing chez Armodilo Display Solutions, à Kitchener.</p>
+          <p class="standfirst" lang="en">Honours Political Science and Arts &amp; Business (Co-op) at the University of Waterloo. Fall 2026 co-op: Sales &amp; Marketing at Armodilo Display Solutions, Kitchener.</p>
+          <p class="standfirst" lang="fr">Science politique (spécialisation) et arts et commerce (régime coopératif) à l’Université de Waterloo. Stage de l’automne 2026 : ventes et marketing chez Armodilo Display Solutions, à Kitchener.</p>
           <p class="avail"><span lang="en"><strong>Available for a Summer 2027 co-op</strong> (May to August).</span><span lang="fr"><strong>Disponible pour un stage à l’été 2027</strong> (mai à août).</span></p>
           <p class="contact">
             <a href={`mailto:${p.email}`} data-track="email">{p.email}</a>
             <button class="textbtn" type="button" data-copy-email><span lang="en">copy</span><span lang="fr">copier</span></button>
-            <span class="dot" aria-hidden="true">·</span>
             <a href={p.linkedin} rel="noopener" data-track="linkedin">LinkedIn</a>
-            {p.resumePdf && <><span class="dot" aria-hidden="true">·</span><a href={url(p.resumePdf)} data-track="resume"><span lang="en">Résumé (PDF)</span><span lang="fr">CV (PDF)</span></a></>}
-            <span class="dot" aria-hidden="true">·</span>
-            <span><span lang="en">English, French, and spoken Hindi, Punjabi and Urdu</span><span lang="fr">anglais, français, et hindi, pendjabi et ourdou à l’oral</span></span>
           </p>
+          {p.resumePdf && <p class="cta"><a class="resume-btn" href={url(p.resumePdf)} data-track="resume"><span lang="en">Download the résumé (PDF)</span><span lang="fr">Télécharger le CV (PDF)</span></a></p>}
           <p class="offrecord"><span lang="en">Off the record: <a href={url('/office/')} data-keep-for data-track="offrecord">walk around my office</a>. Optional, but there is a dog.</span><span lang="fr">Hors procès-verbal : <a href={url('/office/')} data-keep-for data-track="offrecord">visitez mon bureau</a>. Facultatif, mais il y a un chien.</span></p>
         </div>
         <figure class="portrait">
@@ -307,8 +304,7 @@ const list = (xs: string[], and: string) => `${xs.slice(0, -1).join(', ')} ${and
       <span lang="en">Published under the authority of the author.</span><span lang="fr">Publié avec l’autorisation de l’auteur.</span>
       <a href={url('/bill/')}><span lang="en">Print edition</span><span lang="fr">Version imprimée</span></a> ·
       <a href={url('/credits/')}><span lang="en">Photo credits</span><span lang="fr">Crédits photo</span></a> ·
-      <a href={url('/act.json')}>act.json</a> ·
-      <a href={`${BUILD.repo}/commit/${BUILD.sha}`} rel="noopener">{BUILD.sha}</a>
+      <a href={`${BUILD.repo}`} rel="noopener"><span lang="en">Source</span><span lang="fr">Code source</span></a>
     </p>
   </footer>
 
@@ -417,7 +413,9 @@ const list = (xs: string[], and: string) => `${xs.slice(0, -1).join(', ')} ${and
   .offrecord { margin: 10px 0 0; font-style: italic; font-size: 16.5px; color: var(--ink-2); }
   .offrecord a { font-style: normal; }
   .contact { margin: 12px 0 0; display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: baseline; font-size: 18px; color: var(--ink-2); }
-  .dot { color: var(--gilt); }
+  .cta { margin: 14px 0 0; }
+  .resume-btn { display: inline-block; padding: 9px 18px; font-family: 'IM Fell English SC', Georgia, serif; font-size: 18px; letter-spacing: .02em; color: #f3e6c8 !important; background: var(--rubric); text-decoration: none; box-shadow: 0 2px 0 rgba(60, 10, 5, .55); }
+  .resume-btn:hover, .resume-btn:focus-visible { filter: brightness(1.1); }
   .textbtn { background: none; border: 0; padding: 0; cursor: pointer; font: italic 16px 'IM Fell English', Georgia, serif; color: var(--ink-3); text-decoration: underline; text-underline-offset: .18em; }
   .textbtn:hover { color: var(--rubric); }
   .portrait { margin: 0; position: relative; justify-self: center; }
@@ -454,6 +452,7 @@ const list = (xs: string[], and: string) => `${xs.slice(0, -1).join(', ')} ${and
   .figures td { padding: 7px 0; border-top: 1px dashed rgba(42, 26, 16, .25); vertical-align: baseline; color: var(--ink-2); }
   .figures .ref { width: 1.5em; text-align: right; }
   .figures .ref a { text-decoration: none; color: var(--gilt); }
+  @media (max-width: 720px) { .figures th { width: 1%; font-size: 22px; padding-right: 14px; white-space: nowrap; } }
 
   .contents { margin-top: 44px; padding-top: 18px; border-top: 1px solid rgba(42, 26, 16, .35); }
   .contents ol { list-style: none; margin: 0; padding: 0; columns: 2 260px; column-gap: 44px; font-size: 17.5px; }

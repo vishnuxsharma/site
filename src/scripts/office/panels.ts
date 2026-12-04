@@ -75,7 +75,7 @@ export function panel(id: string, p: Profile): Panel {
         html: `<div class="pane">${photo('peace-tower-twilight', 'The Peace Tower on Parliament Hill at twilight', 'Peace Tower at twilight. Photo: Leafsfan67, CC BY-SA 3.0')}</div>
           <div class="note-card">
             <p>The Peace Tower clock says it’s late. The lights in here say someone’s still working.</p>
-            <p><b>Status:</b> ${esc(p.status.en)}<br/><b>Currently:</b> ${esc(p.status.now.en)}<br/><b>Based in:</b> ${esc(p.location)}</p>
+            <p><b>Status:</b> ${esc(p.status.en)}<br/><b>Latest co-op:</b> ${esc(p.status.now.en)}<br/><b>Based in:</b> ${esc(p.location)}</p>
             <p class="actions"><a class="ink-btn" href="mailto:${esc(p.email)}">Write to Vishnu</a> <a class="ink-btn ghost" href="${esc(p.linkedin)}" rel="noopener">LinkedIn</a></p>
           </div>`,
       };
